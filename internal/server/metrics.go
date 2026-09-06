@@ -356,6 +356,7 @@ func (mp *metricsMonitor) record(modelID string, task hint.Task, r *http.Request
 	} else if u.Found {
 		tm.Tokens = u.Tokens
 		tm.DurationMs = u.DurationMs
+		applyUsageOnlyRateFallback(&tm.Tokens, tm.DurationMs)
 	}
 
 	tm.CaptureID = mp.newCaptureID(tm.Timestamp)
@@ -366,6 +367,23 @@ func (mp *metricsMonitor) record(modelID string, task hint.Task, r *http.Request
 	tm = stored
 	tm.HasCapture = mp.storeCapture(tm, r, recorder, cf, reqBody, reqHeaders, body)
 	mp.emitMetric(tm)
+}
+
+// applyUsageOnlyRateFallback fills in the generation rate for responses
+// whose upstream reported no rate of its own.
+//
+// SGLang and other OpenAI-compatible backends emit only a `usage` block — no
+// llama.cpp `timings`, no vLLM `metrics` object — so tokensPerSecond stays -1
+// and the /ui speed column reads "unknown". Fall back to the end-to-end
+// effective generation rate from the token count and wall duration already
+// recorded. This includes prefill + queue time, so it is lower than
+// pure-decode ITL — honest and directional, not a decode benchmark. Prompt
+// rate is left unknown because a usage-only response carries no
+// prefill-vs-decode split to derive it from.
+func applyUsageOnlyRateFallback(t *TokenMetrics, durationMs int) {
+	if t.TokensPerSecond < 0 && t.OutputTokens > 0 && durationMs > 0 {
+		t.TokensPerSecond = float64(t.OutputTokens) / (float64(durationMs) / 1000)
+	}
 }
 
 // storeCapture assembles a ReqRespCapture for the stored activity row tm,
