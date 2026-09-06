@@ -7,11 +7,13 @@ import (
 	"net/http/httptest"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/mostlygeek/llama-swap/internal/chain"
 	"github.com/mostlygeek/llama-swap/internal/config"
 	"github.com/mostlygeek/llama-swap/internal/hint"
 	"github.com/mostlygeek/llama-swap/internal/logmon"
+	"github.com/mostlygeek/llama-swap/internal/server/usage"
 	"github.com/mostlygeek/llama-swap/internal/swaputil"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -527,4 +529,29 @@ func TestMetricsMonitor_RecordWithoutHint(t *testing.T) {
 	assert.Equal(t, "chat", entries[0].Task)
 	assert.Empty(t, entries[0].Route)
 	assert.Empty(t, entries[0].PeerID)
+}
+
+func TestServer_ParseMetrics_SGLangUsageOnlyRateFallback(t *testing.T) {
+	// SGLang emits only a usage block (no timings, no metrics object), so the
+	// gen rate falls back to end-to-end output_tokens / wall_duration. Backdate
+	// start by 2s so the wall duration — and thus the expected rate — is
+	// deterministic within a tight band.
+	body := []byte(`{"usage":{"prompt_tokens":12,"completion_tokens":100}}`)
+	start := time.Now().Add(-2 * time.Second)
+	u, err := usage.Extract(hint.OpenAICompatible, "/v1/chat/completions", "application/json", body, start)
+	require.NoError(t, err)
+	require.True(t, u.Found)
+	applyUsageOnlyRateFallback(&u.Tokens, u.DurationMs)
+	if u.Tokens.InputTokens != 12 || u.Tokens.OutputTokens != 100 {
+		t.Fatalf("tokens = %+v", u.Tokens)
+	}
+	// 100 tokens over >=2s wall time ⇒ (45, 50] tok/s (test overhead only ever
+	// lengthens the duration, so the rate can only drop slightly below 50).
+	if tps := u.Tokens.TokensPerSecond; tps <= 45 || tps > 50 {
+		t.Fatalf("TokensPerSecond = %v, want ~50 in (45,50]", tps)
+	}
+	// Prompt rate stays unknown: a usage-only response has no prefill/decode split.
+	if u.Tokens.PromptPerSecond != -1.0 {
+		t.Fatalf("PromptPerSecond = %v, want -1 (unknown)", u.Tokens.PromptPerSecond)
+	}
 }
