@@ -71,6 +71,9 @@ type Scheduler interface {
 	// is read-only: it never queues, starts or stops anything. Unknown targets
 	// are omitted from the result.
 	Evictions(targets []string) map[string]Eviction
+	// OnLeakGone handles the leak watcher reporting that a force-killed model's
+	// upstream stopped answering (see Effects.WatchLeak): its memory is free.
+	OnLeakGone(modelID string)
 }
 
 // Eviction describes what serving a target would cost at the moment it was
@@ -98,8 +101,10 @@ type Effects interface {
 	RunningModels() map[string]process.ProcessState
 	// StartSwap launches the swap goroutine for modelID, stopping evict first.
 	// Its result identifies this generation. The returned function cancels the
-	// swap and blocks until it exits, without needing OnSwapDone to run.
-	StartSwap(modelID string, generation uint64, evict []string) func()
+	// swap and blocks until it exits, without needing OnSwapDone to run. It
+	// returns the models the swap force-killed (see SwapDone.Leaked) when the
+	// cancel dropped the SwapDone that would have reported them.
+	StartSwap(modelID string, generation uint64, evict []string) func() []string
 	// GrantError responds to a caller with an error.
 	GrantError(req HandlerReq, err error)
 	// GrantServe hands a caller the wrapped handler for modelID and reports
@@ -107,8 +112,15 @@ type Effects interface {
 	// its in-flight count only when this returns true.
 	GrantServe(req HandlerReq, modelID string) bool
 	// StopProcesses stops the named processes in parallel and blocks until all
-	// have stopped. Unknown IDs are skipped.
-	StopProcesses(timeout time.Duration, ids []string)
+	// have stopped. Unknown IDs are skipped. It returns the IDs whose stop had
+	// to force-kill (process.ErrForcedKill): their upstream may still hold
+	// memory although the process now reports stopped.
+	StopProcesses(timeout time.Duration, ids []string) (forced []string)
+	// WatchLeak starts probing a force-killed model's upstream and reports
+	// OnLeakGone once it stops answering. UnwatchLeak stops that probing. Both
+	// replace/cancel any earlier watch for the same model.
+	WatchLeak(modelID string)
+	UnwatchLeak(modelID string)
 }
 
 // New returns a Scheduler selected by conf.Routing.Scheduler.Use, configured
@@ -148,6 +160,10 @@ type SwapDone struct {
 	ModelID    string
 	Generation uint64
 	Err        error
+	// Leaked lists models (evictees, or the target itself when its failed start
+	// was force-killed) whose stop returned process.ErrForcedKill: they report
+	// stopped, but their upstream may still hold memory.
+	Leaked []string
 }
 
 // ServeDoneEvent is reported when a tracked ServeHTTP handler returns.
