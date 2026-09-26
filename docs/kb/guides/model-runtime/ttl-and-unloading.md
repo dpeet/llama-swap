@@ -53,7 +53,8 @@ models:
     unloadTimeout: 30    # docker stop is slow
 ```
 
-It applies to every unload — TTL expiry, a manual unload, or a swap. A model
+It applies to every unload — TTL expiry, a manual unload, or a swap — and to
+tearing down a model that is stopped or fails while still starting. A model
 whose `unloadTimeout` is `0` uses the global value.
 
 Raise it for anything slow to shut down: containers, vLLM, anything with a
