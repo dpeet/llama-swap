@@ -6,6 +6,7 @@ import (
 	"errors"
 	"fmt"
 	"net/http"
+	"os"
 	"slices"
 	"strings"
 	"sync"
@@ -78,6 +79,10 @@ type Server struct {
 
 	local router.LocalRouter
 	peer  router.PeerRouter
+
+	// rgProxy fronts rg-api for the RG GPUs page. Nil when
+	// LLAMA_SWAP_RG_API_URL is unset, in which case /api/rg/* answers 404.
+	rgProxy http.Handler
 
 	mux     *http.ServeMux
 	handler http.Handler
@@ -295,6 +300,14 @@ func New(cfg config.Config, logs *logmon.Group, perfMon *perf.Monitor, st store.
 	}
 	local.SetStartGate(pause.startGate)
 
+	var rgProxy http.Handler
+	if target := os.Getenv(rgAPIURLEnv); target != "" {
+		rgProxy, err = newRGProxy(target, logs.ProxyLogs)
+		if err != nil {
+			return nil, fmt.Errorf("creating rg-api proxy: %w", err)
+		}
+	}
+
 	shutdownCtx, shutdownFn := context.WithCancel(context.Background())
 	s := &Server{
 		cfg:           cfg,
@@ -310,6 +323,7 @@ func New(cfg config.Config, logs *logmon.Group, perfMon *perf.Monitor, st store.
 		pause:         pause,
 		local:         local,
 		peer:          peer,
+		rgProxy:       rgProxy,
 		shutdownCtx:   shutdownCtx,
 		shutdownFn:    shutdownFn,
 	}
@@ -532,6 +546,8 @@ func (s *Server) routes() {
 	mux.Handle("GET /api/peers", apiChain.ThenFunc(s.handleAPIPeers))
 	mux.Handle("POST /api/peers/{peer}/refresh", apiChain.ThenFunc(s.handleAPIRefreshPeer))
 	mux.Handle("GET /api/captures/{id}", apiChain.ThenFunc(s.handleAPICapture))
+	// Rogues Gallery GPU daemon (rg-api), proxied for the RG GPUs page.
+	mux.Handle("/api/rg/{rgPath...}", apiChain.ThenFunc(s.handleRG))
 
 	// Stateless MCP server exposing llama-swap's own documentation as tools,
 	// consumed by the Playground's agentic chat and by any external MCP client.
