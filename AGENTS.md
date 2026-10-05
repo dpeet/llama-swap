@@ -13,7 +13,7 @@ Use only these technologies:
 
 ## Testing Changes
 
-- On RSCH-IPAT-D06 there is no host `go`: run Go commands, including `make test-dev` and `make test-all`, in the `golang:1.27` container, and run `make test-ui` and UI builds in `node:24`, per the recipe in `/opt/ai/AGENTS.md`. Keep `simple-responder_*` out of `./build` there, because the `internal/process` ForkedGrandchild tests fail inside the container once it exists.
+- On RSCH-IPAT-D06 there is no host `go`: run Go commands, including `make test-dev` and `make test-all`, in the `golang:1.27` container, and run `make test-ui` and UI builds in `node:26`, per the recipe in `/opt/ai/AGENTS.md`. Keep `simple-responder_*` out of `./build` there, because the `internal/process` ForkedGrandchild tests fail inside the container once it exists.
 - Read `docs/development/testing.md` before testing changes.
 - Name tests by the type under test: `TestProxy_<name>`, `TestProcessGroup_<name>`, etc.
 - Check new tests quickly with `go test -v -run <new tests>`.
