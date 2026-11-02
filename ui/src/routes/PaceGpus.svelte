@@ -412,11 +412,11 @@
           {#if disabledReason}
             <p class="text-sm text-muted-foreground first-letter:uppercase">{disabledReason}.</p>
           {/if}
-          <fieldset class="space-y-3" disabled={disabledReason !== null}>
+          <fieldset class="min-w-0 space-y-3" disabled={disabledReason !== null}>
             <div class="space-y-1">
               <label class="text-xs text-muted-foreground" for="pace-profile">Profile</label>
               <Select.Root type="single" value={profileId} onValueChange={(v) => v && (profileId = v)} disabled={disabledReason !== null}>
-                <Select.Trigger id="pace-profile" class="w-full">{profileLabel(profileId)}</Select.Trigger>
+                <Select.Trigger id="pace-profile" class="w-full"><span class="truncate">{profileLabel(profileId)}</span></Select.Trigger>
                 <Select.Content>
                   {#each overview.catalog.profiles as profile (profile.id)}
                     <Select.Item value={profile.id}>{profile.gpu} · {profile.label}</Select.Item>
