@@ -1,0 +1,252 @@
+{
+  "generated_at": "2026-11-02T21:13:11Z",
+  "generated_at_epoch": 1793653991,
+  "viewer": "ts:SterlingPeet@github",
+  "can_hold": true,
+  "errors": [
+    "slurm: ssh exit 255: Connection closed by 128.61.254.84 port 22"
+  ],
+  "catalog": {
+    "gpus": [
+      {
+        "type": "h200",
+        "partition": "gpu-h200",
+        "memory_gb": 141,
+        "rate_bananas_per_gpu_hour": 172.0
+      },
+      {
+        "type": "h100",
+        "partition": "gpu-h100",
+        "memory_gb": 80,
+        "rate_bananas_per_gpu_hour": 116.0
+      },
+      {
+        "type": "rtxpro",
+        "partition": "gpu-rtxpro-blackwell",
+        "memory_gb": 96,
+        "rate_bananas_per_gpu_hour": 56.0
+      },
+      {
+        "type": "a100",
+        "partition": "gpu-a100",
+        "memory_gb": 80,
+        "rate_bananas_per_gpu_hour": 61.0
+      },
+      {
+        "type": "l40s",
+        "partition": "gpu-l40s",
+        "memory_gb": 48,
+        "rate_bananas_per_gpu_hour": 42.0
+      },
+      {
+        "type": "rtx6000",
+        "partition": "gpu-rtx6000",
+        "memory_gb": 24,
+        "rate_bananas_per_gpu_hour": 16.0
+      }
+    ],
+    "profiles": [
+      {
+        "id": "nemotron-super-vl-rtxpro",
+        "gpu": "rtxpro",
+        "gpus": 1,
+        "label": "Nemotron 3.5 Super VL · vLLM e68efc6 DFlash 7 · 32k",
+        "capability": "vision",
+        "ctx_limit": 32768
+      },
+      {
+        "id": "nemotron-super-vl-h200",
+        "gpu": "h200",
+        "gpus": 1,
+        "label": "Nemotron 3.5 Super VL · vLLM e68efc6 DFlash 7 · 131k",
+        "capability": "vision",
+        "ctx_limit": 131072
+      }
+    ],
+    "budget": {
+      "cap_bananas": 30000,
+      "floor_bananas": 5000,
+      "embers_max_walltime": "8h",
+      "inferno_default_walltime": "4h",
+      "inferno_max_walltime": "8h",
+      "max_gpus_per_hold": 1
+    },
+    "qos_allowed": [
+      "embers",
+      "inferno"
+    ]
+  },
+  "gpus": [
+    {
+      "type": "h200",
+      "idle_gpus": 3,
+      "pending": {
+        "embers": {
+          "waiting": 0,
+          "other": 181,
+          "next_start": null,
+          "next_start_epoch": null
+        },
+        "inferno": {
+          "waiting": 0,
+          "other": 181,
+          "next_start": null,
+          "next_start_epoch": null
+        }
+      }
+    },
+    {
+      "type": "h100",
+      "idle_gpus": 0,
+      "pending": {
+        "embers": {
+          "waiting": 0,
+          "other": 112,
+          "next_start": null,
+          "next_start_epoch": null
+        },
+        "inferno": {
+          "waiting": 0,
+          "other": 136,
+          "next_start": null,
+          "next_start_epoch": null
+        }
+      }
+    },
+    {
+      "type": "rtxpro",
+      "idle_gpus": 0,
+      "pending": {
+        "embers": {
+          "waiting": 51,
+          "other": 14,
+          "next_start": "2026-11-10T06:00:00Z",
+          "next_start_epoch": 1794290400
+        },
+        "inferno": {
+          "waiting": 19,
+          "other": 82,
+          "next_start": "2026-11-05T19:00:00Z",
+          "next_start_epoch": 1793905200
+        }
+      }
+    },
+    {
+      "type": "a100",
+      "idle_gpus": 10,
+      "pending": {
+        "embers": {
+          "waiting": 0,
+          "other": 121,
+          "next_start": null,
+          "next_start_epoch": null
+        },
+        "inferno": {
+          "waiting": 0,
+          "other": 155,
+          "next_start": null,
+          "next_start_epoch": null
+        }
+      }
+    },
+    {
+      "type": "l40s",
+      "idle_gpus": 7,
+      "pending": {
+        "embers": {
+          "waiting": 0,
+          "other": 104,
+          "next_start": null,
+          "next_start_epoch": null
+        },
+        "inferno": {
+          "waiting": 0,
+          "other": 134,
+          "next_start": null,
+          "next_start_epoch": null
+        }
+      }
+    },
+    {
+      "type": "rtx6000",
+      "idle_gpus": 48,
+      "pending": {
+        "embers": {
+          "waiting": 0,
+          "other": 100,
+          "next_start": null,
+          "next_start_epoch": null
+        },
+        "inferno": {
+          "waiting": 0,
+          "other": 334,
+          "next_start": null,
+          "next_start_epoch": null
+        }
+      }
+    }
+  ],
+  "holds": [
+    {
+      "job": "15001519",
+      "profile": "nemotron-super-vl-h200",
+      "gpu": "h200",
+      "qos": "inferno",
+      "state": "pending",
+      "slurm_reason": "Priority",
+      "start": null,
+      "start_epoch": null,
+      "node": null,
+      "time_left_s": null,
+      "hold_ends_at": null,
+      "hold_end_epoch": 0,
+      "model": "pace:nemotron-super-vl-h200",
+      "caller": "page",
+      "requested_by": "ts:SterlingPeet@github",
+      "error": null
+    },
+    {
+      "job": "15001502",
+      "profile": "nemotron-super-vl-rtxpro",
+      "gpu": "rtxpro",
+      "qos": "embers",
+      "state": "serving",
+      "slurm_reason": null,
+      "start": "2026-11-02T19:30:00Z",
+      "start_epoch": 1793647800,
+      "node": "atl1-1-03-004-31-0",
+      "time_left_s": 12600,
+      "hold_ends_at": "2026-11-02T23:30:00Z",
+      "hold_end_epoch": 1793662200,
+      "model": "pace:nemotron-super-vl-rtxpro",
+      "caller": "page",
+      "requested_by": "ts:SterlingPeet@github",
+      "error": null
+    },
+    {
+      "job": "15001388",
+      "profile": "nemotron-super-vl-h200",
+      "gpu": "h200",
+      "qos": "inferno",
+      "state": "stopped",
+      "slurm_reason": null,
+      "start": null,
+      "start_epoch": null,
+      "node": "atl1-1-02-012-2-0",
+      "time_left_s": null,
+      "hold_ends_at": "2026-11-02T18:59:40Z",
+      "hold_end_epoch": 1793645980,
+      "model": "pace:nemotron-super-vl-h200",
+      "caller": "live-test",
+      "requested_by": "ip:127.0.0.1",
+      "error": null
+    }
+  ],
+  "budget": {
+    "available_bananas": 39857.9,
+    "reserved_bananas": 0.0,
+    "month_spend_bananas": null,
+    "cap_headroom_bananas": null
+  },
+  "snapshot_age_s": 7690
+}

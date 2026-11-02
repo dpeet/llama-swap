@@ -15,6 +15,7 @@
   import {
     activeProfile,
     checkPerformanceEnabled,
+    checkPaceEnabled,
     enableAPIEvents,
     profiles,
     setActiveProfile,
@@ -45,6 +46,7 @@
     "/performance": wrap({ asyncComponent: () => import("./routes/Performance.svelte"), loadingComponent: RouteLoading }),
     "/hardware": wrap({ asyncComponent: () => import("./routes/Hardware.svelte"), loadingComponent: RouteLoading }),
     "/rg": wrap({ asyncComponent: () => import("./routes/RgGpus.svelte"), loadingComponent: RouteLoading }),
+    "/pace": wrap({ asyncComponent: () => import("./routes/PaceGpus.svelte"), loadingComponent: RouteLoading }),
     "/results": wrap({ asyncComponent: () => import("./routes/Results.svelte"), loadingComponent: RouteLoading }),
     "/tailcat": wrap({ asyncComponent: () => import("./routes/Tailcat.svelte"), loadingComponent: RouteLoading }),
     "*": wrap({ asyncComponent: () => import("./routes/Activity.svelte"), loadingComponent: RouteLoading }),
@@ -61,6 +63,7 @@
     "/performance": "Performance",
     "/hardware": "Hardware",
     "/rg": "RG GPUs",
+    "/pace": "PACE GPUs",
     "/results": "Results",
     "/tailcat": "Tailcat",
   };
@@ -137,6 +140,7 @@
     const cleanupSystemTheme = initSystemThemeListener();
     enableAPIEvents(true);
     checkPerformanceEnabled();
+    checkPaceEnabled();
     import("./routes/Playground.svelte").then((m) => {
       PlaygroundComponent = m.default;
     });
