@@ -84,6 +84,10 @@ type Server struct {
 	// LLAMA_SWAP_RG_API_URL is unset, in which case /api/rg/* answers 404.
 	rgProxy http.Handler
 
+	// paceProxy fronts pace-api for the PACE GPUs page. Nil when
+	// LLAMA_SWAP_PACE_API_URL is unset, in which case /api/pace/* answers 404.
+	paceProxy http.Handler
+
 	// resultsDir is the benchmark results directory served at
 	// /api/results/{name}. Empty when LLAMA_SWAP_RESULTS_DIR is unset.
 	resultsDir string
@@ -312,6 +316,14 @@ func New(cfg config.Config, logs *logmon.Group, perfMon *perf.Monitor, st store.
 		}
 	}
 
+	var paceProxy http.Handler
+	if target := os.Getenv(paceAPIURLEnv); target != "" {
+		paceProxy, err = newPACEProxy(target, logs.ProxyLogs)
+		if err != nil {
+			return nil, fmt.Errorf("creating pace-api proxy: %w", err)
+		}
+	}
+
 	shutdownCtx, shutdownFn := context.WithCancel(context.Background())
 	s := &Server{
 		cfg:           cfg,
@@ -328,6 +340,7 @@ func New(cfg config.Config, logs *logmon.Group, perfMon *perf.Monitor, st store.
 		local:         local,
 		peer:          peer,
 		rgProxy:       rgProxy,
+		paceProxy:     paceProxy,
 		resultsDir:    os.Getenv(resultsDirEnv),
 		shutdownCtx:   shutdownCtx,
 		shutdownFn:    shutdownFn,
@@ -553,6 +566,8 @@ func (s *Server) routes() {
 	mux.Handle("GET /api/captures/{id}", apiChain.ThenFunc(s.handleAPICapture))
 	// Rogues Gallery GPU daemon (rg-api), proxied for the RG GPUs page.
 	mux.Handle("/api/rg/{rgPath...}", apiChain.ThenFunc(s.handleRG))
+	// PACE Phoenix GPU daemon (pace-api), proxied for the PACE GPUs page.
+	mux.Handle("/api/pace/{pacePath...}", apiChain.ThenFunc(s.handlePACE))
 	// Benchmark results files for the Results page (allowlisted, read-only).
 	mux.Handle("GET /api/results/{name}", apiChain.ThenFunc(s.handleResults))
 

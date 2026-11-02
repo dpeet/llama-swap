@@ -19,9 +19,13 @@ import type {
   RgOverview,
   RgGrabRequest,
   RgGrabResponse,
+  PaceOverview,
+  PaceGrabRequest,
+  PaceGrabResponse,
 } from "../lib/types";
 import { appendActivityFilters, type ActivityFilters } from "../lib/activityFilters";
 import { apiUrl } from "../lib/apiPath";
+import { paceConfigured } from "../lib/pace";
 import { connectionState } from "./theme";
 
 // Stores
@@ -60,6 +64,8 @@ export const uiConfig = writable<UIConfig>(defaultUIConfig());
 /** False when the config sets helpagent.disable, which hides the Help page. */
 export const helpAgentEnabled = derived(uiConfig, ($uiConfig) => !$uiConfig.helpagent?.disable);
 export const performanceEnabled = writable<boolean>(false);
+/** Whether llama-swap fronts a pace-api, for the PACE GPUs nav item (see checkPaceEnabled). */
+export const paceEnabled = writable<boolean>(false);
 export const tailcatStatus = writable<TailcatStatus>({ enabled: false, address: "", models: [] });
 export const versionInfo = writable<VersionInfo>({
   build_date: "unknown",
@@ -568,6 +574,21 @@ export async function checkPerformanceEnabled(): Promise<void> {
   }
 }
 
+/**
+ * Probe /api/pace/health once at load, so the PACE GPUs nav item shows only
+ * when pace-api is configured (lib/pace paceConfigured: hidden only on 404).
+ * A network failure hides it too, since the rest of the UI is then
+ * unreachable as well.
+ */
+export async function checkPaceEnabled(): Promise<void> {
+  try {
+    const response = await fetch(apiUrl("/api/pace/health"));
+    paceEnabled.set(paceConfigured(response.status));
+  } catch {
+    paceEnabled.set(false);
+  }
+}
+
 export async function fetchPerformance(after?: string): Promise<PerformanceResponse | null> {
   try {
     const url = after ? `/api/performance?after=${encodeURIComponent(after)}` : "/api/performance";
@@ -641,6 +662,64 @@ export async function grabRg(req: RgGrabRequest): Promise<RgGrabResponse> {
 
 export async function releaseRg(job: string, force = false): Promise<void> {
   await rgRequest<unknown>("/api/rg/release", force ? { job, confirm: true, force: true } : { job, confirm: true });
+}
+
+/** A non-2xx answer from /api/pace/*, carrying pace-api's (or llama-swap's proxy's) error code. Mirrors RgApiError. */
+export class PaceApiError extends Error {
+  constructor(
+    message: string,
+    /** `error` or `reason` from the body, e.g. pace_api_not_configured, pace_api_unreachable, cost_confirm_required, refused:OVER_CAP. */
+    readonly code: string | null,
+    readonly status: number,
+    /** The parsed JSON body, for a refusal's quote fields; null when the body was not JSON. */
+    readonly body: Record<string, unknown> | null = null,
+  ) {
+    super(message);
+    this.name = "PaceApiError";
+  }
+}
+
+// A copy of rgRequest (see its comments) that keeps the body on the error.
+async function paceRequest<T>(path: string, body?: unknown): Promise<T> {
+  const response = await fetch(
+    apiUrl(path),
+    body === undefined
+      ? undefined
+      : { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) },
+  );
+  let data: Record<string, unknown> | null = null;
+  try {
+    data = (await response.json()) as Record<string, unknown>;
+  } catch {
+    data = null;
+  }
+  if (!response.ok) {
+    const text = (value: unknown) => (typeof value === "string" && value !== "" ? value : null);
+    const detail = text(data?.detail);
+    const reason = text(data?.reason);
+    const code = text(data?.error) ?? reason;
+    throw new PaceApiError(detail ?? reason ?? code ?? `PACE request failed: ${response.status}`, code, response.status, data);
+  }
+  if (data === null) throw new PaceApiError("pace-api answered without a JSON body", "bad_response", response.status);
+  return data as T;
+}
+
+export async function getPaceOverview(): Promise<PaceOverview> {
+  return await paceRequest<PaceOverview>("/api/pace/overview");
+}
+
+/**
+ * Place a hold. An inferno grab without confirm_bananas rejects with a 409
+ * PaceApiError whose code is cost_confirm_required and whose body carries the
+ * quote; lib/pace grabErrorOutcome turns that into the confirm dialog.
+ */
+export async function grabPace(req: PaceGrabRequest): Promise<PaceGrabResponse> {
+  return await paceRequest<PaceGrabResponse>("/api/pace/grab", req);
+}
+
+/** Release a hold. pace-api has no force path, so unlike releaseRg there is no force argument. */
+export async function releasePace(job: string): Promise<void> {
+  await paceRequest<unknown>("/api/pace/release", { job, confirm: true });
 }
 
 /** A failed /api/results/* fetch, carrying llama-swap's error code (results_not_configured, results_file_missing, …). */

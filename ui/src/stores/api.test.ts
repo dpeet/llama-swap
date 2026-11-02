@@ -12,6 +12,12 @@ import {
   grabRg,
   releaseRg,
   RgApiError,
+  checkPaceEnabled,
+  getPaceOverview,
+  grabPace,
+  paceEnabled,
+  PaceApiError,
+  releasePace,
   handleAPIEventMessage,
   hasListedModels,
   inFlightRequests,
@@ -30,6 +36,7 @@ import {
   uiConfig,
   helpAgentEnabled,
 } from "./api";
+import { confirmedRequest, grabErrorOutcome } from "../lib/pace";
 
 afterEach(() => {
   vi.unstubAllGlobals();
@@ -154,6 +161,98 @@ describe("rg api", () => {
     await expect(getRgOverview()).rejects.toThrow("rg_api_not_configured");
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 500, json: async () => { throw new Error("not json"); } }));
     await expect(getRgOverview()).rejects.toThrow("RG request failed: 500");
+  });
+});
+
+describe("pace api", () => {
+  const jsonResponse = (status: number, body: unknown) => ({ ok: status < 400, status, json: async () => body });
+  const post = (body: unknown) => ({ method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+
+  it("fetches the overview", async () => {
+    const overview = { holds: [], errors: [] };
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse(200, overview)));
+    await expect(getPaceOverview()).resolves.toEqual(overview);
+    expect(fetch).toHaveBeenCalledWith("/api/pace/overview", undefined);
+  });
+
+  it("posts a grab as JSON", async () => {
+    const placed = { status: "placed", job: "15001502" };
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse(202, placed)));
+    const req = { profile: "nemotron-super-vl-rtxpro", qos: "embers", duration: "2h", caller: "page" } as const;
+    await expect(grabPace(req)).resolves.toEqual(placed);
+    expect(fetch).toHaveBeenCalledWith("/api/pace/grab", post(req));
+  });
+
+  it("posts a release with confirm and no force", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse(200, { status: "released" })));
+    await releasePace("15001502");
+    expect(fetch).toHaveBeenCalledWith("/api/pace/release", post({ job: "15001502", confirm: true }));
+  });
+
+  it("surfaces the proxy's 502 and 404 as PaceApiError codes", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse(502, { error: "pace_api_unreachable", detail: "connection refused" })));
+    const unreachable = await getPaceOverview().catch((e) => e);
+    expect(unreachable).toBeInstanceOf(PaceApiError);
+    expect(unreachable).toMatchObject({ message: "connection refused", code: "pace_api_unreachable", status: 502 });
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse(404, { error: "pace_api_not_configured", detail: "LLAMA_SWAP_PACE_API_URL is not set" })));
+    const unconfigured = await getPaceOverview().catch((e) => e);
+    expect(unconfigured).toMatchObject({ code: "pace_api_not_configured", status: 404 });
+  });
+
+  it("falls back to the reason, then the status, and rejects a non-JSON 200", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse(409, { status: "refused", reason: "refused:MAINT_ACTIVE" })));
+    await expect(grabPace({ profile: "p", qos: "embers", duration: "2h", caller: "page" })).rejects.toThrow("refused:MAINT_ACTIVE");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: false, status: 500, json: async () => { throw new Error("not json"); } }));
+    await expect(getPaceOverview()).rejects.toThrow("PACE request failed: 500");
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: true, status: 200, json: async () => { throw new SyntaxError("<"); } }));
+    await expect(getPaceOverview()).rejects.toMatchObject({ code: "bad_response" });
+  });
+
+  it("turns a 409 cost_confirm_required into a quote, and the confirmed resend carries confirm_bananas", async () => {
+    const quoteBody = {
+      status: "refused",
+      reason: "cost_confirm_required",
+      detail: "inferno costs 344🍌 for 2h",
+      projected_bananas: 344,
+      walltime: "2h",
+      cap_headroom_bananas: 29514.7,
+      floor_headroom_bananas: 34513.9,
+      quote: { requested_walltime: "2h", clamped_by: null },
+    };
+    const req = { profile: "nemotron-super-vl-h200", qos: "inferno", duration: "2h", caller: "page" } as const;
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(jsonResponse(409, quoteBody)).mockResolvedValueOnce(jsonResponse(202, { status: "placed", job: "15001530" })));
+
+    const cause = await grabPace(req).catch((e) => e);
+    expect(cause).toBeInstanceOf(PaceApiError);
+    expect(cause.body).toEqual(quoteBody);
+    const outcome = grabErrorOutcome(cause);
+    expect(outcome.kind).toBe("confirm");
+    if (outcome.kind !== "confirm") return;
+    expect(fetch).toHaveBeenNthCalledWith(1, "/api/pace/grab", post(req));
+
+    await grabPace(confirmedRequest(req, outcome.quote));
+    expect(fetch).toHaveBeenNthCalledWith(2, "/api/pace/grab", post({ ...req, confirm_bananas: 344 }));
+  });
+});
+
+describe("pace nav probe", () => {
+  afterEach(() => paceEnabled.set(false));
+
+  it("probes /api/pace/health and hides the item only on 404", async () => {
+    for (const [status, shown] of [[200, true], [502, true], [503, true], [404, false]] as const) {
+      paceEnabled.set(!shown);
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValue({ ok: status < 400, status, json: async () => ({}) }));
+      await checkPaceEnabled();
+      expect(fetch).toHaveBeenCalledWith("/api/pace/health");
+      expect(get(paceEnabled)).toBe(shown);
+    }
+  });
+
+  it("hides the item when llama-swap itself is unreachable", async () => {
+    paceEnabled.set(true);
+    vi.stubGlobal("fetch", vi.fn().mockRejectedValue(new TypeError("Failed to fetch")));
+    await checkPaceEnabled();
+    expect(get(paceEnabled)).toBe(false);
   });
 });
 
