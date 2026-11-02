@@ -613,3 +613,165 @@ export interface RgGrabResponse {
   reason: string | null;
   detail: string | null;
 }
+
+// PACE Phoenix GPUs (pace-api, proxied at /api/pace/*). The shapes are
+// documented in artisanal-inference serve/pace/pace-web-ui-llama-swap-changes.md
+// "pace-api endpoints", including its "As built" differences from the draft.
+
+export type PaceQos = "embers" | "inferno";
+
+export interface PaceGpuType {
+  type: string;
+  partition: string;
+  memory_gb: number;
+  rate_bananas_per_gpu_hour: number;
+}
+
+export interface PaceProfile {
+  id: string;
+  /** The PaceGpuType.type it runs on. */
+  gpu: string;
+  gpus: number;
+  label: string;
+  capability: string;
+  ctx_limit: number;
+}
+
+export interface PaceCatalogBudget {
+  cap_bananas: number;
+  floor_bananas: number;
+  embers_max_walltime: string;
+  inferno_default_walltime: string;
+  inferno_max_walltime: string;
+  max_gpus_per_hold: number;
+}
+
+export interface PacePendingQos {
+  /** GPU-waiting jobs (Priority, Resources, None reasons). */
+  waiting: number;
+  /** Held or dependent jobs, including compound reasons. */
+  other: number;
+  /** Earliest future start estimate among the waiting jobs; null when Slurm has none. */
+  next_start: string | null;
+  next_start_epoch: number | null;
+}
+
+export interface PaceGpuStatus {
+  type: string;
+  /** Null when sinfo failed. */
+  idle_gpus: number | null;
+  /** Null when squeue failed. */
+  pending: Partial<Record<PaceQos, PacePendingQos>> | null;
+}
+
+export type PaceHoldState =
+  | "submitted"
+  | "pending"
+  | "running"
+  | "launching"
+  | "serving"
+  | "unhealthy"
+  | "releasing"
+  | "launch_failed"
+  | "unverified"
+  | "stopped";
+
+export interface PaceHold {
+  job: string;
+  profile: string;
+  gpu: string;
+  qos: PaceQos | string;
+  state: PaceHoldState | string;
+  slurm_reason: string | null;
+  /** Slurm's start estimate while pending, the actual start once running; null when unknown. */
+  start: string | null;
+  start_epoch?: number | null;
+  node: string | null;
+  /** Null for a pending or finished hold. */
+  time_left_s: number | null;
+  hold_ends_at: string | null;
+  hold_end_epoch: number;
+  model: string;
+  caller: string | null;
+  /** pace-api's requester identity ("ts:<login>", "ip:<host>", …); null when not recorded. */
+  requested_by: string | null;
+  error: string | null;
+}
+
+export interface PaceBudget {
+  available_bananas: number | null;
+  reserved_bananas: number | null;
+  /** Null (with a ledger: error) until pace-api's first sacct reconcile. */
+  month_spend_bananas: number | null;
+  cap_headroom_bananas: number | null;
+}
+
+export interface PaceOverview {
+  generated_at: string;
+  generated_at_epoch?: number;
+  /** Null for a header-less (loopback) call. */
+  viewer: string | null;
+  /** Missing counts as true. */
+  can_hold?: boolean;
+  /** One entry per failed source, prefixed slurm:, sinfo:, squeue:, sshare:, ledger: or holds:. */
+  errors: string[];
+  catalog: {
+    gpus: PaceGpuType[];
+    profiles: PaceProfile[];
+    budget: PaceCatalogBudget;
+    qos_allowed: string[];
+  };
+  gpus: PaceGpuStatus[];
+  /** Newest first, including finished holds for 24 h. */
+  holds: PaceHold[];
+  budget: PaceBudget | null;
+  /** Null when no snapshot has ever succeeded. */
+  snapshot_age_s: number | null;
+}
+
+/** The budget gate's whole quote (pace_budget.py Quote); every field optional because the page only displays it. */
+export interface PaceQuoteDetail {
+  gpu?: string;
+  requested_walltime?: string;
+  walltime?: string;
+  walltime_min?: number;
+  /** The reservation (MAINT, …) that shortened the walltime, if any. */
+  clamped_by?: string | null;
+  projected_bananas?: number;
+  month_spend_bananas?: number;
+  cap_bananas?: number;
+  cap_headroom_bananas?: number;
+  available_bananas?: number;
+  floor_bananas?: number;
+  floor_headroom_bananas?: number;
+}
+
+/** The quote fields pace-api lifts to the top of a cost_confirm_required, quote_changed, refused:* or placed body. */
+export interface PaceQuote {
+  /** The number a confirm must echo as confirm_bananas. */
+  projected_bananas: number;
+  /** The walltime after any maintenance clamp; the hold is submitted with this. */
+  walltime: string | null;
+  cap_headroom_bananas: number | null;
+  floor_headroom_bananas: number | null;
+  quote: PaceQuoteDetail | null;
+}
+
+export interface PaceGrabRequest {
+  profile: string;
+  qos: PaceQos;
+  /** Text such as "2h", "90m" or "1h30m". */
+  duration: string;
+  caller: string;
+  /** Inferno only: the projected_bananas of a quote the page showed. */
+  confirm_bananas?: number;
+}
+
+export interface PaceGrabResponse extends Partial<PaceQuote> {
+  status: "placed" | "unverified" | "refused" | string;
+  job: string | null;
+  profile: string | null;
+  state: string | null;
+  reason: string | null;
+  detail: string | null;
+}

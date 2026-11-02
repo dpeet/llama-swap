@@ -1,13 +1,13 @@
 <script lang="ts">
   import { link } from "svelte-spa-router";
-  import { FerrisWheel, Boxes, Activity, Cat, ScrollText, Gauge, Cpu, Rocket, ChartScatter, Sun, Moon, Monitor, ChevronRight, Settings, CircleQuestionMark, Network } from "@lucide/svelte";
+  import { FerrisWheel, Boxes, Activity, Cat, ScrollText, Gauge, Cpu, Rocket, Server, ChartScatter, Sun, Moon, Monitor, ChevronRight, Settings, CircleQuestionMark, Network } from "@lucide/svelte";
   import * as Sidebar from "$lib/components/ui/sidebar/index.js";
   import * as Collapsible from "$lib/components/ui/collapsible/index.js";
   import { Button } from "$lib/components/ui/button/index.js";
   import { toggleTheme, themeMode, appTitle } from "../stores/theme";
   import { currentRoute } from "../stores/route";
   import { playgroundActivity, docsAgentStreaming } from "../stores/playgroundActivity";
-  import { performanceEnabled, models, tailcatStatus, helpAgentEnabled } from "../stores/api";
+  import { performanceEnabled, paceEnabled, models, tailcatStatus, helpAgentEnabled } from "../stores/api";
   import { showUnlistedModels, groupByClass } from "../stores/modelDisplay";
   import { modelsMenuOpen, peersMenuOpen, modelsGroupsCollapsed } from "../stores/sidebar";
   import { groupModelsByClass, modelClassLabels, sectionStatusDotColor } from "../lib/modelClasses";
@@ -414,6 +414,20 @@
               {/snippet}
             </Sidebar.MenuButton>
           </Sidebar.MenuItem>
+
+          <!-- Unlike RG, shown only when pace-api is configured (checkPaceEnabled), so a merged but undeployed patch stays invisible. -->
+          {#if $paceEnabled}
+            <Sidebar.MenuItem>
+              <Sidebar.MenuButton isActive={isActive("/pace", $currentRoute)} tooltipContent="PACE GPUs">
+                {#snippet child({ props })}
+                  <a href="/pace" use:link {...props}>
+                    <Server />
+                    <span>PACE GPUs</span>
+                  </a>
+                {/snippet}
+              </Sidebar.MenuButton>
+            </Sidebar.MenuItem>
+          {/if}
         </Sidebar.Menu>
       </Sidebar.GroupContent>
     </Sidebar.Group>
