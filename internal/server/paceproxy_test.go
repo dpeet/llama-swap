@@ -9,6 +9,8 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/http/httputil"
+	"os"
+	"path/filepath"
 	"strings"
 	"testing"
 	"time"
@@ -226,4 +228,70 @@ func TestPACEProxy_RoutedThroughServerMux(t *testing.T) {
 	if len(seen) != 5 {
 		t.Errorf("an /api/rg request reached pace-api: %v", seen)
 	}
+}
+
+// writePACETokenFile writes content to a temp file and points the token env var at it.
+func writePACETokenFile(t *testing.T, content string) string {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "api-token")
+	if err := os.WriteFile(path, []byte(content), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv(paceTokenFileEnv, path)
+	return path
+}
+
+func TestPACEProxy_InjectsTokenFromFile(t *testing.T) {
+	var got string
+	var seen bool
+	backend := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// Literal, not paceTokenHeader, because pace-api reads exactly this name.
+		got = r.Header.Get("X-Pace-Token")
+		_, seen = r.Header["X-Pace-Token"]
+		w.Write([]byte(`{}`))
+	}))
+	defer backend.Close()
+
+	t.Run("file token is sent trimmed and replaces a client token", func(t *testing.T) {
+		writePACETokenFile(t, "  secret-token\n")
+		s := newPACETestServer(t, backend.URL)
+		for _, client := range []string{"", "forged"} {
+			got, seen = "", false
+			req := httptest.NewRequest(http.MethodPost, "/api/pace/grab", strings.NewReader(`{}`))
+			if client != "" {
+				req.Header.Set("X-Pace-Token", client)
+			}
+			s.ServeHTTP(httptest.NewRecorder(), req)
+			if got != "secret-token" {
+				t.Errorf("client token %q: backend saw %q, want secret-token", client, got)
+			}
+		}
+	})
+
+	t.Run("no file configured strips a client token", func(t *testing.T) {
+		t.Setenv(paceTokenFileEnv, "") // an ambient file must not leak in
+		s := newPACETestServer(t, backend.URL)
+		got, seen = "", false
+		req := httptest.NewRequest(http.MethodPost, "/api/pace/grab", strings.NewReader(`{}`))
+		req.Header.Set("X-Pace-Token", "forged")
+		s.ServeHTTP(httptest.NewRecorder(), req)
+		if seen {
+			t.Errorf("backend saw X-Pace-Token %q, want none", got)
+		}
+	})
+}
+
+func TestPACEProxy_TokenFileErrors(t *testing.T) {
+	t.Run("missing file", func(t *testing.T) {
+		t.Setenv(paceTokenFileEnv, filepath.Join(t.TempDir(), "absent"))
+		if _, err := newPACEProxy("http://127.0.0.1:1", logmon.NewWriter(io.Discard)); err == nil {
+			t.Error("want an error for a set-but-missing token file")
+		}
+	})
+	t.Run("empty file", func(t *testing.T) {
+		writePACETokenFile(t, " \n")
+		if _, err := newPACEProxy("http://127.0.0.1:1", logmon.NewWriter(io.Discard)); err == nil {
+			t.Error("want an error for a set-but-empty token file")
+		}
+	})
 }

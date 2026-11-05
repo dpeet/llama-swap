@@ -10,6 +10,8 @@ import (
 	"net/http"
 	"net/http/httputil"
 	"net/url"
+	"os"
+	"strings"
 	"time"
 
 	"github.com/mostlygeek/llama-swap/internal/logmon"
@@ -20,6 +22,15 @@ import (
 // var rather than a config key because a config key needs a schema entry and a
 // KB guide, and this fork-only proxy has neither.
 const paceAPIURLEnv = "LLAMA_SWAP_PACE_API_URL"
+
+// paceTokenFileEnv names the env var holding the path of pace-api's API token
+// file. pace-api's POST /api/pace/grab and /release need that token in
+// X-Pace-Token, so the proxy injects it server-side and it never reaches a
+// browser. Unset means no token header is sent (GETs need none).
+const paceTokenFileEnv = "LLAMA_SWAP_PACE_API_TOKEN_FILE"
+
+// paceTokenHeader is the header pace-api reads the API token from.
+const paceTokenHeader = "X-Pace-Token"
 
 // paceResponseHeaderTimeout is 12 minutes because a grab is pace-hold.sh submit
 // (300 s, SUBMIT_TIMEOUT_S) behind a grab lock that serializes concurrent
@@ -52,6 +63,20 @@ func newPACEProxy(target string, logger *logmon.Monitor) (http.Handler, error) {
 		return nil, fmt.Errorf("%s must be an http(s) URL with a host, got %q", paceAPIURLEnv, target)
 	}
 
+	// Read once at startup; set-but-unreadable or empty fails here rather than
+	// 403-ing every POST later.
+	token := ""
+	if tokenFile := os.Getenv(paceTokenFileEnv); tokenFile != "" {
+		raw, err := os.ReadFile(tokenFile)
+		if err != nil {
+			return nil, fmt.Errorf("reading %s: %w", paceTokenFileEnv, err)
+		}
+		token = strings.TrimSpace(string(raw))
+		if token == "" {
+			return nil, fmt.Errorf("%s file %q is empty", paceTokenFileEnv, tokenFile)
+		}
+	}
+
 	transport := http.DefaultTransport.(*http.Transport).Clone()
 	transport.ResponseHeaderTimeout = paceResponseHeaderTimeout
 
@@ -65,6 +90,11 @@ func newPACEProxy(target string, logger *logmon.Monitor) (http.Handler, error) {
 				r.Out.Header.Set(paceClientHeader, client)
 			} else {
 				r.Out.Header.Del(paceClientHeader)
+			}
+			// Always drop a caller's token; send ours only when configured.
+			r.Out.Header.Del(paceTokenHeader)
+			if token != "" {
+				r.Out.Header.Set(paceTokenHeader, token)
 			}
 		},
 		ErrorHandler: func(w http.ResponseWriter, r *http.Request, err error) {
