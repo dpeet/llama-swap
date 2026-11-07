@@ -63,17 +63,21 @@ func newPACEProxy(target string, logger *logmon.Monitor) (http.Handler, error) {
 		return nil, fmt.Errorf("%s must be an http(s) URL with a host, got %q", paceAPIURLEnv, target)
 	}
 
-	// Read once at startup; set-but-unreadable or empty fails here rather than
-	// 403-ing every POST later.
+	// Read once at startup. A set-but-unreadable or empty token file degrades
+	// to 503 pace_token_unavailable instead of failing construction, because
+	// an optional page must not crash-loop the whole front door on restart.
+	// A malformed URL above still fails, since it is static deploy text.
 	token := ""
 	if tokenFile := os.Getenv(paceTokenFileEnv); tokenFile != "" {
 		raw, err := os.ReadFile(tokenFile)
 		if err != nil {
-			return nil, fmt.Errorf("reading %s: %w", paceTokenFileEnv, err)
+			logger.Errorf("pace-api proxy disabled: reading %s: %v", paceTokenFileEnv, err)
+			return paceTokenUnavailableHandler(err.Error()), nil
 		}
 		token = strings.TrimSpace(string(raw))
 		if token == "" {
-			return nil, fmt.Errorf("%s file %q is empty", paceTokenFileEnv, tokenFile)
+			logger.Errorf("pace-api proxy disabled: %s file %q is empty", paceTokenFileEnv, tokenFile)
+			return paceTokenUnavailableHandler(fmt.Sprintf("%s file is empty", paceTokenFileEnv)), nil
 		}
 	}
 
@@ -124,6 +128,15 @@ func writePACEError(w http.ResponseWriter, status int, code, detail string) {
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
 	_ = json.NewEncoder(w).Encode(body)
+}
+
+// paceTokenUnavailableHandler answers every /api/pace/* request with 503
+// pace_token_unavailable. The PACE page treats any non-404 health status as
+// configured-with-error, so it shows the error state.
+func paceTokenUnavailableHandler(detail string) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		writePACEError(w, http.StatusServiceUnavailable, "pace_token_unavailable", detail)
+	})
 }
 
 // handlePACE proxies /api/pace/* to pace-api, or answers 404
