@@ -282,16 +282,32 @@ func TestPACEProxy_InjectsTokenFromFile(t *testing.T) {
 }
 
 func TestPACEProxy_TokenFileErrors(t *testing.T) {
+	check := func(t *testing.T) {
+		s, buf := newPACETestServerWithLog(t, "http://127.0.0.1:1")
+		for _, path := range []string{"/api/pace/health", "/api/pace/overview"} {
+			w := httptest.NewRecorder()
+			s.ServeHTTP(w, httptest.NewRequest(http.MethodGet, path, nil))
+			if w.Code != http.StatusServiceUnavailable {
+				t.Errorf("GET %s: status %d, want 503", path, w.Code)
+			}
+			var got map[string]string
+			if err := json.Unmarshal(w.Body.Bytes(), &got); err != nil {
+				t.Fatalf("unmarshal %q: %v", w.Body.String(), err)
+			}
+			if got["error"] != "pace_token_unavailable" {
+				t.Errorf("GET %s: body = %v", path, got)
+			}
+		}
+		if !strings.Contains(buf.String(), "pace-api proxy disabled") {
+			t.Errorf("want one logged reason, got %q", buf.String())
+		}
+	}
 	t.Run("missing file", func(t *testing.T) {
 		t.Setenv(paceTokenFileEnv, filepath.Join(t.TempDir(), "absent"))
-		if _, err := newPACEProxy("http://127.0.0.1:1", logmon.NewWriter(io.Discard)); err == nil {
-			t.Error("want an error for a set-but-missing token file")
-		}
+		check(t)
 	})
 	t.Run("empty file", func(t *testing.T) {
 		writePACETokenFile(t, " \n")
-		if _, err := newPACEProxy("http://127.0.0.1:1", logmon.NewWriter(io.Discard)); err == nil {
-			t.Error("want an error for a set-but-empty token file")
-		}
+		check(t)
 	})
 }
