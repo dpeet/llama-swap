@@ -538,6 +538,16 @@ func (s *Server) waitUpstreamHealthy(client *http.Client, proxy, endpoint string
 
 // adoptModel attaches llama-swap to modelID's already-healthy upstream.
 func (s *Server) adoptModel(modelID string) {
+	// The probe window outlives startup, so a model llama-swap started itself
+	// (a request in the window) also turns healthy here. Attaching it is a no-op
+	// at best, and the attach request is memory-gate-exempt: if the model is
+	// evicted before the scheduler handles it, it reloads a model nobody asked
+	// for. So only a process that reads stopped (a container llama-swap does not
+	// own) is adopted.
+	if st, owned := s.local.RunningModels()[modelID]; owned {
+		s.logs.ProxyLogs.Infof("adopt: %s is already %s under llama-swap, not adopting", modelID, st)
+		return
+	}
 	s.logs.ProxyLogs.Infof("adopt: %s upstream already running, attaching", modelID)
 	req, err := http.NewRequestWithContext(s.shutdownCtx, http.MethodGet, "/", nil)
 	if err != nil {

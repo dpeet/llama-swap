@@ -1106,6 +1106,40 @@ func TestServer_AdoptEligibleModels(t *testing.T) {
 	}
 }
 
+// A model llama-swap itself started during the adopt window must not get an
+// adopt request: the request is memory-gate-exempt, so if the model is evicted
+// before the scheduler handles it, it reloads a model nobody asked for (seen
+// live on 2026-11-07, when cancelling a Swift load restarted base Flash-Next).
+// Only a model whose process reads stopped while its upstream answers is a
+// container llama-swap does not own yet.
+func TestServer_AdoptModel_SkipsModelAlreadyRunning(t *testing.T) {
+	for _, tc := range []struct {
+		name      string
+		running   map[string]process.ProcessState
+		wantServe int32
+	}{
+		{"ready", map[string]process.ProcessState{"m": process.StateReady}, 0},
+		{"starting", map[string]process.ProcessState{"m": process.StateStarting}, 0},
+		{"stopping", map[string]process.ProcessState{"m": process.StateStopping}, 0},
+		{"stopped", map[string]process.ProcessState{}, 1},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var served atomic.Int32
+			local := newStubRouter([]string{"m"}, "")
+			local.running = tc.running
+			local.serveHTTP = func(w http.ResponseWriter, r *http.Request) {
+				served.Add(1)
+				w.WriteHeader(http.StatusOK)
+			}
+			s := newTestServer(local, newStubRouter(nil, ""))
+			s.adoptModel("m")
+			if got := served.Load(); got != tc.wantServe {
+				t.Fatalf("adopt requests sent = %d, want %d", got, tc.wantServe)
+			}
+		})
+	}
+}
+
 // An upstream still loading when llama-swap starts (the post-reboot race) must
 // be adopted once it turns healthy, not skipped on the first failed probe.
 func TestServer_WaitUpstreamHealthy_RetriesUntilHealthy(t *testing.T) {
