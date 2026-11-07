@@ -77,11 +77,11 @@
             </button>
             <div class="mt-1 flex flex-wrap items-center gap-1">
               <span class="text-muted-foreground mr-1 font-mono text-xs">{row.config.id}</span>
-              {#each row.lanes as lane (lane.id)}
-                <LaneStatus status={lane.status} title={lane.label} />
+              {#each row.statuses as status (status)}
+                <LaneStatus {status} />
               {/each}
               {#each row.harnesses as harness (harness)}
-                <Badge variant={harness === "fixed" ? "secondary" : "outline"}>{harness}</Badge>
+                <Badge variant="outline">{harness}</Badge>
               {/each}
               {#if !row.measured}<span class="text-xs">no measurements under these filters</span>{/if}
             </div>

@@ -4,7 +4,7 @@
   import { RefreshCw, X } from "@lucide/svelte";
   import { getResults, ResultsApiError } from "../stores/api";
   import { persistentStore } from "../stores/persistent";
-  import { normalizeResults, type ResultsData } from "../lib/results";
+  import { LANE_STATUSES, normalizeResults, type ResultsData } from "../lib/results";
   import {
     configsShown,
     emptyResultsFilters,
@@ -120,7 +120,7 @@
   let hostOptions = $derived(options(configList.map((c) => [c.host, data?.hosts[c.host]?.label ?? c.host])));
   let engineOptions = $derived(options(configList.map((c) => [c.engine, c.engine])));
   let metricOptions = $derived(data ? metricColumns(data).map((c) => ({ value: c.id, label: c.title })) : []);
-  let statusOptions = $derived(options(Object.values(data?.lanes ?? {}).map((l) => [l.status, l.status])));
+  const statusOptions = LANE_STATUSES.map((status) => ({ value: status, label: status }));
 
   // ---- Detail dialog
   let selectedId = $state<string | null>(null);
@@ -151,7 +151,7 @@
       <h3 class="text-lg font-semibold">Results</h3>
       <p class="text-muted-foreground text-sm">
         {#if data}
-          {Object.keys(data.configs).length} configs, {data.measurements.length} measurements. Compare a quoted number with the DGX and the RG GPUs.
+          {Object.keys(data.configs).length} configs, {data.measurements.length} measurements. Compare a quoted number with selected measured configurations.
         {:else}
           Benchmark results from artisanal-inference docs/results.
         {/if}

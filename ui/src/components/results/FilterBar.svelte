@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Columns3, Search, X } from "@lucide/svelte";
-  import { activeFilterCount, UNSERVED, type ResultsFilters, type Thinking } from "../../lib/resultsFilters";
+  import { activeFilterCount, type ResultsFilters, type Thinking } from "../../lib/resultsFilters";
   import type { ColumnDef } from "../../lib/resultsTable";
   import { Button } from "$lib/components/ui/button/index.js";
   import { Input } from "$lib/components/ui/input/index.js";
@@ -51,7 +51,6 @@
   ];
 
   let count = $derived(activeFilterCount(filters));
-  let statusOptions = $derived([...statuses, { value: UNSERVED, label: "no lane" }]);
 </script>
 
 {#snippet pick(id: string, anyLabel: string, value: string, options: Option[], onpick: (v: string) => void)}
@@ -111,9 +110,9 @@
     {@render pick("results-thinking", "Thinking on or off", filters.thinking === "any" ? "" : filters.thinking, THINKING_OPTIONS, (v) =>
       onchange({ thinking: (v === "" ? "any" : v) as Thinking }),
     )}
-    {@render pick("results-status", "Any lane status", filters.status, statusOptions, (v) => onchange({ status: v }))}
+    {@render pick("results-status", "Any status", filters.status, statuses, (v) => onchange({ status: v }))}
 
-    <label class="flex items-center gap-2 text-sm" title="Off shows only the fixed 2026-09-27 harness, the one whose numbers compare across hosts">
+    <label class="flex items-center gap-2 text-sm" title="Show additional benchmark harnesses in the detailed table">
       <Switch
         size="sm"
         checked={filters.comparability === "all"}

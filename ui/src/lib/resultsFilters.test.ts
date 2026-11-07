@@ -17,7 +17,6 @@ import {
   resultsFiltersToQuery,
   searchTokens,
   shownMeasurements,
-  UNSERVED,
   type ResultsFilters,
 } from "./resultsFilters";
 
@@ -54,8 +53,9 @@ describe("normalizeResultsFilters", () => {
     expect(got).toEqual(filters({ family: "27b", comparability: "all", yours: "150" }));
   });
 
-  it("accepts the unserved status", () => {
-    expect(normalizeResultsFilters({ status: UNSERVED }).status).toBe(UNSERVED);
+  it("accepts only the three lifecycle statuses and resets obsolete URL values", () => {
+    for (const status of ["default", "available", "historical"]) expect(normalizeResultsFilters({ status }).status).toBe(status);
+    for (const status of ["unserved", "production", "rollback", "registered", "retired", "a-b", "superseded"]) expect(resultsFiltersFromQuery(`status=${status}`).status).toBe("");
   });
 });
 
@@ -72,7 +72,7 @@ describe("querystring round trip", () => {
       engine: "vllm",
       metric: "prefill_cold",
       thinking: "off",
-      status: "production",
+      status: "default",
       comparability: "all",
       showSuperseded: true,
       search: "fp8 kv",
@@ -82,7 +82,7 @@ describe("querystring round trip", () => {
     });
     const query = resultsFiltersToQuery(set);
     expect(query).toBe(
-      "family=flash-next&host=violet1&engine=vllm&metric=prefill_cold&thinking=off&status=production&harness=all&superseded=1&q=fp8+kv&compare=ttft_cold&compare-family=27b&yours=0.4",
+      "family=flash-next&host=violet1&engine=vllm&metric=prefill_cold&thinking=off&status=default&harness=all&superseded=1&q=fp8+kv&compare=ttft_cold&compare-family=27b&yours=0.4",
     );
     expect(resultsFiltersFromQuery(query)).toEqual(set);
     expect(resultsFiltersFromQuery("?" + query)).toEqual(set);
@@ -145,9 +145,11 @@ describe("filters", () => {
     expect(ids(configsShown(data, filters({ host: "violet1" })))).toEqual(["V1-09b"]);
     expect(configsShown(data, filters({ family: "27b" })).every((c) => c.family === "27b")).toBe(true);
     expect(configsShown(data, filters({ engine: "llama.cpp" })).every((c) => c.engine === "llama.cpp")).toBe(true);
-    expect(ids(configsShown(data, filters({ status: "rollback" })))).toEqual(["dgx-vllm-fn@8a72"]);
-    // V1-09b is served by an RG lane; a config no lane names is unserved.
-    expect(ids(configsShown(data, filters({ status: UNSERVED })))).not.toContain("dgx-vllm-fn@8a72");
+    expect(ids(configsShown(data, filters({ status: "historical" })))).toContain("dgx-vllm-fn@8a72");
+    const noLane = structuredClone(data);
+    noLane.lanes = {};
+    expect(configsShown(noLane, filters({ status: "historical" }))).toHaveLength(Object.keys(noLane.configs).length);
+    expect(configsShown(noLane, filters({ status: "available" }))).toEqual([]);
   });
 
   it("keeps only configs with a shown measurement of the metric filter", () => {
@@ -165,20 +167,21 @@ describe("filters", () => {
 });
 
 describe("compare strip", () => {
-  it("plots one point per config, flags DGX production, and sorts by value", () => {
+  it("plots one point per config, flags selected references, and sorts by value", () => {
     const points = comparePoints(data, filters({ family: "flash-next" }));
     expect(points.length).toBeGreaterThanOrEqual(3);
     expect(points.map((p) => p.value)).toEqual([...points.map((p) => p.value)].sort((a, b) => a - b));
-    const production = points.filter((p) => p.dgxProduction).map((p) => p.config.id);
-    expect(production).toEqual(["dgx-vllm-fn@v030-arma"]);
+    const production = points.filter((p) => p.referenceLabel).map((p) => p.config.id);
+    expect(production).toEqual(["dgx-vllm-fn@v030-arma", "V1-09b"]);
     expect(points.find((p) => p.config.id === "V1-09b")?.site).toBe("rg");
   });
 
-  it("labels yours against DGX production and the nearest RG config", () => {
+  it("labels yours against selected references and the nearest RG config", () => {
     const points = comparePoints(data, filters({ family: "flash-next" }));
     const ratios = compareRatios(points, 150);
     expect(ratios.map((r) => [r.kind, r.point.config.id])).toEqual([
-      ["dgx-production", "dgx-vllm-fn@v030-arma"],
+      ["reference", "dgx-vllm-fn@v030-arma"],
+      ["reference", "V1-09b"],
       ["nearest-rg", "V1-09b"],
     ]);
     expect(ratios[0].ratio).toBeCloseTo(150 / 32.16, 5);
