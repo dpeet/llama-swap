@@ -3,7 +3,7 @@
 // helpers are copied rather than imported, so a routine RG change cannot
 // silently change /pace; pace.test.ts pins their behaviour.
 
-import type { PaceBudget, PaceGpuType, PaceGrabRequest, PaceGrabResponse, PaceHold, PaceOverview, PacePendingQos, PaceQos, PaceQuote, PaceQuoteDetail, RgAvailability, RgOverview } from "./types";
+import type { PaceBudget, PaceGpuStatus, PaceGpuType, PaceGrabRequest, PaceGrabResponse, PaceHold, PaceOverview, PacePendingQos, PaceProfile, PaceQos, PaceQuote, PaceQuoteDetail, RgAvailability, RgOverview } from "./types";
 
 /** The shortest hold pace-hold.sh accepts: HOLD_FLOOR_MIN in pace_launcher.py (pace-hold.sh FLOOR_MIN). */
 export const MIN_HOLD_MINUTES = 30;
@@ -199,6 +199,34 @@ export function holdCost(gpu: Pick<PaceGpuType, "rate_bananas_per_gpu_hour"> | n
 export function pendingSummary(pending: Pick<PacePendingQos, "waiting" | "other"> | null | undefined): string {
   if (!pending) return "—";
   return `${pending.waiting} waiting (${pending.other} held/dependent)`;
+}
+
+export interface GpuTypeRow {
+  gpu: PaceGpuType;
+  /** The Slurm status for this type; null when the overview has no entry for it. */
+  status: PaceGpuStatus | null;
+  /** The catalog profiles that run on this type; empty means no hold can be placed on it from the page. */
+  profiles: PaceProfile[];
+}
+
+/**
+ * One row per catalog GPU type, in catalog order, joined with its Slurm status
+ * and its profiles. The table and the narrow-screen cards both render from
+ * this, so the two views can never disagree. Catalog order, not idle-first,
+ * because a refresh every 2 min would otherwise reshuffle the cards under the
+ * reader's thumb.
+ */
+export function gpuTypeRows(overview: Pick<PaceOverview, "catalog" | "gpus">): GpuTypeRow[] {
+  return overview.catalog.gpus.map((gpu) => ({
+    gpu,
+    status: overview.gpus.find((g) => g.type === gpu.type) ?? null,
+    profiles: overview.catalog.profiles.filter((p) => p.gpu === gpu.type),
+  }));
+}
+
+/** The idle badge on a GPU-type card: "3 idle", "0 idle", or "idle unknown" when sinfo failed (null) or the type has no status. */
+export function idleText(idle: number | null | undefined): string {
+  return idle === null || idle === undefined ? "idle unknown" : `${idle} idle`;
 }
 
 export type CapLevel = "ok" | "half" | "warn" | "over";

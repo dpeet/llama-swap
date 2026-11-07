@@ -15,10 +15,12 @@
     formDisabledReason,
     grabErrorOutcome,
     grabSuccessOutcome,
+    gpuTypeRows,
     holdByline,
     holdCost,
     holdFinished,
     holdsUnavailable,
+    idleText,
     maxHoldMinutes,
     paceErrorText,
     parseDuration,
@@ -143,14 +145,8 @@
     over: "bg-destructive",
   };
 
-  function gpuStatus(type: string) {
-    return overview?.gpus.find((g) => g.type === type) ?? null;
-  }
-
-  function profilesOn(type: string): string {
-    const labels = overview?.catalog.profiles.filter((p) => p.gpu === type).map((p) => p.id) ?? [];
-    return labels.length > 0 ? labels.join(", ") : "—";
-  }
+  let gpuRows = $derived(overview ? gpuTypeRows(overview) : []);
+  const QUEUES = ["embers", "inferno"] as const;
 
   // ---- Grab form ----------------------------------------------------------
 
@@ -334,7 +330,53 @@
     {:else if overview.snapshot_age_s > 300}
       <p class="mb-2 text-xs text-muted-foreground">Slurm data from {Math.round(overview.snapshot_age_s / 60)} min ago.</p>
     {/if}
-    <div class="overflow-x-auto rounded-lg border">
+    <!-- Cards below lg, the table from lg up: lg, not md, because from 768 px the
+         sidebar is docked and leaves the table about 500 px, too narrow for 7 columns. -->
+    <div class="grid gap-3 sm:grid-cols-2 lg:hidden">
+      {#each gpuRows as row (row.gpu.type)}
+        {@const idle = row.status?.idle_gpus ?? null}
+        <Card.Root size="sm">
+          <Card.Content class="space-y-2">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="truncate font-semibold">{row.gpu.type}</div>
+                <div class="truncate font-mono text-xs text-muted-foreground">{row.gpu.partition}</div>
+              </div>
+              <Badge variant={idle ? "default" : idle === 0 ? "outline" : "secondary"} class="shrink-0">{idleText(idle)}</Badge>
+            </div>
+            <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+              <span class="text-lg font-semibold">{row.gpu.memory_gb} GB</span>
+              <span class="text-sm">{formatBananas(row.gpu.rate_bananas_per_gpu_hour)}/GPU-h <span class="text-xs text-muted-foreground">inferno · embers free</span></span>
+            </div>
+            <dl class="grid grid-cols-[auto_1fr_1fr] gap-x-3 gap-y-1 text-xs">
+              <dt class="opacity-70">Queue</dt>
+              {#each QUEUES as q (q)}<dd class="font-semibold">{q}</dd>{/each}
+              <dt class="opacity-70">Waiting</dt>
+              {#each QUEUES as q (q)}<dd>{row.status?.pending?.[q]?.waiting ?? "—"}</dd>{/each}
+              <dt class="opacity-70">Next start</dt>
+              {#each QUEUES as q (q)}
+                {@const next = row.status?.pending?.[q]?.next_start}
+                <dd>{next ? formatClock(next) : "—"}</dd>
+              {/each}
+              <dt class="opacity-70">Held/dep.</dt>
+              {#each QUEUES as q (q)}<dd class="text-muted-foreground">{row.status?.pending?.[q]?.other ?? "—"}</dd>{/each}
+            </dl>
+            <dl class="grid grid-cols-[auto_1fr] gap-x-3 text-xs">
+              <dt class="opacity-70">Profiles</dt>
+              <dd class="min-w-0 break-words">
+                {#if row.profiles.length === 0}
+                  <span class="text-muted-foreground">none, so no hold from this page</span>
+                {:else}
+                  {#each row.profiles as profile (profile.id)}<div>{profile.label}</div>{/each}
+                {/if}
+              </dd>
+            </dl>
+          </Card.Content>
+        </Card.Root>
+      {/each}
+    </div>
+
+    <div class="hidden overflow-x-auto rounded-lg border lg:block">
       <table class="w-full text-sm">
         <thead class="text-left text-xs text-muted-foreground">
           <tr class="border-b">
@@ -348,21 +390,20 @@
           </tr>
         </thead>
         <tbody>
-          {#each overview.catalog.gpus as gpu (gpu.type)}
-            {@const status = gpuStatus(gpu.type)}
+          {#each gpuRows as row (row.gpu.type)}
             <tr class="border-b last:border-0">
-              <td class="p-2 font-semibold">{gpu.type}</td>
-              <td class="p-2">{gpu.memory_gb} GB</td>
-              <td class="p-2">{formatBananas(gpu.rate_bananas_per_gpu_hour)}</td>
-              <td class="p-2">{status?.idle_gpus ?? "—"}</td>
-              {#each ["embers", "inferno"] as const as q (q)}
-                {@const pending = status?.pending?.[q] ?? null}
+              <td class="p-2 font-semibold">{row.gpu.type}</td>
+              <td class="p-2">{row.gpu.memory_gb} GB</td>
+              <td class="p-2">{formatBananas(row.gpu.rate_bananas_per_gpu_hour)}</td>
+              <td class="p-2">{row.status?.idle_gpus ?? "—"}</td>
+              {#each QUEUES as q (q)}
+                {@const pending = row.status?.pending?.[q] ?? null}
                 <td class="p-2">
                   {pendingSummary(pending)}
                   {#if pending?.next_start}<div class="text-xs text-muted-foreground">next start {formatClock(pending.next_start)}</div>{/if}
                 </td>
               {/each}
-              <td class="p-2 text-xs">{profilesOn(gpu.type)}</td>
+              <td class="p-2 text-xs">{row.profiles.length > 0 ? row.profiles.map((p) => p.id).join(", ") : "—"}</td>
             </tr>
           {/each}
         </tbody>
