@@ -47,17 +47,15 @@
   let info = $derived(metricInfo(filters.compareMetric));
   let yours = $derived(parseYours(filters.yours, info.unit));
   let ratios = $derived(compareRatios(points, yours));
-  let productionCount = $derived(points.filter((p) => p.dgxProduction).length);
   let nearestRg = $derived(ratios.find((r) => r.kind === "nearest-rg")?.point ?? null);
   // The legend names only what is plotted.
   let plotted = $derived({
-    production: points.some((p) => p.dgxProduction),
-    otherDgx: points.some((p) => p.site !== "rg" && !p.dgxProduction),
+    reference: points.some((p) => p.referenceLabel !== undefined),
+    otherDgx: points.some((p) => p.site !== "rg" && !p.referenceLabel),
     rg: points.some((p) => p.site === "rg"),
   });
 
-  // RG marks use chart tokens, not a palette hue, because amber equalled
-  // --primary (the DGX production fill) under the Amber theme. chart-3 (navy)
+  // RG marks use chart tokens, because amber equalled the primary reference fill under the Amber theme. chart-3 (navy)
   // light and chart-4 (purple) dark, because no theme's primary is either; the
   // nearest is violet-dark's, where square-vs-circle still tells them apart.
   const RG_FILL = "fill-chart-3 dark:fill-chart-4";
@@ -65,10 +63,7 @@
 
   function ratioName(r: CompareRatio): string {
     const config = r.point.config;
-    if (r.kind === "dgx-production") {
-      // Two production lanes (Flash-Next and 27B) show when no family is picked, so name the model.
-      return productionCount > 1 ? `DGX production ${config.model}` : "DGX production";
-    }
+    if (r.kind === "reference") return r.point.referenceLabel ?? plainText(config.label);
     const gpu = data.hosts[config.host]?.gpu ?? config.host;
     return `${gpu} ${config.matrix_id ?? config.label}`;
   }
@@ -95,7 +90,7 @@
     const rowEnds: number[] = [];
     return points.map((point) => {
       const px = x(point.value);
-      const r = point.dgxProduction ? PROD_R : DOT_R;
+      const r = point.referenceLabel ? PROD_R : DOT_R;
       let row = rowEnds.findIndex((end) => px - end >= 2 * DOT_R + 2);
       if (row === -1) row = rowEnds.length;
       rowEnds[row] = px + (r - DOT_R);
@@ -111,7 +106,7 @@
   let labels = $derived.by(() => {
     const out: { point: ComparePoint; px: number; text: string; lane: number; rise: number; left: number; right: number }[] = [];
     for (const { point, px } of placed) {
-      if (!(point.dgxProduction || point === nearestRg)) continue;
+      if (!(point.referenceLabel || point === nearestRg)) continue;
       const text = labelText(point);
       const w = labelWidth(text);
       const anchor = anchorFor(px);
@@ -229,9 +224,9 @@
         {#if !info.higherIsBetter}<span class="text-muted-foreground">(lower is better)</span>{/if}
       </div>
     {:else if yours !== null}
-      <span class="text-muted-foreground">No DGX production or RG config has this metric under these filters.</span>
+      <span class="text-muted-foreground">No configuration has a comparable measurement for this family and metric.</span>
     {:else}
-      <span class="text-muted-foreground">Type a number someone quoted to see it against DGX production and the nearest RG config.</span>
+      <span class="text-muted-foreground">Type a quoted number to compare it with selected references.</span>
     {/if}
   </div>
   {/if}
@@ -299,11 +294,11 @@
                 y={cy - DOT_R}
                 width={DOT_R * 2}
                 height={DOT_R * 2}
-                class={RG_FILL}
+                class={point.referenceLabel ? "fill-primary" : RG_FILL}
                 stroke={point === nearestRg ? "currentColor" : "none"}
                 stroke-width="1.5"
               />
-            {:else if point.dgxProduction}
+            {:else if point.referenceLabel}
               <circle cx={px} {cy} {r} fill="var(--primary)" stroke="var(--background)" stroke-width="1.5" />
             {:else}
               <circle cx={px} {cy} r={DOT_R} fill="none" stroke="currentColor" stroke-width="1.5" class="text-muted-foreground" />
@@ -319,14 +314,14 @@
             x={px}
             y={baseY - rise - 4 - lane * LABEL_LINE}
             font-size="11"
-            font-weight={point.dgxProduction ? "600" : "400"}
+            font-weight={point.referenceLabel ? "600" : "400"}
             fill="currentColor"
             stroke="var(--background)"
             stroke-width="3"
             stroke-linejoin="round"
             paint-order="stroke"
             text-anchor={anchorFor(px)}
-            class="pointer-events-none {point.dgxProduction ? 'text-foreground' : 'text-muted-foreground'}"
+            class="pointer-events-none {point.referenceLabel ? 'text-foreground' : 'text-muted-foreground'}"
             aria-hidden="true"
           >
             {text}
@@ -337,8 +332,8 @@
   </div></div>
 
   <div class="text-muted-foreground mt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-    {#if plotted.production}
-      <span class="inline-flex items-center gap-1.5"><span class="bg-primary inline-block size-2.5 rounded-full"></span>DGX production</span>
+    {#if plotted.reference}
+      <span class="inline-flex items-center gap-1.5"><span class="bg-primary inline-block size-2.5 rounded-full"></span>selected reference</span>
     {/if}
     {#if plotted.otherDgx}
       <span class="inline-flex items-center gap-1.5"><span class="inline-block size-2.5 rounded-full border-[1.5px] border-current"></span>other DGX</span>
@@ -346,6 +341,6 @@
     {#if plotted.rg}
       <span class="inline-flex items-center gap-1.5"><span class="inline-block size-2.5 {RG_SWATCH}"></span>RG GPU</span>
     {/if}
-    <span>{points.length} config{points.length === 1 ? "" : "s"}, mean of runs{filters.comparability === "fixed" ? ", fixed harness" : ", all harnesses"}. Tap a dot for details.</span>
+    <span>{points.length} comparable config{points.length === 1 ? "" : "s"}. Tap a dot for details.</span>
   </div>
 </section>

@@ -52,6 +52,8 @@ function minimalCatalog(extra: Record<string, unknown> = {}): Record<string, unk
       },
     },
     lanes: {},
+    comparisons: { h: { label: "Host", gpu: "GB10", configs: {} } },
+    comparison_conditions: {},
     caveats: {},
     campaigns: {},
     views: {},
@@ -78,6 +80,10 @@ function measurement(fields: Partial<Measurement>): Measurement {
     ...fields,
   };
 }
+
+it("uses exactly the three support statuses", () => {
+  expect(LANE_STATUSES).toEqual(["default", "available", "historical"]);
+});
 
 describe("normalizeResults on the real files", () => {
   const data = normalizeResults(catalog, jsonl);
@@ -152,9 +158,9 @@ describe("normalizeResults rejections", () => {
 
   it("rejects a lane naming an unknown config", () => {
     const lanes = {
-      ok: { label: "L", host: "h", family: "flash-next", status: "production", current_config: "c" },
-      gone: { label: "L", host: "h", family: "flash-next", status: "production", current_config: "nope" },
-      gone2: { label: "L", host: "h", family: "flash-next", status: "production", current_config: "c", measured_config: "nope" },
+      ok: { label: "L", host: "h", family: "flash-next", status: "default", current_config: "c" },
+      gone: { label: "L", host: "h", family: "flash-next", status: "default", current_config: "nope" },
+      gone2: { label: "L", host: "h", family: "flash-next", status: "default", current_config: "c", measured_config: "nope" },
     };
     const data = normalizeResults(minimalCatalog({ lanes }), "");
     expect(Object.keys(data.lanes)).toEqual(["ok"]);
@@ -360,7 +366,7 @@ describe("normalizeResults with Object.prototype names as ids", () => {
       configs: { constructor: { ...base.c, label: "Ctor" }, toString: { ...base.c, label: "ToString" } },
     }).replace('"constructor"', '"__proto__":' + JSON.stringify({ ...base.c, label: "Proto" }) + ',"constructor"'),
   );
-  catalog.lanes = { l: { label: "L", host: "h", family: "flash-next", status: "production", current_config: "hasOwnProperty" } };
+  catalog.lanes = { l: { label: "L", host: "h", family: "flash-next", status: "default", current_config: "hasOwnProperty" } };
   const jsonl = [
     line({ id: "constructor/decode_short", config: "constructor" }),
     line({ id: "__proto__/decode_short", config: "__proto__" }),

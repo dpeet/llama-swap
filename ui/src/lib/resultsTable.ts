@@ -3,6 +3,8 @@
 
 import {
   aggregateNumber,
+  configStatuses,
+  isFixedHarness,
   formatMeasurement,
   harnessLabel,
   lanesForConfig,
@@ -80,9 +82,10 @@ export interface ResultRow {
   config: Config;
   hostLabel: string;
   lanes: Lane[];
+  statuses: string[];
   /** Shown measurements by metric (already filtered and date-sorted). */
   byMetric: Map<string, Measurement[]>;
-  /** Harness badges: the distinct harnesses of the shown measurements. */
+  /** Nonstandard harness badges: the distinct harnesses of the shown measurements. */
   harnesses: string[];
   /** False when no measurement passes the filters; such rows sort last and render dimmed. */
   measured: boolean;
@@ -97,8 +100,9 @@ export function buildRows(data: ResultsData, configs: Config[], shown: Map<strin
       config,
       hostLabel: data.hosts[config.host]?.label ?? config.host,
       lanes: lanesForConfig(data, config.id),
+      statuses: configStatuses(data, config.id),
       byMetric,
-      harnesses: [...new Set(list.map((m) => harnessLabel(m.harness)))],
+      harnesses: [...new Set(list.filter((m) => !isFixedHarness(m)).map((m) => harnessLabel(m.harness)))],
       measured: list.length > 0,
     };
   });

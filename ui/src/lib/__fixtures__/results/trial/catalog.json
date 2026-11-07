@@ -489,7 +489,7 @@
       "family": "flash-next",
       "llama_swap_id": "qwen38-flash-next-vllm",
       "port": 30015,
-      "status": "production",
+      "status": "default",
       "since": "2026-10-01",
       "current_config": "dgx-vllm-fn@v030-arma-e29f",
       "measured_config": "dgx-vllm-fn@v030-arma",
@@ -502,7 +502,7 @@
       "family": "flash-next",
       "llama_swap_id": "qwen38-flash-next-vllm",
       "port": 30015,
-      "status": "rollback",
+      "status": "historical",
       "since": "2026-10-01",
       "current_config": "dgx-vllm-fn@8a72",
       "featured": true,
@@ -514,7 +514,7 @@
       "family": "27b",
       "llama_swap_id": "qwen3.8-27b",
       "port": 30013,
-      "status": "production",
+      "status": "default",
       "current_config": "dgx-sglang-27b@0928",
       "featured": true,
       "notes_md": "- **Memory:** admission ceiling 83 GiB. Footprint ~77 GB on `sg-0928`."
@@ -525,7 +525,7 @@
       "family": "27b",
       "llama_swap_id": "qwen3.8-27b-vl",
       "port": 30014,
-      "status": "registered",
+      "status": "available",
       "current_config": "dgx-sglang-27b-vl@0928"
     },
     "dgx-sglang-qwen36-35b": {
@@ -533,7 +533,7 @@
       "host": "dgx-gb10",
       "family": "other",
       "llama_swap_id": "qwen3.6-35b-a3b",
-      "status": "registered",
+      "status": "available",
       "since": "2026-09-28",
       "current_config": "dgx-sglang-qwen36-35b@0.5.20-cap"
     },
@@ -542,7 +542,7 @@
       "host": "dgx-gb10",
       "family": "27b",
       "llama_swap_id": "qwen3.8-27b-gguf",
-      "status": "retired",
+      "status": "historical",
       "since": "2026-09-27",
       "current_config": "dgx-llamacpp-27b-gguf@2026-08-15"
     },
@@ -551,7 +551,7 @@
       "host": "dgx-gb10",
       "family": "27b",
       "llama_swap_id": "qwen3.8-27b-bf16",
-      "status": "retired",
+      "status": "historical",
       "since": "2026-09-27",
       "current_config": "dgx-sglang-27b-bf16@unrecorded"
     },
@@ -560,7 +560,7 @@
       "host": "dgx-gb10",
       "family": "other",
       "llama_swap_id": "gpt-oss-120b",
-      "status": "retired",
+      "status": "historical",
       "since": "2026-09-27",
       "current_config": "dgx-sglang-gpt-oss-120b@unrecorded"
     },
@@ -569,7 +569,7 @@
       "host": "violet1",
       "family": "flash-next",
       "rg_profile": "flash-next-h100",
-      "status": "registered",
+      "status": "available",
       "current_config": "V1-09b",
       "featured": true,
       "notes_md": "- The node's default profile, rather than the faster single-stream llama.cpp V1-06, because it holds killfeed's largest request (120 frames at 150k)."
@@ -999,6 +999,31 @@
       "aggregate": "mean",
       "transform": "prompt_tokens_per_s",
       "precision": 0
+    }
+  },
+  "comparisons": {
+    "dgx": {
+      "label": "DGX",
+      "gpu": "NVIDIA GB10",
+      "configs": {
+        "flash-next": "dgx-vllm-fn@v030-arma",
+        "27b": "dgx-sglang-27b@0928"
+      }
+    },
+    "h100": {
+      "label": "H100",
+      "gpu": "H100 PCIe",
+      "configs": {
+        "flash-next": "V1-09b"
+      }
+    }
+  },
+  "comparison_conditions": {
+    "flash-next": {
+      "thinking_measured": false
+    },
+    "27b": {
+      "thinking_measured": false
     }
   }
 }

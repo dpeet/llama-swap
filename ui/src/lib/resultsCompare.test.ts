@@ -1,124 +1,192 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
-import { normalizeResults } from "./results";
-import { compareDomainMax, hostRows, niceMax, rowRatio, shortConfigName, shortGpu, type HostRow } from "./resultsCompare";
+import { normalizeResults, type ResultsData } from "./results";
+import { compareDomainMax, hostRows, niceMax, rowRatio, shortConfigName } from "./resultsCompare";
+import { comparePoints, emptyResultsFilters } from "./resultsFilters";
 
-function load(dir: string) {
+function load(dir: string): ResultsData {
   const fixtureDir = fileURLToPath(new URL(dir, import.meta.url));
-  return normalizeResults(
-    JSON.parse(readFileSync(fixtureDir + "catalog.json", "utf8")),
-    readFileSync(fixtureDir + "measurements.jsonl", "utf8"),
-  );
+  return normalizeResults(JSON.parse(readFileSync(fixtureDir + "catalog.json", "utf8")), readFileSync(fixtureDir + "measurements.jsonl", "utf8"));
 }
-
-// Logic tests read the stable trial fixture: DGX GB10 plus one RG host (violet1).
 const trial = load("./__fixtures__/results/trial/");
+const clone = () => structuredClone(trial);
+const summary = (rows: ReturnType<typeof hostRows>) => rows.map((r) => [r.label, r.config?.id ?? null, r.value ? Number(r.value.value.toFixed(3)) : null]);
 
-const round = (n: number) => Number(n.toFixed(3));
-const summary = (rows: HostRow[]) =>
-  rows.map((r) => ({
-    label: r.label,
-    config: r.config?.id ?? null,
-    value: r.value ? round(r.value.value) : null,
-    best: r.best ? [r.best.config.id, round(r.best.value)] : null,
-    status: r.status,
-  }));
-
-describe("hostRows (trial fixture)", () => {
-  it("puts DGX production first, on the production lane's measured config, then each RG host's serving profile", () => {
-    const rows = hostRows(trial, "flash-next", "decode_short");
-    expect(rows.map((r) => r.key)).toEqual(["dgx-production", "violet1"]);
-    expect(rows[0].lane?.id).toBe("dgx-vllm-fn");
-    // measured_config wins over current_config (dgx-vllm-fn@v030-arma-e29f has no measurements)
-    expect(rows[0].config?.id).toBe("dgx-vllm-fn@v030-arma");
-    expect(rows[0].value?.value).toBeCloseTo(32.16, 5);
-    expect(rows[1].lane?.rg_profile).toBe("flash-next-h100");
-    expect(rows[1].config?.id).toBe("V1-09b");
-    expect(rows[1].label).toBe("H100");
-    expect(rows[1].value?.value).toBeCloseTo(95.235, 5);
+describe("selected hardware comparisons", () => {
+  it("uses explicit measured references, independent of lane presence, status and order", () => {
+    const data = clone();
+    const before = summary(hostRows(data, "flash-next", "decode_short"));
+    data.lanes = {};
+    expect(summary(hostRows(data, "flash-next", "decode_short"))).toEqual(before);
+    expect(before).toEqual([["DGX", "dgx-vllm-fn@v030-arma", 32.16], ["H100", "V1-09b", 95.235]]);
   });
 
-  it("omits the best tick where the bar is already the host's best", () => {
-    const rows = hostRows(trial, "flash-next", "decode_short");
-    expect(rows.map((r) => r.best)).toEqual([undefined, undefined]);
+  it("never switches to a faster config or to a lane's current config", () => {
+    const [row] = hostRows(trial, "flash-next", "decode_balanced");
+    expect(row.config?.id).toBe("dgx-vllm-fn@v030-arma");
+    expect(row.value?.value).toBeCloseTo(28.575);
+    expect(row).not.toHaveProperty("best");
+    expect(row).not.toHaveProperty("lane");
   });
 
-  it("ticks a better config on the same host (decode_balanced: rollback 8a72 beats production)", () => {
-    const [dgx] = hostRows(trial, "flash-next", "decode_balanced");
-    expect(dgx.value?.value).toBeCloseTo(28.575, 5);
-    expect(dgx.best?.config.id).toBe("dgx-vllm-fn@8a72");
-    expect(dgx.best?.value).toBeCloseTo(32.58, 5);
+  it("preserves hardware rows when a family or a selected metric is missing", () => {
+    expect(summary(hostRows(trial, "unknown", "decode_short"))).toEqual([["DGX", null, null], ["H100", null, null]]);
+    const [row] = hostRows(trial, "27b", "decode_prose");
+    expect(row.config?.id).toBe("dgx-sglang-27b@0928");
+    expect(row.value).toBeNull();
+    expect(row.status).toBe("no-value");
   });
 
-  it("takes the lowest as best for a lower-is-better metric (TTFT)", () => {
-    // production 1.751 s beats 8a72's 2.165 s, so there is no tick; a max-is-best rule would tick 8a72.
-    const [dgx] = hostRows(trial, "flash-next", "ttft_cold");
-    expect(dgx.value?.value).toBeCloseTo(1.751, 5);
-    expect(dgx.best).toBeUndefined();
+  it("shares strict policy, fixed-harness and supersession checks with expanded points", () => {
+    const data = clone();
+    const source = data.measurements.find((m) => m.config === "V1-09b" && m.metric === "decode_short")!;
+    data.measurements.push(
+      { ...source, id: "V1-09b/future-nonfixed", date: "2099-01-01", harness: "other", runs: [999] },
+      { ...source, id: "V1-09b/future-superseded", date: "2099-01-01", superseded_by: source.id, runs: [998] },
+      { ...source, id: "V1-09b/future-thinking", date: "2099-01-01", thinking_measured: true, runs: [997] },
+    );
+    const row = hostRows(data, "flash-next", "decode_short")[1];
+    const point = comparePoints(data, { ...emptyResultsFilters(), family: "flash-next" }).find((p) => p.config.id === "V1-09b");
+    expect(row.value?.measurement.id).toBe(source.id);
+    expect(point?.measurement.id).toBe(source.id);
   });
 
-  it("marks a host with no profile or measurement for the family as not measured", () => {
-    const rows = hostRows(trial, "27b", "decode_short");
-    expect(summary(rows)).toEqual([
-      { label: "DGX production", config: "dgx-sglang-27b@0928", value: 22.94, best: null, status: "measured" },
-      { label: "H100", config: null, value: null, best: null, status: "not-measured" },
-    ]);
+  it("uses newest date then codepoint id, consistently in both comparisons", () => {
+    const data = clone();
+    const source = data.measurements.find((m) => m.config === "V1-09b" && m.metric === "decode_short")!;
+    data.measurements.push(
+      { ...source, id: "V1-09b/z", date: "2099-01-01", runs: [105] },
+      { ...source, id: "V1-09b/a", date: "2099-01-01", runs: [104] },
+      { ...source, id: "V1-09b/zz", date: "2098-01-01", runs: [106] },
+    );
+    expect(hostRows(data, "flash-next", "decode_short")[1].value?.value).toBe(105);
+    expect(comparePoints(data, { ...emptyResultsFilters(), family: "flash-next" }).find((p) => p.config.id === "V1-09b")?.value).toBe(105);
   });
 
-  it("keeps a configured row whose metric is missing, with its best tick", () => {
-    // decode_prose exists only on the retired llama.cpp 27B, not on production
-    const [dgx] = hostRows(trial, "27b", "decode_prose");
-    expect(dgx.status).toBe("no-value");
-    expect(dgx.config?.id).toBe("dgx-sglang-27b@0928");
-    expect(dgx.best).toBeUndefined(); // not the fixed harness, so not comparable
-    const [noLane] = hostRows(trial, "no-such-family", "decode_short");
-    expect(noLane.status).toBe("not-measured");
+  it("fails closed for a missing family policy", () => {
+    const data = clone();
+    delete data.comparison_conditions["flash-next"];
+    expect(hostRows(data, "flash-next", "decode_short").every((r) => r.value === null)).toBe(true);
+    expect(comparePoints(data, { ...emptyResultsFilters(), family: "flash-next" })).toEqual([]);
   });
 
-  it("gives yours ÷ the row's value, and null without one", () => {
-    const rows = hostRows(trial, "flash-next", "decode_short");
-    expect(rowRatio(rows[0], 150)).toBeCloseTo(150 / 32.16, 5);
-    expect(rowRatio(rows[0], null)).toBeNull();
-    expect(rowRatio(hostRows(trial, "27b", "decode_short")[1], 150)).toBeNull();
+  it("matches nested reasoning conditions as a subset and pins the campaign", () => {
+    const data = clone();
+    data.comparison_conditions["flash-next"] = { thinking_measured: true, campaign: "original", conditions: { reasoning_effort: "low" } };
+    const source = data.measurements.find((m) => m.config === "V1-09b" && m.metric === "decode_short")!;
+    data.measurements.push(
+      { ...source, id: "original", campaign: "original", thinking_measured: true, conditions: { reasoning_effort: "low", output_tokens: 100 }, runs: [47.47] },
+      { ...source, id: "repeat", date: "2099-01-01", campaign: "repeat", thinking_measured: true, conditions: { reasoning_effort: "low" }, runs: [47.46] },
+      { ...source, id: "high", date: "2099-01-01", campaign: "original", thinking_measured: true, conditions: { reasoning_effort: "high" }, runs: [999] },
+    );
+    expect(hostRows(data, "flash-next", "decode_short")[1].value?.value).toBe(47.47);
+    expect(comparePoints(data, { ...emptyResultsFilters(), family: "flash-next" }).find((p) => p.config.id === "V1-09b")?.value).toBe(47.47);
   });
 
-  it("names configs and GPUs shortly", () => {
-    expect(shortGpu("H100 PCIe")).toBe("H100");
-    expect(shortGpu("GH200")).toBe("GH200");
+  it("computes lower-is-better ratios as yours divided by selected measured time", () => {
+    const [row] = hostRows(trial, "flash-next", "ttft_cold");
+    expect(rowRatio(row, 0.5)).toBeCloseTo(0.5 / 1.751);
+    expect(rowRatio(row, null)).toBeNull();
     expect(shortConfigName(trial.configs["V1-09b"])).toBe("V1-09b vllm");
   });
 });
 
-describe("compareDomainMax", () => {
-  it("rounds the axis end up to a nice number", () => {
+describe("comparison scale", () => {
+  it("rounds the shared axis to a useful zero-based maximum", () => {
     expect(niceMax(0)).toBe(1);
-    expect(niceMax(0.9)).toBeCloseTo(1, 12);
     expect(niceMax(221.25 * 1.04)).toBe(250);
-    expect(niceMax(1.751 * 1.04)).toBe(2);
-    expect(niceMax(100)).toBe(100);
-  });
-
-  it("covers rows, best ticks, every plotted config and yours, so rows and the dot strip share one scale", () => {
     const rows = hostRows(trial, "flash-next", "decode_short");
-    expect(compareDomainMax(rows, [], null)).toBe(100); // H100 95.235 × 1.04 = 99.04
-    expect(compareDomainMax(rows, [130], null)).toBe(150); // a plotted config past every row
-    expect(compareDomainMax(rows, [], 150)).toBe(200); // yours past everything: 156 → 200
+    expect(compareDomainMax(rows, [], null)).toBe(100);
+    expect(compareDomainMax(rows, [130], null)).toBe(150);
+    expect(compareDomainMax(rows, [], 150)).toBe(200);
   });
 });
 
-describe("hostRows (live fixture)", () => {
-  // The live fixture is regen.py's copy of docs/results; these values were computed from it on
-  // 2026-10-01 (fixed harness, thinking off, newest per config, mean of runs) and need updating
-  // when a regen changes a serving profile or adds a faster config.
+describe("recorded comparison matrix", () => {
   const live = load("./__fixtures__/results/");
+  it.each([
+    ["flash-next", [32.16, 258.405, 98.135, null]],
+    ["27b", [22.94, 137.63, 154.18, 123.46]],
+    ["nemotron", [31.07, 242.18, null, 35.23]],
+    ["k2-horizon", [null, 47.47, null, 85.5]],
+  ] as const)("shows one row per hardware class for %s", (family, values) => {
+    const rows = hostRows(live, family, "decode_short");
+    expect(rows.map((r) => r.key)).toEqual(["dgx", "gh200", "h100", "a100"]);
+    rows.forEach((r, i) => values[i] === null ? expect(r.value).toBeNull() : expect(r.value?.value).toBeCloseTo(values[i]!, 5));
+    expect(rows.filter((r) => r.label === "GH200")).toHaveLength(1);
+  });
+  it("keeps failed or unsupported hardware empty and never fills missing metrics", () => {
+    expect(hostRows(live, "k2-horizon", "decode_short")[0].config).toBeNull();
+    expect(hostRows(live, "flash-next", "decode_short")[3].config).toBeNull();
+    expect(hostRows(live, "flash-next", "prefill_cold")[2].value).toBeNull();
+    expect(hostRows(live, "nemotron", "decode_4stream").every((r) => r.value === null)).toBe(true);
+    expect(hostRows(live, "other", "decode_short").every((r) => r.value === null)).toBe(true);
+  });
+});
 
-  it("shows the four Flash-Next short-decode rows", () => {
-    expect(summary(hostRows(live, "flash-next", "decode_short"))).toEqual([
-      { label: "DGX production", config: "dgx-vllm-fn@v030-arma", value: 32.16, best: null, status: "measured" },
-      { label: "GH200", config: "gh200-vllm-fn@69d3", value: 209.58, best: ["gh200-vllm-fn@2026-09-27", 221.25], status: "measured" },
-      { label: "H100", config: "V1-09b", value: 95.235, best: ["V1-06", 109.23], status: "measured" },
-      { label: "A100", config: "V2-06i", value: 51.9, best: ["V2-06b", 55.255], status: "measured" },
-    ]);
+describe("comparison metadata normalization", () => {
+  const fixturePath = fileURLToPath(new URL("./__fixtures__/results/trial/catalog.json", import.meta.url));
+  const jsonl = readFileSync(fileURLToPath(new URL("./__fixtures__/results/trial/measurements.jsonl", import.meta.url)), "utf8");
+  const catalog = () => JSON.parse(readFileSync(fixturePath, "utf8"));
+
+  it.each([
+    null, [], {}, { thinking_measured: "false" }, { thinking_measured: false, extra: true },
+    { thinking_measured: false, campaign: "missing-campaign" },
+    { thinking_measured: false, conditions: null },
+    { thinking_measured: false, conditions: {} },
+    { thinking_measured: false, conditions: { frames: 5 } },
+    { thinking_measured: true, conditions: { reasoning_effort: 3 } },
+    { thinking_measured: true, conditions: { reasoning_effort: "unknown" } },
+  ])("surfaces and fails closed for invalid policy %j", (policy) => {
+    const raw = catalog();
+    raw.comparison_conditions["flash-next"] = policy;
+    const data = normalizeResults(raw, jsonl);
+    expect(data.rejected.some((r) => r.id === "flash-next")).toBe(true);
+    expect(hostRows(data, "flash-next", "decode_short").every((r) => r.value === null)).toBe(true);
+    expect(comparePoints(data, { ...emptyResultsFilters(), family: "flash-next" })).toEqual([]);
+  });
+
+  it("reports a missing policy for mapped families but not unselected families", () => {
+    const raw = catalog();
+    delete raw.comparison_conditions["flash-next"];
+    const data = normalizeResults(raw, jsonl);
+    expect(data.rejected).toContainEqual({ id: "flash-next", reason: "comparison conditions: missing policy for selected family" });
+    expect(hostRows(data, "other", "decode_short").every((r) => r.value === null)).toBe(true);
+    expect(data.rejected.some((r) => r.id === "other")).toBe(false);
+  });
+
+  it("rejects missing or malformed comparison sections", () => {
+    const raw = catalog();
+    delete raw.comparisons;
+    expect(normalizeResults(raw, jsonl).rejected.some((r) => r.id === "comparisons")).toBe(true);
+    raw.comparisons = {};
+    expect(normalizeResults(raw, jsonl).rejected.some((r) => r.id === "comparisons")).toBe(true);
+    raw.comparisons = [];
+    expect(normalizeResults(raw, jsonl).rejected.some((r) => r.id === "comparisons")).toBe(true);
+  });
+
+  it("rejects invalid config/family/GPU mappings and duplicate hardware", () => {
+    const raw = catalog();
+    raw.comparisons.dgx.configs.missing = "absent";
+    raw.comparisons.dgx.configs["flash-next"] = "V1-09b";
+    raw.comparisons.h100.configs["27b"] = "V1-09b";
+    raw.comparisons.duplicate = structuredClone(raw.comparisons.h100);
+    const data = normalizeResults(raw, jsonl);
+    expect(data.rejected.map((r) => r.id)).toEqual(expect.arrayContaining(["dgx/missing", "dgx/flash-next", "h100/27b", "duplicate"]));
+    expect(hostRows(data, "flash-next", "decode_short")[0].config).toBeNull();
+    expect(hostRows(data, "flash-next", "decode_short")).toHaveLength(2);
+  });
+
+  it("handles prototype-name IDs safely and never follows inherited config references", () => {
+    const raw = catalog();
+    const config = raw.configs["dgx-vllm-fn@v030-arma"];
+    raw.configs = JSON.parse(JSON.stringify({ ...raw.configs, constructor: config }));
+    raw.comparisons = JSON.parse('{"__proto__":{"label":"Safe","gpu":"NVIDIA GB10","configs":{"flash-next":"constructor","27b":"toString"}}}');
+    const data = normalizeResults(raw, jsonl);
+    expect(Object.keys(data.comparisons)).toEqual(["__proto__"]);
+    expect(data.comparisons["__proto__"].configs["flash-next"]).toBe("constructor");
+    expect(data.comparisons["__proto__"].configs["27b"]).toBeUndefined();
+    expect(data.rejected.some((r) => r.id === "__proto__/27b")).toBe(true);
   });
 });

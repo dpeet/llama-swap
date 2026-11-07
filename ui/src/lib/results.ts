@@ -7,7 +7,7 @@
 // ---- Types -------------------------------------------------------------------
 
 /** Lists the schema enumerates today. Values outside them are kept (the schema grows), only labelled raw. */
-export const LANE_STATUSES = ["production", "rollback", "registered", "retired", "a-b", "superseded"] as const;
+export const LANE_STATUSES = ["default", "available", "historical"] as const;
 /** The comparable harness (plan D5): the page shows only these by default. */
 export const FIXED_HARNESS = "fixed-2026-09-27";
 
@@ -121,6 +121,20 @@ export interface Lane {
   notes_md?: string;
 }
 
+/** Recorded benchmark references, independent of serving lifecycle or physical node count. */
+export interface Comparison {
+  id: string;
+  label: string;
+  gpu: string;
+  configs: Record<string, string>;
+}
+
+export interface ComparisonConditions {
+  thinking_measured: boolean;
+  campaign?: string;
+  conditions?: { reasoning_effort: string };
+}
+
 export interface Caveat {
   id: string;
   mark: string;
@@ -208,6 +222,8 @@ export interface ResultsData {
   checkpoints: Record<string, Checkpoint>;
   configs: Record<string, Config>;
   lanes: Record<string, Lane>;
+  comparisons: Record<string, Comparison>;
+  comparison_conditions: Record<string, ComparisonConditions>;
   caveats: Record<string, Caveat>;
   campaigns: Record<string, Campaign>;
   views: Record<string, View>;
@@ -370,6 +386,32 @@ function coerceLane(id: string, v: Obj): Lane {
   return lane;
 }
 
+function coerceComparison(id: string, v: Obj): Comparison {
+  if (!isObj(v.configs) || Object.values(v.configs).some((value) => str(value) === undefined)) {
+    throw new Reject("missing or invalid configs");
+  }
+  return { id, label: need(str(v.label), "label"), gpu: need(str(v.gpu), "gpu"), configs: strMap(v.configs) };
+}
+
+const REASONING_EFFORTS = ["low", "medium", "high", "xhigh"];
+
+function coerceComparisonConditions(_id: string, v: Obj): ComparisonConditions {
+  if (Object.keys(v).some((key) => !["thinking_measured", "campaign", "conditions"].includes(key))) {
+    throw new Reject("unknown condition key");
+  }
+  const out: ComparisonConditions = { thinking_measured: need(bool(v.thinking_measured), "thinking_measured") };
+  if (v.campaign !== undefined) out.campaign = need(str(v.campaign), "campaign");
+  if (v.conditions !== undefined) {
+    if (!isObj(v.conditions) || Object.keys(v.conditions).some((key) => key !== "reasoning_effort")) {
+      throw new Reject("invalid nested conditions");
+    }
+    const effort = need(str(v.conditions.reasoning_effort), "reasoning_effort");
+    if (!REASONING_EFFORTS.includes(effort)) throw new Reject("invalid reasoning_effort");
+    out.conditions = { reasoning_effort: effort };
+  }
+  return out;
+}
+
 function coerceCaveat(id: string, v: Obj): Caveat {
   return { id, mark: need(str(v.mark), "mark"), text_md: need(str(v.text_md), "text_md") };
 }
@@ -518,6 +560,44 @@ export function normalizeResults(catalog: unknown, jsonlText: string): ResultsDa
     lanes[id] = lane;
   }
 
+  const hosts = section(cat, "hosts", "host", coerceHost, rejected);
+  const campaigns = section(cat, "campaigns", "campaign", coerceCampaign, rejected);
+  const policies = section(cat, "comparison_conditions", "comparison conditions", coerceComparisonConditions, rejected);
+  for (const [family, policy] of Object.entries(policies)) {
+    if (policy.campaign !== undefined && !Object.hasOwn(campaigns, policy.campaign)) {
+      rejected.push({ id: family, reason: `comparison conditions: unknown campaign ${policy.campaign}` });
+      delete policies[family];
+    }
+  }
+  if (isObj(catalog) && cat.comparisons === undefined) rejected.push({ id: "comparisons", reason: "catalog: missing comparisons" });
+  const comparisons = section(cat, "comparisons", "comparison", coerceComparison, rejected);
+  if (isObj(cat.comparisons) && Object.keys(cat.comparisons).length === 0) rejected.push({ id: "comparisons", reason: "catalog: comparisons must not be empty" });
+  const gpuIds = new Set<string>();
+  const selectedFamilies = new Set<string>();
+  for (const [id, row] of Object.entries(comparisons)) {
+    if (gpuIds.has(row.gpu)) {
+      rejected.push({ id, reason: `comparison: duplicate gpu ${row.gpu}` });
+      delete comparisons[id];
+      continue;
+    }
+    gpuIds.add(row.gpu);
+    for (const [family, configId] of Object.entries(row.configs)) {
+      const config = configs[configId];
+      const host = config ? hosts[config.host] : undefined;
+      if (!config || config.family !== family || host?.gpu !== row.gpu) {
+        rejected.push({ id: `${id}/${family}`, reason: `comparison: unknown or mismatched config ${configId}` });
+        delete row.configs[family];
+        continue;
+      }
+      selectedFamilies.add(family);
+    }
+  }
+  for (const family of selectedFamilies) {
+    if (!Object.hasOwn(policies, family) && !rejected.some((item) => item.id === family && item.reason.startsWith("comparison conditions:"))) {
+      rejected.push({ id: family, reason: "comparison conditions: missing policy for selected family" });
+    }
+  }
+
   const measurements: Measurement[] = [];
   const seen = new Set<string>();
   const lines = typeof jsonlText === "string" ? jsonlText.split("\n") : [];
@@ -549,17 +629,40 @@ export function normalizeResults(catalog: unknown, jsonlText: string): ResultsDa
   });
 
   return {
-    hosts: section(cat, "hosts", "host", coerceHost, rejected),
+    hosts,
     builds: section(cat, "builds", "build", coerceBuild, rejected),
     checkpoints: section(cat, "checkpoints", "checkpoint", coerceCheckpoint, rejected),
     configs,
     lanes,
+    comparisons,
+    comparison_conditions: policies,
     caveats: section(cat, "caveats", "caveat", coerceCaveat, rejected),
-    campaigns: section(cat, "campaigns", "campaign", coerceCampaign, rejected),
+    campaigns,
     views: section(cat, "views", "view", coerceView, rejected),
     measurements,
     rejected,
   };
+}
+
+/** One comparable observation per config: declared family policy, fixed benchmark, newest date then id. */
+export function comparisonMeasurement(data: ResultsData, config: Config, metric: string): Measurement | null {
+  const policy = data.comparison_conditions[config.family];
+  if (!policy) return null;
+  let picked: Measurement | null = null;
+  for (const m of data.measurements) {
+    if (m.config !== config.id || m.metric !== metric || !isFixedHarness(m) || m.superseded_by !== undefined) continue;
+    if (m.thinking_measured !== policy.thinking_measured || (policy.campaign !== undefined && m.campaign !== policy.campaign)) continue;
+    if (policy.conditions && Object.entries(policy.conditions).some(([key, value]) => m.conditions[key as keyof Conditions] !== value)) continue;
+    if (!picked || byCodepoint(m.date ?? "", picked.date ?? "") > 0 ||
+      (byCodepoint(m.date ?? "", picked.date ?? "") === 0 && byCodepoint(m.id, picked.id) > 0)) picked = m;
+  }
+  return picked;
+}
+
+/** Configs with no deployment lane are historical experiments, not a fourth lifecycle status. */
+export function configStatuses(data: ResultsData, configId: string): string[] {
+  const statuses = lanesForConfig(data, configId).map((lane) => lane.status);
+  return statuses.length ? [...new Set(statuses)] : ["historical"];
 }
 
 // ---- Exact decimal formatting (render.py uses Decimal) -------------------------
