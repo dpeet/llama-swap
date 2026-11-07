@@ -17,7 +17,6 @@
     hostRows,
     plainText,
     rowRatio,
-    shortConfigName,
     type HostRow,
     type HostValue,
   } from "../../lib/resultsCompare";
@@ -45,9 +44,10 @@
   let yours = $derived(parseYours(filters.yours, info.unit));
   let invalid = $derived(filters.yours.trim() !== "" && yours === null);
   let rows = $derived(hostRows(data, family, metric));
-  // Every row empty: one line pointing at "show all" instead of a column of dead rows.
-  let allUnmeasured = $derived(rows.every((r) => r.status === "not-measured"));
+  // Keep every hardware row visible even when the family has no selected references.
+  let allUnmeasured = $derived(rows.every((r) => r.status === "not-selected"));
   let isTime = $derived(info.unit === "s");
+  let policy = $derived(data.comparison_conditions[family]);
 
   // The input keeps what was typed ("150ms"); the URL gets it in the metric's unit ("0.15"). A URL change
   // that doesn't match the typed text (back/forward, a shared link) replaces it.
@@ -96,25 +96,20 @@
     const parts = [row.label + (row.host ? ` (${row.host.label})` : "")];
     if (row.value) parts.push(`${show(row.value)} ${info.unit}`);
     else if (row.status === "no-value") parts.push("no value");
-    else if (row.status === "no-profile") parts.push("no serving profile");
+    else if (row.status === "not-selected") parts.push("no selected measurement");
     if (row.config) parts.push(plainText(row.config.label));
     const r = rowRatio(row, yours);
     if (r !== null) parts.push(`yours is ${formatRatio(r)}`);
-    if (row.best) parts.push(`best on this host ${show(row.best)} ${info.unit}, ${shortConfigName(row.best.config)}`);
+    if (row.value?.measurement.date) parts.push(row.value.measurement.date);
     return parts.join(", ");
   }
 
   // The row grid, sized by the card (the section is the container), not the viewport: below 30rem the host and
-  // config take a line of their own so the track keeps its width; from 48rem the best line names its config.
+  // config take a line of their own so the track keeps its width.
   // The dot strip under "show all" reuses it to put its plot exactly over the bar track.
   const ROW_GRID =
     "grid grid-cols-[minmax(0,1fr)_6rem] @min-[30rem]:grid-cols-[minmax(8rem,16rem)_minmax(8rem,1fr)_7.5rem] @min-[48rem]:grid-cols-[minmax(10rem,16rem)_minmax(8rem,1fr)_12rem]";
   const TRACK_CELL = "col-start-1 @min-[30rem]:col-start-2";
-
-  // RG bars use the strip's RG tokens (see CompareStrip RG_FILL), DGX production its primary fill.
-  function barClass(row: HostRow): string {
-    return row.key === "dgx-production" ? "bg-primary" : "bg-chart-3 dark:bg-chart-4";
-  }
 
   // "Your number" gets focus on a desktop, not on a phone, where focus would pop the keyboard over the rows.
   const isMobile = new IsMobile();
@@ -126,25 +121,23 @@
 
 {#snippet rowBody(row: HostRow)}
   {@const r = rowRatio(row, yours)}
-  {@const muted = row.status === "not-measured" || row.status === "no-profile"}
+  {@const muted = row.status === "not-selected"}
   <!-- host and config: one line above the track in a narrow card, a column beside it from 30rem -->
   <div class="col-span-2 flex min-w-0 items-baseline gap-2 pt-1.5 text-left @min-[30rem]:col-span-1 @min-[30rem]:block @min-[30rem]:py-1.5 @min-[30rem]:pr-3">
     <div class="shrink-0 truncate text-sm font-medium {muted ? 'text-muted-foreground' : ''}" title={row.host?.label}>{row.label}</div>
     <div class="text-muted-foreground min-w-0 truncate text-xs" title={row.config ? plainText(row.config.label) : undefined}>
-      {#if row.config}<Md inline text={row.config.label} />{:else if row.status === "no-profile"}no serving profile{:else}not measured{/if}
+      {#if row.config}<Md inline text={row.config.label} />{:else}no selected measurement{/if}
     </div>
+    {#if row.config}<div class="text-muted-foreground dark:text-foreground/75 mt-0.5 hidden truncate text-[11px] @min-[30rem]:block" title={row.host?.label}>{[row.value?.measurement.date, row.host?.label].filter(Boolean).join(" · ")}</div>{/if}
   </div>
-  <!-- bar, best tick, yours line: no text in the track, so the yours line never crosses a label -->
+  <!-- bar and yours line: no text in the track, so the yours line never crosses a label -->
   <div class="relative min-h-6 self-stretch {TRACK_CELL}">
     <div class="absolute inset-x-0 top-1/2 -translate-y-1/2">
       <div class="relative h-3.5">
         {#if row.value}
-          <div class="absolute inset-y-0 left-0 rounded-r-sm {barClass(row)}" style:width={pct(row.value.value)}></div>
+          <div class="absolute inset-y-0 left-0 rounded-r-sm bg-primary" style:width={pct(row.value.value)}></div>
         {:else}
           <div class="border-muted-foreground/40 absolute inset-y-0 left-0 w-full border-b border-dashed" aria-hidden="true"></div>
-        {/if}
-        {#if row.best}
-          <div class="bg-foreground absolute -top-1 -bottom-1 w-0.5 -translate-x-1/2" style:left={pct(row.best.value)}></div>
         {/if}
       </div>
     </div>
@@ -152,7 +145,7 @@
       <div class="bg-foreground pointer-events-none absolute inset-y-0 w-[1.5px] -translate-x-1/2" style:left={pct(yours)}></div>
     {/if}
   </div>
-  <!-- value, ratio, best -->
+  <!-- selected measured value and ratio -->
   <div class="min-w-0 py-1.5 pl-2 text-right @min-[30rem]:pl-3">
     <div class="text-sm font-semibold tabular-nums {muted ? 'text-muted-foreground font-normal' : ''}">
       {#if row.value}{show(row.value)}<span class="text-muted-foreground ml-1 hidden text-xs font-normal @min-[30rem]:inline">{info.unit}</span>{:else if row.config}—{/if}
@@ -160,16 +153,10 @@
     {#if r !== null}
       <div class="text-muted-foreground text-xs whitespace-nowrap tabular-nums">yours <span class="text-foreground font-semibold">{formatRatio(r)}</span></div>
     {/if}
-    {#if row.best}
-      <div class="text-muted-foreground flex items-center justify-end gap-1 text-xs tabular-nums" title="best on this host: {shortConfigName(row.best.config)}">
-        <span class="bg-foreground inline-block h-2.5 w-0.5 shrink-0" aria-hidden="true"></span>
-        <span class="min-w-0 truncate">best {show(row.best)}<span class="hidden @min-[48rem]:inline">{` · ${shortConfigName(row.best.config)}`}</span></span>
-      </div>
-    {/if}
   </div>
 {/snippet}
 
-<section class="@container rounded-lg border p-3 sm:p-4" aria-label="Compare a number with each host">
+<section class="@container rounded-lg border p-3 sm:p-4" aria-label="Compare a number with each hardware class">
   <div class="flex flex-wrap items-end gap-3">
     <div class="space-y-1">
       <label class="text-muted-foreground text-xs" for="results-yours">Your number</label>
@@ -227,21 +214,18 @@
     {:else if allUnmeasured}
       <!-- the empty-rows line below says it once -->
     {:else if yours !== null}
-      <span class="text-muted-foreground">No host has a {COMPARE_METRIC_LABELS[metric].toLowerCase()} value for {family}.</span>
+      <span class="text-muted-foreground">No selected configuration has a {COMPARE_METRIC_LABELS[metric].toLowerCase()} value for {family}.</span>
     {:else}
       <span class="text-muted-foreground">Type a quoted number to compare it.</span>
     {/if}
   </div>
 
   {#if allUnmeasured}
-    <p class="text-muted-foreground mt-2 border-y py-3 text-sm">
-      No host's serving config for {family} has a {COMPARE_METRIC_LABELS[metric].toLowerCase()} measurement.
-      {#if points.length > 0}{points.length} other config{points.length === 1 ? " has" : "s have"} one: show all below.{/if}
-    </p>
-  {:else}
-  <ul class="mt-2" aria-label="{COMPARE_METRIC_LABELS[metric]} by host, {family}">
+    <p class="text-muted-foreground mt-2 text-sm">No selected measurements for {family}.</p>
+  {/if}
+  <ul class="mt-2" aria-label="{COMPARE_METRIC_LABELS[metric]} by hardware class, {family}">
     {#each rows as row (row.key)}
-      {@const target = row.config ?? row.best?.config ?? null}
+      {@const target = row.config}
       <li class="border-border/60 border-b last:border-b-0">
         {#if target}
           <button
@@ -255,7 +239,7 @@
         {:else}
           <div
             class="min-h-11 w-full items-center {ROW_GRID}"
-            aria-label={accessibleName(row) + ", not measured"}
+            aria-label={accessibleName(row)}
             role="group"
           >
             {@render rowBody(row)}
@@ -264,11 +248,9 @@
       </li>
     {/each}
   </ul>
-  {/if}
 
   <div class="text-muted-foreground mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-    <span>In {info.unit}, each host's serving config: mean of runs, fixed harness, thinking off.</span>
-    <span class="inline-flex items-center gap-1.5"><span class="bg-foreground inline-block h-3 w-0.5" aria-hidden="true"></span>best measured on that host</span>
+    <span>Selected measured configurations. Standard benchmark (fixed 2026-09-27), mean of recorded runs{#if policy}; {policy.thinking_measured ? "thinking on" : "thinking off"}{#if policy.conditions?.reasoning_effort}, {policy.conditions.reasoning_effort} reasoning{/if}{/if}. Harness details are in each configuration.</span>
     {#if !info.higherIsBetter}<span>Lower is better.</span>{/if}
     <Button
       variant="ghost"

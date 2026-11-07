@@ -98,6 +98,54 @@
  {
   "view": "fastest-way",
   "header": "Short",
+  "measurement": "gh200-vllm-swift-fn@e68efc6-a1c1a2844/decode_short",
+  "expected": "258.4"
+ },
+ {
+  "view": "fastest-way",
+  "header": "Balanced",
+  "measurement": "gh200-vllm-swift-fn@e68efc6-a1c1a2844/decode_balanced",
+  "expected": "240.6"
+ },
+ {
+  "view": "fastest-way",
+  "header": "4-stream",
+  "measurement": "gh200-vllm-swift-fn@e68efc6-a1c1a2844/decode_4stream",
+  "expected": "573"
+ },
+ {
+  "view": "fastest-way",
+  "header": "Prefill tok/s",
+  "measurement": "gh200-vllm-swift-fn@e68efc6-a1c1a2844/prefill_cold",
+  "expected": "17,358–17,439"
+ },
+ {
+  "view": "fastest-way",
+  "header": "Short",
+  "measurement": "gh200-vllm-fn@us-G4/decode_short",
+  "expected": "234.7"
+ },
+ {
+  "view": "fastest-way",
+  "header": "Balanced",
+  "measurement": "gh200-vllm-fn@us-G4/decode_balanced",
+  "expected": "210.6"
+ },
+ {
+  "view": "fastest-way",
+  "header": "4-stream",
+  "measurement": "gh200-vllm-fn@us-G4/decode_4stream",
+  "expected": "865"
+ },
+ {
+  "view": "fastest-way",
+  "header": "Prefill tok/s",
+  "measurement": "gh200-vllm-fn@us-G4/prefill_cold",
+  "expected": "21,794–21,899"
+ },
+ {
+  "view": "fastest-way",
+  "header": "Short",
   "measurement": "gh200-vllm-fn@69d3/decode_short",
   "expected": "209.6"
  },
@@ -142,6 +190,24 @@
   "header": "Prefill tok/s",
   "measurement": "V1-06/prefill_cold",
   "expected": "1,154–1,170"
+ },
+ {
+  "view": "fastest-way",
+  "header": "Short",
+  "measurement": "V1-09b-v032/decode_short",
+  "expected": "98.1"
+ },
+ {
+  "view": "fastest-way",
+  "header": "Balanced",
+  "measurement": "V1-09b-v032/decode_balanced",
+  "expected": "98.1"
+ },
+ {
+  "view": "fastest-way",
+  "header": "4-stream",
+  "measurement": "V1-09b-v032/decode_4stream",
+  "expected": "324"
  },
  {
   "view": "fastest-way",
@@ -722,6 +788,60 @@
  {
   "view": "cross-host",
   "header": "Short tok/s",
+  "measurement": "dgx-vllm-nemotron-vl@e68efc6-dflash7/decode_short",
+  "expected": "31.07"
+ },
+ {
+  "view": "cross-host",
+  "header": "Balanced tok/s",
+  "measurement": "dgx-vllm-nemotron-vl@e68efc6-dflash7/decode_balanced",
+  "expected": "24.83"
+ },
+ {
+  "view": "cross-host",
+  "header": "Cold prefill tok/s (~3.8k)",
+  "measurement": "dgx-vllm-nemotron-vl@e68efc6-dflash7/prefill_cold",
+  "expected": "2,521"
+ },
+ {
+  "view": "cross-host",
+  "header": "TTFT (~3.8k)",
+  "measurement": "dgx-vllm-nemotron-vl@e68efc6-dflash7/ttft_cold",
+  "expected": "1.547"
+ },
+ {
+  "view": "cross-host",
+  "header": "accept_len",
+  "measurement": "dgx-vllm-nemotron-vl@e68efc6-dflash7/accept_len",
+  "expected": "2.9015"
+ },
+ {
+  "view": "cross-host",
+  "header": "steps/s",
+  "measurement": "dgx-vllm-nemotron-vl@e68efc6-dflash7/steps_per_s/r2",
+  "expected": "9.669"
+ },
+ {
+  "view": "cross-host",
+  "header": "Image request decode",
+  "measurement": "dgx-vllm-nemotron-vl@e68efc6-dflash7/image_decode/32f",
+  "expected": "~72.4"
+ },
+ {
+  "view": "cross-host",
+  "header": "Image TTFT",
+  "measurement": "dgx-vllm-nemotron-vl@e68efc6-dflash7/image_ttft/32f-r2",
+  "expected": "17.9"
+ },
+ {
+  "view": "cross-host",
+  "header": "Image JSON ok",
+  "measurement": "dgx-vllm-nemotron-vl@e68efc6-dflash7/image_json_ok/32f",
+  "expected": "32"
+ },
+ {
+  "view": "cross-host",
+  "header": "Short tok/s",
   "measurement": "gh200-vllm-fn@69d3/decode_short",
   "expected": "210.90 / 208.26"
  },
@@ -886,6 +1006,114 @@
   "header": "Image TTFT",
   "measurement": "gh200-vllm-fn@2026-09-27/image_ttft/120f",
   "expected": "13.1"
+ },
+ {
+  "view": "cross-host",
+  "header": "Short tok/s",
+  "measurement": "gh200-vllm-nemotron-vl@e68efc6-dflash7/decode_short",
+  "expected": "242.18"
+ },
+ {
+  "view": "cross-host",
+  "header": "Balanced tok/s",
+  "measurement": "gh200-vllm-nemotron-vl@e68efc6-dflash7/decode_balanced",
+  "expected": "204.63"
+ },
+ {
+  "view": "cross-host",
+  "header": "Cold prefill tok/s (~3.8k)",
+  "measurement": "gh200-vllm-nemotron-vl@e68efc6-dflash7/prefill_cold",
+  "expected": "14,894"
+ },
+ {
+  "view": "cross-host",
+  "header": "TTFT (~3.8k)",
+  "measurement": "gh200-vllm-nemotron-vl@e68efc6-dflash7/ttft_cold",
+  "expected": "0.262"
+ },
+ {
+  "view": "cross-host",
+  "header": "accept_len",
+  "measurement": "gh200-vllm-nemotron-vl@e68efc6-dflash7/accept_len",
+  "expected": "3.0887"
+ },
+ {
+  "view": "cross-host",
+  "header": "steps/s",
+  "measurement": "gh200-vllm-nemotron-vl@e68efc6-dflash7/steps_per_s/r2",
+  "expected": "70.609"
+ },
+ {
+  "view": "cross-host",
+  "header": "Image request decode",
+  "measurement": "gh200-vllm-nemotron-vl@e68efc6-dflash7/image_decode/32f",
+  "expected": "~579.0"
+ },
+ {
+  "view": "cross-host",
+  "header": "Image TTFT",
+  "measurement": "gh200-vllm-nemotron-vl@e68efc6-dflash7/image_ttft/32f-r2",
+  "expected": "4.7"
+ },
+ {
+  "view": "cross-host",
+  "header": "Image JSON ok",
+  "measurement": "gh200-vllm-nemotron-vl@e68efc6-dflash7/image_json_ok/32f",
+  "expected": "32"
+ },
+ {
+  "view": "cross-host",
+  "header": "Short tok/s",
+  "measurement": "gh200-vllm-nemotron-vl@e68efc6-dflash7-uwing1/decode_short",
+  "expected": "249.42"
+ },
+ {
+  "view": "cross-host",
+  "header": "Balanced tok/s",
+  "measurement": "gh200-vllm-nemotron-vl@e68efc6-dflash7-uwing1/decode_balanced/r2",
+  "expected": "191.00"
+ },
+ {
+  "view": "cross-host",
+  "header": "Cold prefill tok/s (~3.8k)",
+  "measurement": "gh200-vllm-nemotron-vl@e68efc6-dflash7-uwing1/prefill_cold",
+  "expected": "14,932"
+ },
+ {
+  "view": "cross-host",
+  "header": "TTFT (~3.8k)",
+  "measurement": "gh200-vllm-nemotron-vl@e68efc6-dflash7-uwing1/ttft_cold",
+  "expected": "0.261"
+ },
+ {
+  "view": "cross-host",
+  "header": "accept_len",
+  "measurement": "gh200-vllm-nemotron-vl@e68efc6-dflash7-uwing1/accept_len",
+  "expected": "3.3133"
+ },
+ {
+  "view": "cross-host",
+  "header": "steps/s",
+  "measurement": "gh200-vllm-nemotron-vl@e68efc6-dflash7-uwing1/steps_per_s/r2",
+  "expected": "69.309"
+ },
+ {
+  "view": "cross-host",
+  "header": "Image request decode",
+  "measurement": "gh200-vllm-nemotron-vl@e68efc6-dflash7-uwing1/image_decode/32f",
+  "expected": "~568.0"
+ },
+ {
+  "view": "cross-host",
+  "header": "Image TTFT",
+  "measurement": "gh200-vllm-nemotron-vl@e68efc6-dflash7-uwing1/image_ttft/32f",
+  "expected": "4.4"
+ },
+ {
+  "view": "cross-host",
+  "header": "Image JSON ok",
+  "measurement": "gh200-vllm-nemotron-vl@e68efc6-dflash7-uwing1/image_json_ok/32f",
+  "expected": "32"
  },
  {
   "view": "cross-host",
@@ -1302,6 +1530,48 @@
   "expected": "50"
  },
  {
+  "view": "cross-host",
+  "header": "Short tok/s",
+  "measurement": "V2-NEM-lcpp/decode_short",
+  "expected": "35.23"
+ },
+ {
+  "view": "cross-host",
+  "header": "Balanced tok/s",
+  "measurement": "V2-NEM-lcpp/decode_balanced",
+  "expected": "35.73"
+ },
+ {
+  "view": "cross-host",
+  "header": "Cold prefill tok/s (~3.8k)",
+  "measurement": "V2-NEM-lcpp/prefill_cold",
+  "expected": "122"
+ },
+ {
+  "view": "cross-host",
+  "header": "TTFT (~3.8k)",
+  "measurement": "V2-NEM-lcpp/ttft_cold",
+  "expected": "32.092"
+ },
+ {
+  "view": "cross-host",
+  "header": "Image request decode",
+  "measurement": "V2-NEM-lcpp/image_decode/32f",
+  "expected": "~33.3"
+ },
+ {
+  "view": "cross-host",
+  "header": "Image TTFT",
+  "measurement": "V2-NEM-lcpp/image_ttft/32f",
+  "expected": "454.1"
+ },
+ {
+  "view": "cross-host",
+  "header": "Image JSON ok",
+  "measurement": "V2-NEM-lcpp/image_json_ok/32f",
+  "expected": "31"
+ },
+ {
   "view": "decode-scoreboard",
   "header": "Decode tok/s",
   "measurement": "dgx-vllm-fn@v030-arma/decode_short",
@@ -1390,6 +1660,18 @@
   "header": "Decode tok/s",
   "measurement": "dgx-sglang-27b-vl@0928/image_decode/qc-vision",
   "expected": "12.6"
+ },
+ {
+  "view": "decode-scoreboard",
+  "header": "Decode tok/s",
+  "measurement": "dgx-vllm-nemotron-vl@e68efc6-dflash7/decode_short",
+  "expected": "31.1"
+ },
+ {
+  "view": "decode-scoreboard",
+  "header": "Decode tok/s",
+  "measurement": "dgx-vllm-nemotron-vl@e68efc6-dflash7/decode_balanced",
+  "expected": "24.8"
  },
  {
   "view": "decode-scoreboard",
@@ -3100,6 +3382,1842 @@
   "header": "steps/s",
   "measurement": "V2-06c/steps_per_s",
   "expected": "17.6 / 18.4"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "dgx-vllm-fn@us-B0/decode_short",
+  "expected": "30.74"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "dgx-vllm-fn@us-B0/decode_balanced",
+  "expected": "29.79"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "dgx-vllm-fn@us-B0/decode_4stream",
+  "expected": "103.7"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Cold prefill (~3.8k)",
+  "measurement": "dgx-vllm-fn@us-B0/prefill_cold",
+  "expected": "2,181"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "accept_len",
+  "measurement": "dgx-vllm-fn@us-B0/accept_len",
+  "expected": "2.2522"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "steps/s",
+  "measurement": "dgx-vllm-fn@us-B0/steps_per_s",
+  "expected": "13.24"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "KV pool (tokens)",
+  "measurement": "dgx-vllm-fn@us-B0/kv_pool_tokens",
+  "expected": "500,456"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "dgx-vllm-fn@us-B0_DRIFT/decode_short",
+  "expected": "30.66"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "dgx-vllm-fn@us-B0_DRIFT/decode_balanced",
+  "expected": "29.68"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "dgx-vllm-fn@us-B0_DRIFT/decode_4stream",
+  "expected": "103.3"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Cold prefill (~3.8k)",
+  "measurement": "dgx-vllm-fn@us-B0_DRIFT/prefill_cold",
+  "expected": "2,178"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "KV pool (tokens)",
+  "measurement": "dgx-vllm-fn@us-B0_DRIFT/kv_pool_tokens",
+  "expected": "500,456"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "dgx-vllm-fn@us-A0/decode_short",
+  "expected": "28.24"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "dgx-vllm-fn@us-A0/decode_balanced",
+  "expected": "25.0"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "dgx-vllm-fn@us-A0/decode_4stream",
+  "expected": "93.0"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Cold prefill (~3.8k)",
+  "measurement": "dgx-vllm-fn@us-A0/prefill_cold",
+  "expected": "2,140"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "accept_len",
+  "measurement": "dgx-vllm-fn@us-A0/accept_len",
+  "expected": "2.2493"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "steps/s",
+  "measurement": "dgx-vllm-fn@us-A0/steps_per_s",
+  "expected": "11.74"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "KV pool (tokens)",
+  "measurement": "dgx-vllm-fn@us-A0/kv_pool_tokens",
+  "expected": "500,456"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "dgx-vllm-fn@us-A0_DRIFT/decode_short",
+  "expected": "28.18"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "dgx-vllm-fn@us-A0_DRIFT/decode_balanced",
+  "expected": "24.9"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "dgx-vllm-fn@us-A0_DRIFT/decode_4stream",
+  "expected": "93.9"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Cold prefill (~3.8k)",
+  "measurement": "dgx-vllm-fn@us-A0_DRIFT/prefill_cold",
+  "expected": "2,162"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "KV pool (tokens)",
+  "measurement": "dgx-vllm-fn@us-A0_DRIFT/kv_pool_tokens",
+  "expected": "500,456"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "dgx-vllm-fn@us-A0_NOMTP/decode_short",
+  "expected": "20.31"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "dgx-vllm-fn@us-A0_NOMTP/decode_balanced",
+  "expected": "20.27"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "dgx-vllm-fn@us-A0_NOMTP/decode_4stream",
+  "expected": "55.9"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Cold prefill (~3.8k)",
+  "measurement": "dgx-vllm-fn@us-A0_NOMTP/prefill_cold",
+  "expected": "2,331"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "KV pool (tokens)",
+  "measurement": "dgx-vllm-fn@us-A0_NOMTP/kv_pool_tokens",
+  "expected": "615,596"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "dgx-vllm-fn@us-A1/decode_short",
+  "expected": "31.49"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "dgx-vllm-fn@us-A1/decode_balanced",
+  "expected": "27.78"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "dgx-vllm-fn@us-A1/decode_4stream",
+  "expected": "106.0"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Cold prefill (~3.8k)",
+  "measurement": "dgx-vllm-fn@us-A1/prefill_cold",
+  "expected": "2,180"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "KV pool (tokens)",
+  "measurement": "dgx-vllm-fn@us-A1/kv_pool_tokens",
+  "expected": "500,456"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "dgx-vllm-fn@us-A2/decode_short",
+  "expected": "31.58"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "dgx-vllm-fn@us-A2/decode_balanced",
+  "expected": "29.4"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "dgx-vllm-fn@us-A2/decode_4stream",
+  "expected": "104.8"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Cold prefill (~3.8k)",
+  "measurement": "dgx-vllm-fn@us-A2/prefill_cold",
+  "expected": "2,184"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "KV pool (tokens)",
+  "measurement": "dgx-vllm-fn@us-A2/kv_pool_tokens",
+  "expected": "500,456"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "dgx-vllm-fn@us-A3/decode_short",
+  "expected": "30.87"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "dgx-vllm-fn@us-A3/decode_balanced",
+  "expected": "27.04"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "dgx-vllm-fn@us-A3/decode_4stream",
+  "expected": "75.2"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Cold prefill (~3.8k)",
+  "measurement": "dgx-vllm-fn@us-A3/prefill_cold",
+  "expected": "2,169"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "KV pool (tokens)",
+  "measurement": "dgx-vllm-fn@us-A3/kv_pool_tokens",
+  "expected": "500,456"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "dgx-vllm-fn@us-F1a/decode_short",
+  "expected": "34.09"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "dgx-vllm-fn@us-F1a/decode_balanced",
+  "expected": "30.66"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "dgx-vllm-fn@us-F1a/decode_4stream",
+  "expected": "105.0"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Cold prefill (~3.8k)",
+  "measurement": "dgx-vllm-fn@us-F1a/prefill_cold",
+  "expected": "2,397"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "accept_len",
+  "measurement": "dgx-vllm-fn@us-F1a/accept_len",
+  "expected": "2.2934"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "steps/s",
+  "measurement": "dgx-vllm-fn@us-F1a/steps_per_s",
+  "expected": "14.032"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "KV pool (tokens)",
+  "measurement": "dgx-vllm-fn@us-F1a/kv_pool_tokens",
+  "expected": "500,456"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "dgx-vllm-fn@us-F1c/decode_short",
+  "expected": "39.28"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "dgx-vllm-fn@us-F1c/decode_balanced",
+  "expected": "35.37"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "dgx-vllm-fn@us-F1c/decode_4stream",
+  "expected": "118.0"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Cold prefill (~3.8k)",
+  "measurement": "dgx-vllm-fn@us-F1c/prefill_cold",
+  "expected": "2,347"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "accept_len",
+  "measurement": "dgx-vllm-fn@us-F1c/accept_len",
+  "expected": "2.273"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "steps/s",
+  "measurement": "dgx-vllm-fn@us-F1c/steps_per_s",
+  "expected": "16.239"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "KV pool (tokens)",
+  "measurement": "dgx-vllm-fn@us-F1c/kv_pool_tokens",
+  "expected": "500,456"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "dgx-vllm-fn@us-F1c_KVSKIP/decode_short",
+  "expected": "40.05"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "dgx-vllm-fn@us-F1c_KVSKIP/decode_balanced",
+  "expected": "36.67"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "dgx-vllm-fn@us-F1c_KVSKIP/decode_4stream",
+  "expected": "120.6"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Cold prefill (~3.8k)",
+  "measurement": "dgx-vllm-fn@us-F1c_KVSKIP/prefill_cold",
+  "expected": "2,345"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "accept_len",
+  "measurement": "dgx-vllm-fn@us-F1c_KVSKIP/accept_len",
+  "expected": "2.3283"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "steps/s",
+  "measurement": "dgx-vllm-fn@us-F1c_KVSKIP/steps_per_s",
+  "expected": "16.26"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "KV pool (tokens)",
+  "measurement": "dgx-vllm-fn@us-F1c_KVSKIP/kv_pool_tokens",
+  "expected": "466,033"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "dgx-vllm-fn@us-KVSKIP/decode_short",
+  "expected": "34.97"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "dgx-vllm-fn@us-KVSKIP/decode_balanced",
+  "expected": "31.79"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "dgx-vllm-fn@us-KVSKIP/decode_4stream",
+  "expected": "90.2"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Cold prefill (~3.8k)",
+  "measurement": "dgx-vllm-fn@us-KVSKIP/prefill_cold",
+  "expected": "2,327"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "KV pool (tokens)",
+  "measurement": "dgx-vllm-fn@us-KVSKIP/kv_pool_tokens",
+  "expected": "466,033"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "dgx-vllm-fn@us-SPB/decode_short",
+  "expected": "29.36"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "dgx-vllm-fn@us-SPB/decode_balanced",
+  "expected": "26.96"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "dgx-vllm-fn@us-SPB/decode_4stream",
+  "expected": "105.7"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Cold prefill (~3.8k)",
+  "measurement": "dgx-vllm-fn@us-SPB/prefill_cold",
+  "expected": "2,302"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "KV pool (tokens)",
+  "measurement": "dgx-vllm-fn@us-SPB/kv_pool_tokens",
+  "expected": "478,476"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "dgx-vllm-fn@us-F1d_DRIFT/decode_short",
+  "expected": "39.9"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "dgx-vllm-fn@us-F1d_DRIFT/decode_balanced",
+  "expected": "36.58"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "dgx-vllm-fn@us-F1d_DRIFT/decode_4stream",
+  "expected": "122.8"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Cold prefill (~3.8k)",
+  "measurement": "dgx-vllm-fn@us-F1d_DRIFT/prefill_cold",
+  "expected": "2,334"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "KV pool (tokens)",
+  "measurement": "dgx-vllm-fn@us-F1d_DRIFT/kv_pool_tokens",
+  "expected": "466,033"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "dgx-vllm-fn@us-F1d_K2/decode_short",
+  "expected": "39.39"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "dgx-vllm-fn@us-F1d_K2/decode_balanced",
+  "expected": "37.63"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "dgx-vllm-fn@us-F1d_K2/decode_4stream",
+  "expected": "124.0"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Cold prefill (~3.8k)",
+  "measurement": "dgx-vllm-fn@us-F1d_K2/prefill_cold",
+  "expected": "2,365"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "KV pool (tokens)",
+  "measurement": "dgx-vllm-fn@us-F1d_K2/kv_pool_tokens",
+  "expected": "483,328"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "dgx-vllm-fn@us-F1d_K4/decode_short",
+  "expected": "36.01"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "dgx-vllm-fn@us-F1d_K4/decode_balanced",
+  "expected": "32.89"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "dgx-vllm-fn@us-F1d_K4/decode_4stream",
+  "expected": "112.5"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Cold prefill (~3.8k)",
+  "measurement": "dgx-vllm-fn@us-F1d_K4/prefill_cold",
+  "expected": "2,329"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "KV pool (tokens)",
+  "measurement": "dgx-vllm-fn@us-F1d_K4/kv_pool_tokens",
+  "expected": "447,935"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "dgx-vllm-fn@us-F1d_DV32K/decode_short",
+  "expected": "39.99"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "dgx-vllm-fn@us-F1d_DV32K/decode_balanced",
+  "expected": "34.75"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "dgx-vllm-fn@us-F1d_DV32K/decode_4stream",
+  "expected": "123.4"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Cold prefill (~3.8k)",
+  "measurement": "dgx-vllm-fn@us-F1d_DV32K/prefill_cold",
+  "expected": "2,357"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "KV pool (tokens)",
+  "measurement": "dgx-vllm-fn@us-F1d_DV32K/kv_pool_tokens",
+  "expected": "466,033"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "dgx-vllm-fn@us-F_A1_SCR/decode_short",
+  "expected": "31.43"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "dgx-vllm-fn@us-F_A1_SCR/decode_balanced",
+  "expected": "27.71"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "dgx-vllm-fn@us-F_A1_SCR/decode_4stream",
+  "expected": "103.7"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Cold prefill (~3.8k)",
+  "measurement": "dgx-vllm-fn@us-F_A1_SCR/prefill_cold",
+  "expected": "2,175"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "KV pool (tokens)",
+  "measurement": "dgx-vllm-fn@us-F_A1_SCR/kv_pool_tokens",
+  "expected": "500,456"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "dgx-vllm-fn@us-F_A1_SKIP_SCR/decode_short",
+  "expected": "31.99"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "dgx-vllm-fn@us-F_A1_SKIP_SCR/decode_balanced",
+  "expected": "28.6"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "dgx-vllm-fn@us-F_A1_SKIP_SCR/decode_4stream",
+  "expected": "109.9"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Cold prefill (~3.8k)",
+  "measurement": "dgx-vllm-fn@us-F_A1_SKIP_SCR/prefill_cold",
+  "expected": "2,173"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "KV pool (tokens)",
+  "measurement": "dgx-vllm-fn@us-F_A1_SKIP_SCR/kv_pool_tokens",
+  "expected": "466,033"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "dgx-vllm-swift-fn@us-B0S/decode_short",
+  "expected": "31.26"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "dgx-vllm-swift-fn@us-B0S/decode_balanced",
+  "expected": "26.74"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "dgx-vllm-swift-fn@us-B0S/decode_4stream",
+  "expected": "89.0"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Cold prefill (~3.8k)",
+  "measurement": "dgx-vllm-swift-fn@us-B0S/prefill_cold",
+  "expected": "2,084"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "accept_len",
+  "measurement": "dgx-vllm-swift-fn@us-B0S/accept_len",
+  "expected": "2.2655"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "steps/s",
+  "measurement": "dgx-vllm-swift-fn@us-B0S/steps_per_s",
+  "expected": "12.822"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "KV pool (tokens)",
+  "measurement": "dgx-vllm-swift-fn@us-B0S/kv_pool_tokens",
+  "expected": "315,102"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1B/decode_short",
+  "expected": "25.91"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1B/decode_balanced",
+  "expected": "24.71"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1B/decode_4stream",
+  "expected": "83.7"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Cold prefill (~3.8k)",
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1B/prefill_cold",
+  "expected": "2,103"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "accept_len",
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1B/accept_len",
+  "expected": "2.188"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "steps/s",
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1B/steps_per_s",
+  "expected": "11.477"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "KV pool (tokens)",
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1B/kv_pool_tokens",
+  "expected": "315,102"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1c/decode_short",
+  "expected": "28.96"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1c/decode_balanced",
+  "expected": "28.14"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1c/decode_4stream",
+  "expected": "88.3"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Cold prefill (~3.8k)",
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1c/prefill_cold",
+  "expected": "2,133"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "accept_len",
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1c/accept_len",
+  "expected": "2.1818"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "steps/s",
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1c/steps_per_s",
+  "expected": "12.92"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "KV pool (tokens)",
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1c/kv_pool_tokens",
+  "expected": "315,102"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1c_KVSKIP/decode_short",
+  "expected": "30.49"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1c_KVSKIP/decode_balanced",
+  "expected": "29.91"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1c_KVSKIP/decode_4stream",
+  "expected": "90.6"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Cold prefill (~3.8k)",
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1c_KVSKIP/prefill_cold",
+  "expected": "2,109"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "KV pool (tokens)",
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1c_KVSKIP/kv_pool_tokens",
+  "expected": "291,271"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1e/decode_short",
+  "expected": "37.73"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1e/decode_balanced",
+  "expected": "34.29"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1e/decode_4stream",
+  "expected": "125.4"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Cold prefill (~3.8k)",
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1e/prefill_cold",
+  "expected": "2,221"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "accept_len",
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1e/accept_len",
+  "expected": "2.2827"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "steps/s",
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1e/steps_per_s",
+  "expected": "15.624"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "KV pool (tokens)",
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1e/kv_pool_tokens",
+  "expected": "315,102"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1e_KVSKIP/decode_short",
+  "expected": "38.91"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1e_KVSKIP/decode_balanced",
+  "expected": "36.43"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1e_KVSKIP/decode_4stream",
+  "expected": "130.1"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Cold prefill (~3.8k)",
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1e_KVSKIP/prefill_cold",
+  "expected": "2,285"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "accept_len",
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1e_KVSKIP/accept_len",
+  "expected": "2.3808"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "steps/s",
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1e_KVSKIP/steps_per_s",
+  "expected": "15.667"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "KV pool (tokens)",
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1e_KVSKIP/kv_pool_tokens",
+  "expected": "291,271"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "dgx-vllm-swift-fn@us-S_A1_SCR/decode_short",
+  "expected": "30.23"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "dgx-vllm-swift-fn@us-S_A1_SCR/decode_balanced",
+  "expected": "26.26"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "dgx-vllm-swift-fn@us-S_A1_SCR/decode_4stream",
+  "expected": "89.8"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Cold prefill (~3.8k)",
+  "measurement": "dgx-vllm-swift-fn@us-S_A1_SCR/prefill_cold",
+  "expected": "2,115"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "KV pool (tokens)",
+  "measurement": "dgx-vllm-swift-fn@us-S_A1_SCR/kv_pool_tokens",
+  "expected": "315,102"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "dgx-vllm-swift-fn@us-S_A1_SKIP_SCR/decode_short",
+  "expected": "31.13"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "dgx-vllm-swift-fn@us-S_A1_SKIP_SCR/decode_balanced",
+  "expected": "26.97"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "dgx-vllm-swift-fn@us-S_A1_SKIP_SCR/decode_4stream",
+  "expected": "92.9"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Cold prefill (~3.8k)",
+  "measurement": "dgx-vllm-swift-fn@us-S_A1_SKIP_SCR/prefill_cold",
+  "expected": "2,107"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "KV pool (tokens)",
+  "measurement": "dgx-vllm-swift-fn@us-S_A1_SKIP_SCR/kv_pool_tokens",
+  "expected": "291,271"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "dgx-vllm-fn@v031-7c23/decode_short",
+  "expected": "30.7 / 30.66"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "dgx-vllm-fn@v031-7c23/decode_balanced",
+  "expected": "29.64 / 29.67"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "dgx-vllm-fn@v031-7c23/decode_4stream",
+  "expected": "103.4 / 105.1"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Cold prefill (~3.8k)",
+  "measurement": "dgx-vllm-fn@v031-7c23/prefill_cold",
+  "expected": "2,169 / 2,182"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "dgx-vllm-fn@v032-cc11/decode_short",
+  "expected": "31.21 / 31.21"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "dgx-vllm-fn@v032-cc11/decode_balanced",
+  "expected": "27.44 / 27.51"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "dgx-vllm-fn@v032-cc11/decode_4stream",
+  "expected": "103.1 / 104.6"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Cold prefill (~3.8k)",
+  "measurement": "dgx-vllm-fn@v032-cc11/prefill_cold",
+  "expected": "2,099 / 2,145"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "accept_len",
+  "measurement": "dgx-vllm-fn@v032-cc11/accept_len",
+  "expected": "2.2168"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "steps/s",
+  "measurement": "dgx-vllm-fn@v032-cc11/steps_per_s",
+  "expected": "13.28"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "KV pool (tokens)",
+  "measurement": "dgx-vllm-fn@v032-cc11/kv_pool_tokens",
+  "expected": "500,456"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "120-frame TTFT",
+  "measurement": "dgx-vllm-fn@v032-cc11/image_ttft/120f",
+  "expected": "85.6"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "dgx-vllm-swift-fn@v032-cc11/decode_short",
+  "expected": "30.11"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "dgx-vllm-swift-fn@v032-cc11/decode_balanced",
+  "expected": "26.08"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "dgx-vllm-swift-fn@v032-cc11/decode_4stream",
+  "expected": "89.4"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Cold prefill (~3.8k)",
+  "measurement": "dgx-vllm-swift-fn@v032-cc11/prefill_cold",
+  "expected": "2,121"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "KV pool (tokens)",
+  "measurement": "dgx-vllm-swift-fn@v032-cc11/kv_pool_tokens",
+  "expected": "315,102"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "gh200-vllm-fn@us-G0/decode_short",
+  "expected": "218.93 / 220.53"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "gh200-vllm-fn@us-G0/decode_balanced",
+  "expected": "191.28 / 185.7"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "gh200-vllm-fn@us-G0/decode_4stream",
+  "expected": "566.0 / 621.6"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Cold prefill (~3.8k)",
+  "measurement": "gh200-vllm-fn@us-G0/prefill_cold",
+  "expected": "17,119 / 17,027"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "accept_len",
+  "measurement": "gh200-vllm-fn@us-G0/accept_len",
+  "expected": "2.323 / 2.289"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "KV pool (tokens)",
+  "measurement": "gh200-vllm-fn@us-G0/kv_pool_tokens",
+  "expected": "588,648"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "120-frame TTFT",
+  "measurement": "gh200-vllm-fn@us-G0/image_ttft/120f",
+  "expected": "12.8"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "gh200-vllm-fn@us-G1/decode_short",
+  "expected": "208.83 / 208.88"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "gh200-vllm-fn@us-G1/decode_balanced",
+  "expected": "188.14 / 188.15"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "gh200-vllm-fn@us-G1/decode_4stream",
+  "expected": "676.6 / 796.4"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Cold prefill (~3.8k)",
+  "measurement": "gh200-vllm-fn@us-G1/prefill_cold",
+  "expected": "21,721 / 21,978"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "accept_len",
+  "measurement": "gh200-vllm-fn@us-G1/accept_len",
+  "expected": "2.273 / 2.273"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "KV pool (tokens)",
+  "measurement": "gh200-vllm-fn@us-G1/kv_pool_tokens",
+  "expected": "608,108"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "120-frame TTFT",
+  "measurement": "gh200-vllm-fn@us-G1/image_ttft/120f",
+  "expected": "10.6"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "gh200-vllm-fn@us-G2/decode_short",
+  "expected": "206.95 / 207.17"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "gh200-vllm-fn@us-G2/decode_balanced",
+  "expected": "203.03 / 203.23"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "gh200-vllm-fn@us-G2/decode_4stream",
+  "expected": "664.0 / 788.3"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Cold prefill (~3.8k)",
+  "measurement": "gh200-vllm-fn@us-G2/prefill_cold",
+  "expected": "22,370 / 22,539"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "accept_len",
+  "measurement": "gh200-vllm-fn@us-G2/accept_len",
+  "expected": "2.29 / 2.29"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "KV pool (tokens)",
+  "measurement": "gh200-vllm-fn@us-G2/kv_pool_tokens",
+  "expected": "617,837"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "120-frame TTFT",
+  "measurement": "gh200-vllm-fn@us-G2/image_ttft/120f",
+  "expected": "10.7"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "gh200-vllm-fn@us-G3/decode_short",
+  "expected": "224.12 / 224.07"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "gh200-vllm-fn@us-G3/decode_balanced",
+  "expected": "197.13 / 197.16"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "gh200-vllm-fn@us-G3/decode_4stream",
+  "expected": "816.6 / 825.2"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Cold prefill (~3.8k)",
+  "measurement": "gh200-vllm-fn@us-G3/prefill_cold",
+  "expected": "21,686 / 21,792"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "accept_len",
+  "measurement": "gh200-vllm-fn@us-G3/accept_len",
+  "expected": "2.398 / 2.398"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "KV pool (tokens)",
+  "measurement": "gh200-vllm-fn@us-G3/kv_pool_tokens",
+  "expected": "569,189"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "120-frame TTFT",
+  "measurement": "gh200-vllm-fn@us-G3/image_ttft/120f",
+  "expected": "9.7"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "gh200-vllm-fn@us-G4/decode_short",
+  "expected": "234.57 / 234.75"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "gh200-vllm-fn@us-G4/decode_balanced",
+  "expected": "210.63 / 210.6"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "gh200-vllm-fn@us-G4/decode_4stream",
+  "expected": "859.9 / 870.5"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Cold prefill (~3.8k)",
+  "measurement": "gh200-vllm-fn@us-G4/prefill_cold",
+  "expected": "21,899 / 21,794"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "accept_len",
+  "measurement": "gh200-vllm-fn@us-G4/accept_len",
+  "expected": "2.352 / 2.352"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "KV pool (tokens)",
+  "measurement": "gh200-vllm-fn@us-G4/kv_pool_tokens",
+  "expected": "569,189"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "120-frame TTFT",
+  "measurement": "gh200-vllm-fn@us-G4/image_ttft/120f",
+  "expected": "9.5"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "gh200-vllm-fn@us-G4R/decode_short",
+  "expected": "234.37 / 234.47"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "gh200-vllm-fn@us-G4R/decode_balanced",
+  "expected": "210.39 / 210.36"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "gh200-vllm-fn@us-G4R/decode_4stream",
+  "expected": "859.5 / 867.9"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Cold prefill (~3.8k)",
+  "measurement": "gh200-vllm-fn@us-G4R/prefill_cold",
+  "expected": "21,862 / 21,858"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "accept_len",
+  "measurement": "gh200-vllm-fn@us-G4R/accept_len",
+  "expected": "2.352 / 2.352"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "KV pool (tokens)",
+  "measurement": "gh200-vllm-fn@us-G4R/kv_pool_tokens",
+  "expected": "566,756"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "120-frame TTFT",
+  "measurement": "gh200-vllm-fn@us-G4R/image_ttft/120f",
+  "expected": "9.4 / 7.6 / 7.6"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "gh200-vllm-fn@us-G5/decode_short",
+  "expected": "236.08 / 236.04"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "gh200-vllm-fn@us-G5/decode_balanced",
+  "expected": "215.61 / 215.58"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "gh200-vllm-fn@us-G5/decode_4stream",
+  "expected": "821.9 / 829.6"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Cold prefill (~3.8k)",
+  "measurement": "gh200-vllm-fn@us-G5/prefill_cold",
+  "expected": "22,393 / 22,525"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "accept_len",
+  "measurement": "gh200-vllm-fn@us-G5/accept_len",
+  "expected": "2.369 / 2.369"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "KV pool (tokens)",
+  "measurement": "gh200-vllm-fn@us-G5/kv_pool_tokens",
+  "expected": "542,432"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "120-frame TTFT",
+  "measurement": "gh200-vllm-fn@us-G5/image_ttft/120f",
+  "expected": "9.7"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "gh200-vllm-fn@us-G6b/decode_short",
+  "expected": "217.28 / 226.28"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "gh200-vllm-fn@us-G6b/decode_balanced",
+  "expected": "200.57 / 187.18"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "gh200-vllm-fn@us-G6b/decode_4stream",
+  "expected": "664.5 / 659.4"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Cold prefill (~3.8k)",
+  "measurement": "gh200-vllm-fn@us-G6b/prefill_cold",
+  "expected": "17,220 / 17,359"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "accept_len",
+  "measurement": "gh200-vllm-fn@us-G6b/accept_len",
+  "expected": "2.276 / 2.267"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "KV pool (tokens)",
+  "measurement": "gh200-vllm-fn@us-G6b/kv_pool_tokens",
+  "expected": "583,783"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "gh200-vllm-fn@us-G7/decode_short",
+  "expected": "241.85 / 240.57"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "gh200-vllm-fn@us-G7/decode_balanced",
+  "expected": "219.41 / 215.78"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "gh200-vllm-fn@us-G7/decode_4stream",
+  "expected": "714.1 / 717.8"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Cold prefill (~3.8k)",
+  "measurement": "gh200-vllm-fn@us-G7/prefill_cold",
+  "expected": "17,310 / 17,356"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "accept_len",
+  "measurement": "gh200-vllm-fn@us-G7/accept_len",
+  "expected": "2.34 / 2.32"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "KV pool (tokens)",
+  "measurement": "gh200-vllm-fn@us-G7/kv_pool_tokens",
+  "expected": "547,297"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "120-frame TTFT",
+  "measurement": "gh200-vllm-fn@us-G7/image_ttft/120f",
+  "expected": "10.9"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "gh200-vllm-fn@us-G7R/decode_short",
+  "expected": "238.5 / 242.66"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "gh200-vllm-fn@us-G7R/decode_balanced",
+  "expected": "226.54 / 220.85"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "gh200-vllm-fn@us-G7R/decode_4stream",
+  "expected": "723.0 / 698.1"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Cold prefill (~3.8k)",
+  "measurement": "gh200-vllm-fn@us-G7R/prefill_cold",
+  "expected": "17,254 / 17,358"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "accept_len",
+  "measurement": "gh200-vllm-fn@us-G7R/accept_len",
+  "expected": "2.351 / 2.312"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "KV pool (tokens)",
+  "measurement": "gh200-vllm-fn@us-G7R/kv_pool_tokens",
+  "expected": "544,864"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "120-frame TTFT",
+  "measurement": "gh200-vllm-fn@us-G7R/image_ttft/120f",
+  "expected": "10.7 / 8.9 / 8.9"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "V1-09b@us-H0/decode_short",
+  "expected": "94.63 / 94.96"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "V1-09b@us-H0/decode_balanced",
+  "expected": "94.64 / 94.94"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "V1-09b@us-H0/decode_4stream",
+  "expected": "303.9 / 305.7"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "KV pool (tokens)",
+  "measurement": "V1-09b@us-H0/kv_pool_tokens",
+  "expected": "404,716"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "120-frame TTFT",
+  "measurement": "V1-09b@us-H0/image_ttft/120f",
+  "expected": "23.7"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "V1-09b-v032/decode_short",
+  "expected": "98.13 / 98.14"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "V1-09b-v032/decode_balanced",
+  "expected": "98.13 / 98.15"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "V1-09b-v032/decode_4stream",
+  "expected": "308.2 / 339.1"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "KV pool (tokens)",
+  "measurement": "V1-09b-v032/kv_pool_tokens",
+  "expected": "401,886"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "120-frame TTFT",
+  "measurement": "V1-09b-v032/image_ttft/120f",
+  "expected": "17.3"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "V1-09b-v032-skip48/decode_short",
+  "expected": "98.27 / 98.28"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "V1-09b-v032-skip48/decode_balanced",
+  "expected": "98.26 / 98.29"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "V1-09b-v032-skip48/decode_4stream",
+  "expected": "337.2 / 339.3"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "KV pool (tokens)",
+  "measurement": "V1-09b-v032-skip48/kv_pool_tokens",
+  "expected": "399,056"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "120-frame TTFT",
+  "measurement": "V1-09b-v032-skip48/image_ttft/120f",
+  "expected": "16.2"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "V1-06-ub2048/decode_short",
+  "expected": "108.95 / 107.96"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "V1-06-ub2048/decode_balanced",
+  "expected": "100.13 / 98.27"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "V1-06-ub2048/decode_4stream",
+  "expected": "157.0 / 173.8"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "V1-15-b11160/decode_short",
+  "expected": "106.31 / 106.42"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "V1-15-b11160/decode_balanced",
+  "expected": "98.04 / 97.44"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "V1-15-b11160/decode_4stream",
+  "expected": "97.4 / 99.4"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "120-frame TTFT",
+  "measurement": "V1-15-b11160/image_ttft/120f",
+  "expected": "165.3"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "V1-15-b11669-nomtp/decode_short",
+  "expected": "77.24 / 77.87"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "V1-15-b11669-nomtp/decode_balanced",
+  "expected": "76.63 / 77.39"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "V1-15-b11669-nomtp/decode_4stream",
+  "expected": "76.5 / 76.5"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "120-frame TTFT",
+  "measurement": "V1-15-b11669-nomtp/image_ttft/120f",
+  "expected": "125.4"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "V1-05-b11669/decode_short",
+  "expected": "76.83 / 75.65"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "V1-05-b11669/decode_balanced",
+  "expected": "75.79 / 75.27"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "V1-05-b11669/decode_4stream",
+  "expected": "141.7 / 176.3"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "V2-06i-L0/decode_short",
+  "expected": "52.26 / 56.03"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "V2-06i-L0/decode_balanced",
+  "expected": "44.62 / 48.86"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "V2-06i-L0/decode_4stream",
+  "expected": "69.2 / 70.0"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Cold prefill (~3.8k)",
+  "measurement": "V2-06i-L0/prefill_cold",
+  "expected": "486 / 510"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "accept_len",
+  "measurement": "V2-06i-L0/accept_len",
+  "expected": "2.3252 / 2.3182"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "steps/s",
+  "measurement": "V2-06i-L0/steps_per_s",
+  "expected": "21.111 / 18.348"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "V2-06i-L0r/decode_short",
+  "expected": "46.58 / 55.16 / 54.9"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "V2-06i-L0r/decode_balanced",
+  "expected": "38.21 / 48.94 / 50.86"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "V2-06i-L0r/decode_4stream",
+  "expected": "68.9 / 69.5 / 68.6"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Cold prefill (~3.8k)",
+  "measurement": "V2-06i-L0r/prefill_cold",
+  "expected": "443 / 490 / 496"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "accept_len",
+  "measurement": "V2-06i-L0r/accept_len",
+  "expected": "2.3252 / 2.3182"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "steps/s",
+  "measurement": "V2-06i-L0r/steps_per_s",
+  "expected": "21.289 / 21.155"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "V2-06i-L1mp/decode_short",
+  "expected": "51.75 / 49.93 / 50.95"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "V2-06i-L1mp/decode_balanced",
+  "expected": "50.33 / 48.14 / 49.25"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "V2-06i-L1mp/decode_4stream",
+  "expected": "65.7 / 68.8 / 69.9"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Cold prefill (~3.8k)",
+  "measurement": "V2-06i-L1mp/prefill_cold",
+  "expected": "421 / 413 / 412"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "accept_len",
+  "measurement": "V2-06i-L1mp/accept_len",
+  "expected": "2.2209 / 2.2209"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "steps/s",
+  "measurement": "V2-06i-L1mp/steps_per_s",
+  "expected": "18.568 / 19.944"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "V2-06i-L2mp/decode_short",
+  "expected": "51.27 / 50.38 / 49.93"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "V2-06i-L2mp/decode_balanced",
+  "expected": "50.56 / 49.65 / 49.57"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "V2-06i-L2mp/decode_4stream",
+  "expected": "64.5 / 61.4 / 62.0"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Cold prefill (~3.8k)",
+  "measurement": "V2-06i-L2mp/prefill_cold",
+  "expected": "418 / 418 / 417"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "accept_len",
+  "measurement": "V2-06i-L2mp/accept_len",
+  "expected": "2.6289 / 2.6289"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "steps/s",
+  "measurement": "V2-06i-L2mp/steps_per_s",
+  "expected": "17.35 / 16.554"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "V2-06i-L3mp/decode_short",
+  "expected": "51.15 / 51.01 / 50.75"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "V2-06i-L3mp/decode_balanced",
+  "expected": "67.48 / 66.87 / 66.75"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "V2-06i-L3mp/decode_4stream",
+  "expected": "67.2 / 68.9 / 69.3"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Cold prefill (~3.8k)",
+  "measurement": "V2-06i-L3mp/prefill_cold",
+  "expected": "257 / 265 / 265"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "accept_len",
+  "measurement": "V2-06i-L3mp/accept_len",
+  "expected": "2.25 / 2.25"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "steps/s",
+  "measurement": "V2-06i-L3mp/steps_per_s",
+  "expected": "18.554 / 18.611"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Short",
+  "measurement": "V2-06i-L4mp/decode_short",
+  "expected": "54.06 / 55.29 / 55.09"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Balanced",
+  "measurement": "V2-06i-L4mp/decode_balanced",
+  "expected": "46.03 / 45.96 / 45.22"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "4-stream",
+  "measurement": "V2-06i-L4mp/decode_4stream",
+  "expected": "67.1 / 67.7 / 68.4"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "Cold prefill (~3.8k)",
+  "measurement": "V2-06i-L4mp/prefill_cold",
+  "expected": "415 / 420 / 416"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "accept_len",
+  "measurement": "V2-06i-L4mp/accept_len",
+  "expected": "2.2633 / 2.2633"
+ },
+ {
+  "view": "upstream-sync",
+  "header": "steps/s",
+  "measurement": "V2-06i-L4mp/steps_per_s",
+  "expected": "20.311 / 20.445"
  },
  {
   "view": null,
@@ -5944,5 +8062,3743 @@
   "header": null,
   "measurement": "dgx-sglang-27b-fp8@unrecorded/decode_single",
   "expected": "8.0"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-09b-lt-base/decode_single",
+  "expected": "95.000 / 95.015"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-09b-lt-pin/decode_single",
+  "expected": "95.240 / 95.030"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-09b-lt-stage/decode_single",
+  "expected": "95.105"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-11-lt-base/decode_single",
+  "expected": "153.215 / 162.460"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-11-lt-pin/decode_single",
+  "expected": "161.600 / 162.570"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-07w-lt-base/decode_single",
+  "expected": "120.450 / 123.045"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-07w-lt-pin/decode_single",
+  "expected": "120.700 / 120.640"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-07w-lt-bytecode-off/decode_single",
+  "expected": "120.385 / 120.290"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-07w-lt-pycache/decode_single",
+  "expected": "120.325 / 120.310"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-07s-lt-base/decode_single",
+  "expected": "63.170 / 63.170"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-07s-lt-pin/decode_single",
+  "expected": "63.390 / 63.445"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-B0/decode_short",
+  "expected": "30.74"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-B0/decode_balanced",
+  "expected": "29.79"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-B0/decode_4stream",
+  "expected": "103.7"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-B0/prefill_cold",
+  "expected": "2,180.9"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-B0/ttft_cold",
+  "expected": "1.744"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-B0/decode_prose",
+  "expected": "31.274 / 31.217 / 31.201"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-B0/decode_structured",
+  "expected": "46.501 / 47.574 / 47.607"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-B0/accept_len",
+  "expected": "2.2522"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-B0/steps_per_s",
+  "expected": "13.24"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-B0/kv_pool_tokens",
+  "expected": "500,456"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-B0_DRIFT/decode_short",
+  "expected": "30.66"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-B0_DRIFT/decode_balanced",
+  "expected": "29.68"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-B0_DRIFT/decode_4stream",
+  "expected": "103.3"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-B0_DRIFT/prefill_cold",
+  "expected": "2,178.2"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-B0_DRIFT/ttft_cold",
+  "expected": "1.746"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-B0_DRIFT/decode_prose",
+  "expected": "30.372 / 31.16 / 31.181"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-B0_DRIFT/decode_structured",
+  "expected": "46.287 / 47.53 / 47.528"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-B0_DRIFT/kv_pool_tokens",
+  "expected": "500,456"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A0/decode_short",
+  "expected": "28.24"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A0/decode_balanced",
+  "expected": "25.0"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A0/decode_4stream",
+  "expected": "93.0"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A0/prefill_cold",
+  "expected": "2,140.0"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A0/ttft_cold",
+  "expected": "1.777"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A0/decode_prose",
+  "expected": "26.295 / 26.964 / 26.987"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A0/decode_structured",
+  "expected": "42.257 / 42.931 / 42.917"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A0/accept_len",
+  "expected": "2.2493"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A0/steps_per_s",
+  "expected": "11.74"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A0/kv_pool_tokens",
+  "expected": "500,456"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A0_DRIFT/decode_short",
+  "expected": "28.18"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A0_DRIFT/decode_balanced",
+  "expected": "24.9"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A0_DRIFT/decode_4stream",
+  "expected": "93.9"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A0_DRIFT/prefill_cold",
+  "expected": "2,162.3"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A0_DRIFT/ttft_cold",
+  "expected": "1.759"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A0_DRIFT/decode_prose",
+  "expected": "26.887 / 26.907 / 26.897"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A0_DRIFT/decode_structured",
+  "expected": "42.573 / 42.799 / 42.802"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A0_DRIFT/kv_pool_tokens",
+  "expected": "500,456"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A0_NOMTP/decode_short",
+  "expected": "20.31"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A0_NOMTP/decode_balanced",
+  "expected": "20.27"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A0_NOMTP/decode_4stream",
+  "expected": "55.9"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A0_NOMTP/prefill_cold",
+  "expected": "2,331.0"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A0_NOMTP/ttft_cold",
+  "expected": "1.632"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A0_NOMTP/decode_prose",
+  "expected": "19.386 / 20.33 / 20.323"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A0_NOMTP/decode_structured",
+  "expected": "19.751 / 20.266 / 20.277"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A0_NOMTP/kv_pool_tokens",
+  "expected": "615,596"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A0_NSYS/kv_pool_tokens",
+  "expected": "500,456"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A1/decode_short",
+  "expected": "31.49"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A1/decode_balanced",
+  "expected": "27.78"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A1/decode_4stream",
+  "expected": "106.0"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A1/prefill_cold",
+  "expected": "2,179.8"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A1/ttft_cold",
+  "expected": "1.745"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A1/decode_prose",
+  "expected": "30.114 / 30.28 / 30.262"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A1/decode_structured",
+  "expected": "47.963 / 48.208 / 48.18"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A1/kv_pool_tokens",
+  "expected": "500,456"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A2/decode_short",
+  "expected": "31.58"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A2/decode_balanced",
+  "expected": "29.4"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A2/decode_4stream",
+  "expected": "104.8"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A2/prefill_cold",
+  "expected": "2,183.6"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A2/ttft_cold",
+  "expected": "1.742"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A2/decode_prose",
+  "expected": "29.747 / 30.543 / 30.526"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A2/decode_structured",
+  "expected": "47.298 / 48.276 / 48.297"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A2/kv_pool_tokens",
+  "expected": "500,456"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A3/decode_short",
+  "expected": "30.87"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A3/decode_balanced",
+  "expected": "27.04"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A3/decode_4stream",
+  "expected": "75.2"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A3/prefill_cold",
+  "expected": "2,168.8"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A3/ttft_cold",
+  "expected": "1.754"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A3/decode_prose",
+  "expected": "28.711 / 28.984 / 28.941"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A3/decode_structured",
+  "expected": "46.292 / 46.495 / 46.434"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-A3/kv_pool_tokens",
+  "expected": "500,456"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1a/decode_short",
+  "expected": "34.09"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1a/decode_balanced",
+  "expected": "30.66"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1a/decode_4stream",
+  "expected": "105.0"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1a/prefill_cold",
+  "expected": "2,396.9"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1a/ttft_cold",
+  "expected": "1.587"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1a/decode_prose",
+  "expected": "31.008 / 31.912 / 31.931"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1a/decode_structured",
+  "expected": "50.035 / 50.757 / 50.78"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1a/accept_len",
+  "expected": "2.2934"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1a/steps_per_s",
+  "expected": "14.032"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1a/kv_pool_tokens",
+  "expected": "500,456"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1c/decode_short",
+  "expected": "39.28"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1c/decode_balanced",
+  "expected": "35.37"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1c/decode_4stream",
+  "expected": "118.0"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1c/prefill_cold",
+  "expected": "2,347.0"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1c/ttft_cold",
+  "expected": "1.62"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1c/decode_prose",
+  "expected": "35.643 / 36.829 / 36.812"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1c/decode_structured",
+  "expected": "56.974 / 58.392 / 58.255"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1c/accept_len",
+  "expected": "2.273"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1c/steps_per_s",
+  "expected": "16.239"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1c/kv_pool_tokens",
+  "expected": "500,456"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1c_KVSKIP/decode_short",
+  "expected": "40.05"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1c_KVSKIP/decode_balanced",
+  "expected": "36.67"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1c_KVSKIP/decode_4stream",
+  "expected": "120.6"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1c_KVSKIP/prefill_cold",
+  "expected": "2,345.0"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1c_KVSKIP/ttft_cold",
+  "expected": "1.622"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1c_KVSKIP/decode_prose",
+  "expected": "38.357 / 39.212 / 39.202"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1c_KVSKIP/decode_structured",
+  "expected": "59.72 / 60.222 / 60.078"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1c_KVSKIP/accept_len",
+  "expected": "2.3283"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1c_KVSKIP/steps_per_s",
+  "expected": "16.26"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1c_KVSKIP/kv_pool_tokens",
+  "expected": "466,033"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-KVSKIP/decode_short",
+  "expected": "34.97"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-KVSKIP/decode_balanced",
+  "expected": "31.79"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-KVSKIP/decode_4stream",
+  "expected": "90.2"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-KVSKIP/prefill_cold",
+  "expected": "2,326.8"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-KVSKIP/ttft_cold",
+  "expected": "1.634"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-KVSKIP/decode_prose",
+  "expected": "33.549 / 34.109 / 34.055"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-KVSKIP/decode_structured",
+  "expected": "51.905 / 52.47 / 52.402"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-KVSKIP/kv_pool_tokens",
+  "expected": "466,033"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-SPB/decode_short",
+  "expected": "29.36"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-SPB/decode_balanced",
+  "expected": "26.96"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-SPB/decode_4stream",
+  "expected": "105.7"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-SPB/prefill_cold",
+  "expected": "2,301.5"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-SPB/ttft_cold",
+  "expected": "1.652"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-SPB/decode_prose",
+  "expected": "28.713 / 29.531 / 29.561"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-SPB/decode_structured",
+  "expected": "48.561 / 49.323 / 49.318"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-SPB/kv_pool_tokens",
+  "expected": "478,476"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1d_DRIFT/decode_short",
+  "expected": "39.9"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1d_DRIFT/decode_balanced",
+  "expected": "36.58"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1d_DRIFT/decode_4stream",
+  "expected": "122.8"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1d_DRIFT/prefill_cold",
+  "expected": "2,334.1"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1d_DRIFT/ttft_cold",
+  "expected": "1.629"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1d_DRIFT/decode_prose",
+  "expected": "37.832 / 39.156 / 39.114"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1d_DRIFT/decode_structured",
+  "expected": "58.287 / 59.909 / 59.963"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1d_DRIFT/kv_pool_tokens",
+  "expected": "466,033"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1d_K2/decode_short",
+  "expected": "39.39"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1d_K2/decode_balanced",
+  "expected": "37.63"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1d_K2/decode_4stream",
+  "expected": "124.0"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1d_K2/prefill_cold",
+  "expected": "2,364.7"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1d_K2/ttft_cold",
+  "expected": "1.608"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1d_K2/decode_prose",
+  "expected": "37.54 / 38.897 / 38.88"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1d_K2/decode_structured",
+  "expected": "50.89 / 51.287 / 51.323"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1d_K2/kv_pool_tokens",
+  "expected": "483,328"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1d_K4/decode_short",
+  "expected": "36.01"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1d_K4/decode_balanced",
+  "expected": "32.89"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1d_K4/decode_4stream",
+  "expected": "112.5"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1d_K4/prefill_cold",
+  "expected": "2,329.1"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1d_K4/ttft_cold",
+  "expected": "1.633"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1d_K4/decode_prose",
+  "expected": "33.185 / 34.127 / 34.134"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1d_K4/decode_structured",
+  "expected": "60.221 / 61.329 / 61.469"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1d_K4/kv_pool_tokens",
+  "expected": "447,935"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1d_DV32K/decode_short",
+  "expected": "39.99"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1d_DV32K/decode_balanced",
+  "expected": "34.75"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1d_DV32K/decode_4stream",
+  "expected": "123.4"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1d_DV32K/prefill_cold",
+  "expected": "2,356.6"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1d_DV32K/ttft_cold",
+  "expected": "1.614"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1d_DV32K/decode_prose",
+  "expected": "38.951 / 39.339 / 39.322"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1d_DV32K/decode_structured",
+  "expected": "58.848 / 59.392 / 59.386"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F1d_DV32K/kv_pool_tokens",
+  "expected": "466,033"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F_A1_SCR/decode_short",
+  "expected": "31.43"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F_A1_SCR/decode_balanced",
+  "expected": "27.71"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F_A1_SCR/decode_4stream",
+  "expected": "103.7"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F_A1_SCR/prefill_cold",
+  "expected": "2,175.4"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F_A1_SCR/ttft_cold",
+  "expected": "1.748"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F_A1_SCR/decode_prose",
+  "expected": "29.436 / 30.241 / 30.242"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F_A1_SCR/decode_structured",
+  "expected": "46.94 / 48.123 / 48.092"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F_A1_SCR/kv_pool_tokens",
+  "expected": "500,456"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F_A1_SKIP_SCR/decode_short",
+  "expected": "31.99"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F_A1_SKIP_SCR/decode_balanced",
+  "expected": "28.6"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F_A1_SKIP_SCR/decode_4stream",
+  "expected": "109.9"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F_A1_SKIP_SCR/prefill_cold",
+  "expected": "2,173.3"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F_A1_SKIP_SCR/ttft_cold",
+  "expected": "1.75"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F_A1_SKIP_SCR/decode_prose",
+  "expected": "30.697 / 31.259 / 31.244"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F_A1_SKIP_SCR/decode_structured",
+  "expected": "48.936 / 49.324 / 49.268"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-F_A1_SKIP_SCR/kv_pool_tokens",
+  "expected": "466,033"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_B0/decode_short",
+  "expected": "30.71"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_B0/decode_balanced",
+  "expected": "29.69"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_B0/decode_4stream",
+  "expected": "103.5"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_B0/prefill_cold",
+  "expected": "2,170.8"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_B0/ttft_cold",
+  "expected": "1.752"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_B0/kv_pool_tokens",
+  "expected": "500,456"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_A1/decode_short",
+  "expected": "31.51"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_A1/decode_balanced",
+  "expected": "27.75"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_A1/decode_4stream",
+  "expected": "104.0"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_A1/prefill_cold",
+  "expected": "2,177.2"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_A1/ttft_cold",
+  "expected": "1.747"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_A1/kv_pool_tokens",
+  "expected": "500,456"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_A1_R/decode_short",
+  "expected": "31.37"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_A1_R/decode_balanced",
+  "expected": "27.65"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_A1_R/decode_4stream",
+  "expected": "103.8"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_A1_R/prefill_cold",
+  "expected": "2,175.0"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_A1_R/ttft_cold",
+  "expected": "1.748"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_A1_R/kv_pool_tokens",
+  "expected": "500,456"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_A1_SKIP/decode_short",
+  "expected": "32.04"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_A1_SKIP/decode_balanced",
+  "expected": "28.66"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_A1_SKIP/decode_4stream",
+  "expected": "110.9"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_A1_SKIP/prefill_cold",
+  "expected": "2,154.5"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_A1_SKIP/ttft_cold",
+  "expected": "1.765"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_A1_SKIP/kv_pool_tokens",
+  "expected": "466,033"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_A1_SKIP_R/decode_short",
+  "expected": "32.05"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_A1_SKIP_R/decode_balanced",
+  "expected": "28.67"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_A1_SKIP_R/decode_4stream",
+  "expected": "108.4"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_A1_SKIP_R/prefill_cold",
+  "expected": "2,189.0"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_A1_SKIP_R/ttft_cold",
+  "expected": "1.737"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_A1_SKIP_R/kv_pool_tokens",
+  "expected": "466,033"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_F1c_KVSKIP/decode_short",
+  "expected": "39.98"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_F1c_KVSKIP/decode_balanced",
+  "expected": "36.63"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_F1c_KVSKIP/decode_4stream",
+  "expected": "123.3"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_F1c_KVSKIP/prefill_cold",
+  "expected": "2,334.9"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_F1c_KVSKIP/ttft_cold",
+  "expected": "1.629"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_F1c_KVSKIP/kv_pool_tokens",
+  "expected": "466,033"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_F1c_R1/decode_short",
+  "expected": "39.17"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_F1c_R1/decode_balanced",
+  "expected": "35.34"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_F1c_R1/decode_4stream",
+  "expected": "117.6"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_F1c_R1/prefill_cold",
+  "expected": "2,343.5"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_F1c_R1/ttft_cold",
+  "expected": "1.623"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_F1c_R1/kv_pool_tokens",
+  "expected": "500,456"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_F1c_R2/decode_short",
+  "expected": "39.1"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_F1c_R2/decode_balanced",
+  "expected": "35.24"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_F1c_R2/decode_4stream",
+  "expected": "119.6"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_F1c_R2/prefill_cold",
+  "expected": "2,350.4"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_F1c_R2/ttft_cold",
+  "expected": "1.618"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-Q_F1c_R2/kv_pool_tokens",
+  "expected": "500,456"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-T_B0/kv_pool_tokens",
+  "expected": "500,456"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-T_A1/kv_pool_tokens",
+  "expected": "500,456"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-T_F1c_KVSKIP/kv_pool_tokens",
+  "expected": "466,033"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-T_A0_NOMTP/kv_pool_tokens",
+  "expected": "615,596"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@us-T_V031_NOMTP/kv_pool_tokens",
+  "expected": "615,596"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-B0S/decode_short",
+  "expected": "31.26"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-B0S/decode_balanced",
+  "expected": "26.74"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-B0S/decode_4stream",
+  "expected": "89.0"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-B0S/prefill_cold",
+  "expected": "2,083.8"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-B0S/ttft_cold",
+  "expected": "1.825"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-B0S/decode_prose",
+  "expected": "28.642 / 29.445 / 29.459"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-B0S/decode_structured",
+  "expected": "45.509 / 46.489 / 46.485"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-B0S/accept_len",
+  "expected": "2.2655"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-B0S/steps_per_s",
+  "expected": "12.822"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-B0S/kv_pool_tokens",
+  "expected": "315,102"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-Q_B0S/decode_short",
+  "expected": "30.43"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-Q_B0S/decode_balanced",
+  "expected": "26.62"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-Q_B0S/decode_4stream",
+  "expected": "88.7"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-Q_B0S/prefill_cold",
+  "expected": "2,115.5"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-Q_B0S/ttft_cold",
+  "expected": "1.798"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-Q_B0S/kv_pool_tokens",
+  "expected": "315,102"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1B/decode_short",
+  "expected": "25.91"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1B/decode_balanced",
+  "expected": "24.71"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1B/decode_4stream",
+  "expected": "83.7"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1B/prefill_cold",
+  "expected": "2,102.8"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1B/ttft_cold",
+  "expected": "1.809"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1B/decode_prose",
+  "expected": "26.472 / 27.042 / 27.071"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1B/decode_structured",
+  "expected": "40.796 / 41.338 / 41.328"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1B/accept_len",
+  "expected": "2.188"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1B/steps_per_s",
+  "expected": "11.477"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1B/kv_pool_tokens",
+  "expected": "315,102"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1c/decode_short",
+  "expected": "28.96"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1c/decode_balanced",
+  "expected": "28.14"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1c/decode_4stream",
+  "expected": "88.3"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1c/prefill_cold",
+  "expected": "2,132.5"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1c/ttft_cold",
+  "expected": "1.783"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1c/decode_prose",
+  "expected": "29.456 / 30.359 / 30.354"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1c/decode_structured",
+  "expected": "45.325 / 46.414 / 46.47"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1c/accept_len",
+  "expected": "2.1818"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1c/steps_per_s",
+  "expected": "12.92"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1c/kv_pool_tokens",
+  "expected": "315,102"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1c_KVSKIP/decode_short",
+  "expected": "30.49"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1c_KVSKIP/decode_balanced",
+  "expected": "29.91"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1c_KVSKIP/decode_4stream",
+  "expected": "90.6"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1c_KVSKIP/prefill_cold",
+  "expected": "2,108.5"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1c_KVSKIP/ttft_cold",
+  "expected": "1.804"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1c_KVSKIP/decode_prose",
+  "expected": "29.871 / 30.311 / 30.331"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1c_KVSKIP/decode_structured",
+  "expected": "47.495 / 48.109 / 48.19"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1c_KVSKIP/kv_pool_tokens",
+  "expected": "291,271"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1e/decode_short",
+  "expected": "37.73"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1e/decode_balanced",
+  "expected": "34.29"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1e/decode_4stream",
+  "expected": "125.4"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1e/prefill_cold",
+  "expected": "2,221.0"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1e/ttft_cold",
+  "expected": "1.712"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1e/decode_prose",
+  "expected": "35.423 / 36.62 / 36.636"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1e/decode_structured",
+  "expected": "53.824 / 55.518 / 55.52"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1e/accept_len",
+  "expected": "2.2827"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1e/steps_per_s",
+  "expected": "15.624"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1e/kv_pool_tokens",
+  "expected": "315,102"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1e_KVSKIP/decode_short",
+  "expected": "38.91"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1e_KVSKIP/decode_balanced",
+  "expected": "36.43"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1e_KVSKIP/decode_4stream",
+  "expected": "130.1"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1e_KVSKIP/prefill_cold",
+  "expected": "2,284.5"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1e_KVSKIP/ttft_cold",
+  "expected": "1.665"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1e_KVSKIP/decode_prose",
+  "expected": "36.908 / 38.277 / 38.25"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1e_KVSKIP/decode_structured",
+  "expected": "56.473 / 58.068 / 57.902"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1e_KVSKIP/accept_len",
+  "expected": "2.3808"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1e_KVSKIP/steps_per_s",
+  "expected": "15.667"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-SWIFT_F1e_KVSKIP/kv_pool_tokens",
+  "expected": "291,271"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-S_A1_SCR/decode_short",
+  "expected": "30.23"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-S_A1_SCR/decode_balanced",
+  "expected": "26.26"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-S_A1_SCR/decode_4stream",
+  "expected": "89.8"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-S_A1_SCR/prefill_cold",
+  "expected": "2,115.4"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-S_A1_SCR/ttft_cold",
+  "expected": "1.798"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-S_A1_SCR/decode_prose",
+  "expected": "29.684 / 30.417 / 30.433"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-S_A1_SCR/decode_structured",
+  "expected": "45.596 / 46.639 / 46.608"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-S_A1_SCR/kv_pool_tokens",
+  "expected": "315,102"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-S_A1_SKIP_SCR/decode_short",
+  "expected": "31.13"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-S_A1_SKIP_SCR/decode_balanced",
+  "expected": "26.97"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-S_A1_SKIP_SCR/decode_4stream",
+  "expected": "92.9"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-S_A1_SKIP_SCR/prefill_cold",
+  "expected": "2,107.4"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-S_A1_SKIP_SCR/ttft_cold",
+  "expected": "1.805"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-S_A1_SKIP_SCR/decode_prose",
+  "expected": "30.797 / 31.357 / 31.434"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-S_A1_SKIP_SCR/decode_structured",
+  "expected": "47.541 / 47.74 / 47.704"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-S_A1_SKIP_SCR/kv_pool_tokens",
+  "expected": "291,271"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-Q_SWIFT_A1/decode_short",
+  "expected": "30.12"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-Q_SWIFT_A1/decode_balanced",
+  "expected": "26.21"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-Q_SWIFT_A1/decode_4stream",
+  "expected": "89.3"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-Q_SWIFT_A1/prefill_cold",
+  "expected": "2,133.3"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-Q_SWIFT_A1/ttft_cold",
+  "expected": "1.783"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-Q_SWIFT_A1/kv_pool_tokens",
+  "expected": "315,102"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-Q_SWIFT_A1_SKIP/decode_short",
+  "expected": "31.18"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-Q_SWIFT_A1_SKIP/decode_balanced",
+  "expected": "27.01"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-Q_SWIFT_A1_SKIP/decode_4stream",
+  "expected": "94.0"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-Q_SWIFT_A1_SKIP/prefill_cold",
+  "expected": "2,131.2"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-Q_SWIFT_A1_SKIP/ttft_cold",
+  "expected": "1.784"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-Q_SWIFT_A1_SKIP/kv_pool_tokens",
+  "expected": "291,271"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-Q_SWIFT_A1_SKIP_R/decode_short",
+  "expected": "31.16"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-Q_SWIFT_A1_SKIP_R/decode_balanced",
+  "expected": "27.04"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-Q_SWIFT_A1_SKIP_R/decode_4stream",
+  "expected": "91.9"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-Q_SWIFT_A1_SKIP_R/prefill_cold",
+  "expected": "2,124.7"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-Q_SWIFT_A1_SKIP_R/ttft_cold",
+  "expected": "1.79"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-Q_SWIFT_A1_SKIP_R/kv_pool_tokens",
+  "expected": "291,271"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-Q_SWIFT_F1e_KVSKIP/decode_short",
+  "expected": "38.72"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-Q_SWIFT_F1e_KVSKIP/decode_balanced",
+  "expected": "36.33"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-Q_SWIFT_F1e_KVSKIP/decode_4stream",
+  "expected": "129.9"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-Q_SWIFT_F1e_KVSKIP/prefill_cold",
+  "expected": "2,271.4"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-Q_SWIFT_F1e_KVSKIP/ttft_cold",
+  "expected": "1.674"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-Q_SWIFT_F1e_KVSKIP/kv_pool_tokens",
+  "expected": "291,271"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-Q_SWIFT_F1e_KVSKIP_R/decode_short",
+  "expected": "38.77"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-Q_SWIFT_F1e_KVSKIP_R/decode_balanced",
+  "expected": "36.4"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-Q_SWIFT_F1e_KVSKIP_R/decode_4stream",
+  "expected": "130.0"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-Q_SWIFT_F1e_KVSKIP_R/prefill_cold",
+  "expected": "2,213.0"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-Q_SWIFT_F1e_KVSKIP_R/ttft_cold",
+  "expected": "1.718"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@us-Q_SWIFT_F1e_KVSKIP_R/kv_pool_tokens",
+  "expected": "291,271"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G0/decode_short",
+  "expected": "218.93 / 220.53"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G0/decode_balanced",
+  "expected": "191.28 / 185.7"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G0/decode_4stream",
+  "expected": "566.0 / 621.6"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G0/prefill_cold",
+  "expected": "17,119.1 / 17,026.8"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G0/accept_len",
+  "expected": "2.323 / 2.289"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G0/image_ttft/120f",
+  "expected": "12.8"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G0/kv_pool_tokens",
+  "expected": "588,648"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G1/decode_short",
+  "expected": "208.83 / 208.88"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G1/decode_balanced",
+  "expected": "188.14 / 188.15"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G1/decode_4stream",
+  "expected": "676.6 / 796.4"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G1/prefill_cold",
+  "expected": "21,720.7 / 21,977.5"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G1/accept_len",
+  "expected": "2.273 / 2.273"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G1/image_ttft/120f",
+  "expected": "10.6"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G1/kv_pool_tokens",
+  "expected": "608,108"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G2/decode_short",
+  "expected": "206.95 / 207.17"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G2/decode_balanced",
+  "expected": "203.03 / 203.23"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G2/decode_4stream",
+  "expected": "664.0 / 788.3"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G2/prefill_cold",
+  "expected": "22,370.4 / 22,539.0"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G2/accept_len",
+  "expected": "2.29 / 2.29"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G2/image_ttft/120f",
+  "expected": "10.7"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G2/kv_pool_tokens",
+  "expected": "617,837"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G3/decode_short",
+  "expected": "224.12 / 224.07"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G3/decode_balanced",
+  "expected": "197.13 / 197.16"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G3/decode_4stream",
+  "expected": "816.6 / 825.2"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G3/prefill_cold",
+  "expected": "21,685.7 / 21,791.9"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G3/accept_len",
+  "expected": "2.398 / 2.398"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G3/image_ttft/120f",
+  "expected": "9.7"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G3/kv_pool_tokens",
+  "expected": "569,189"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G4/decode_short",
+  "expected": "234.57 / 234.75"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G4/decode_balanced",
+  "expected": "210.63 / 210.6"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G4/decode_4stream",
+  "expected": "859.9 / 870.5"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G4/prefill_cold",
+  "expected": "21,899.2 / 21,794.1"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G4/accept_len",
+  "expected": "2.352 / 2.352"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G4/image_ttft/120f",
+  "expected": "9.5"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G4/kv_pool_tokens",
+  "expected": "569,189"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G4R/decode_short",
+  "expected": "234.37 / 234.47"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G4R/decode_balanced",
+  "expected": "210.39 / 210.36"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G4R/decode_4stream",
+  "expected": "859.5 / 867.9"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G4R/prefill_cold",
+  "expected": "21,862.3 / 21,858.1"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G4R/accept_len",
+  "expected": "2.352 / 2.352"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G4R/image_ttft/120f",
+  "expected": "9.4 / 7.6 / 7.6"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G4R/kv_pool_tokens",
+  "expected": "566,756"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G5/decode_short",
+  "expected": "236.08 / 236.04"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G5/decode_balanced",
+  "expected": "215.61 / 215.58"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G5/decode_4stream",
+  "expected": "821.9 / 829.6"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G5/prefill_cold",
+  "expected": "22,392.9 / 22,524.7"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G5/accept_len",
+  "expected": "2.369 / 2.369"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G5/image_ttft/120f",
+  "expected": "9.7"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G5/kv_pool_tokens",
+  "expected": "542,432"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G6b/decode_short",
+  "expected": "217.28 / 226.28"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G6b/decode_balanced",
+  "expected": "200.57 / 187.18"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G6b/decode_4stream",
+  "expected": "664.5 / 659.4"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G6b/prefill_cold",
+  "expected": "17,220.0 / 17,358.6"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G6b/accept_len",
+  "expected": "2.276 / 2.267"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G6b/kv_pool_tokens",
+  "expected": "583,783"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G7/decode_short",
+  "expected": "241.85 / 240.57"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G7/decode_balanced",
+  "expected": "219.41 / 215.78"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G7/decode_4stream",
+  "expected": "714.1 / 717.8"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G7/prefill_cold",
+  "expected": "17,310.0 / 17,356.4"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G7/accept_len",
+  "expected": "2.34 / 2.32"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G7/image_ttft/120f",
+  "expected": "10.9"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G7/kv_pool_tokens",
+  "expected": "547,297"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G7R/decode_short",
+  "expected": "238.5 / 242.66"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G7R/decode_balanced",
+  "expected": "226.54 / 220.85"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G7R/decode_4stream",
+  "expected": "723.0 / 698.1"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G7R/prefill_cold",
+  "expected": "17,253.8 / 17,357.6"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G7R/accept_len",
+  "expected": "2.351 / 2.312"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G7R/image_ttft/120f",
+  "expected": "10.7 / 8.9 / 8.9"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-fn@us-G7R/kv_pool_tokens",
+  "expected": "544,864"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-09b@us-H0/decode_short",
+  "expected": "94.63 / 94.96"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-09b@us-H0/decode_balanced",
+  "expected": "94.64 / 94.94"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-09b@us-H0/decode_4stream",
+  "expected": "303.9 / 305.7"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-09b@us-H0/ttft_cold",
+  "expected": "0.329 / 0.329"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-09b@us-H0/image_ttft/120f",
+  "expected": "23.7"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-09b@us-H0/image_decode/120f",
+  "expected": "93.3"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-09b@us-H0/image_json_ok/120f",
+  "expected": "120"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-09b@us-H0/kv_pool_tokens",
+  "expected": "404,716"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-09b-v032/decode_short",
+  "expected": "98.13 / 98.14"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-09b-v032/decode_balanced",
+  "expected": "98.13 / 98.15"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-09b-v032/decode_4stream",
+  "expected": "308.2 / 339.1"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-09b-v032/ttft_cold",
+  "expected": "0.267 / 0.266"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-09b-v032/image_ttft/120f",
+  "expected": "17.3"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-09b-v032/image_decode/120f",
+  "expected": "96.3"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-09b-v032/image_json_ok/120f",
+  "expected": "120"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-09b-v032/kv_pool_tokens",
+  "expected": "401,886"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-09b-v032-skip48/decode_short",
+  "expected": "98.27 / 98.28"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-09b-v032-skip48/decode_balanced",
+  "expected": "98.26 / 98.29"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-09b-v032-skip48/decode_4stream",
+  "expected": "337.2 / 339.3"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-09b-v032-skip48/ttft_cold",
+  "expected": "0.264 / 0.265"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-09b-v032-skip48/image_ttft/120f",
+  "expected": "16.2"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-09b-v032-skip48/image_decode/120f",
+  "expected": "96.5"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-09b-v032-skip48/image_json_ok/120f",
+  "expected": "120"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-09b-v032-skip48/kv_pool_tokens",
+  "expected": "399,056"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-05-b11669/decode_short",
+  "expected": "76.83 / 75.65"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-05-b11669/decode_balanced",
+  "expected": "75.79 / 75.27"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-05-b11669/decode_4stream",
+  "expected": "141.7 / 176.3"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-05-b11669/ttft_cold",
+  "expected": "1.429 / 1.43"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-06-ub2048/decode_short",
+  "expected": "108.95 / 107.96"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-06-ub2048/decode_balanced",
+  "expected": "100.13 / 98.27"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-06-ub2048/decode_4stream",
+  "expected": "157.0 / 173.8"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-06-ub2048/ttft_cold",
+  "expected": "3.063 / 2.71"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-15-b11669-nomtp/decode_short",
+  "expected": "77.24 / 77.87"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-15-b11669-nomtp/decode_balanced",
+  "expected": "76.63 / 77.39"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-15-b11669-nomtp/decode_4stream",
+  "expected": "76.5 / 76.5"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-15-b11669-nomtp/ttft_cold",
+  "expected": "1.419 / 1.417"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-15-b11669-nomtp/image_ttft/120f",
+  "expected": "125.4"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-15-b11669-nomtp/image_decode/120f",
+  "expected": "42.9"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-15-b11669-nomtp/image_json_ok/120f",
+  "expected": "120"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-15-b11160/decode_short",
+  "expected": "106.31 / 106.42"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-15-b11160/decode_balanced",
+  "expected": "98.04 / 97.44"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-15-b11160/decode_4stream",
+  "expected": "97.4 / 99.4"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-15-b11160/ttft_cold",
+  "expected": "3.003 / 2.744"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-15-b11160/image_ttft/120f",
+  "expected": "165.3"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-15-b11160/image_decode/120f",
+  "expected": "67.8"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V1-15-b11160/image_json_ok/120f",
+  "expected": "120"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-06i-L0/decode_short",
+  "expected": "52.26 / 56.03"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-06i-L0/decode_balanced",
+  "expected": "44.62 / 48.86"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-06i-L0/decode_4stream",
+  "expected": "69.2 / 70.0"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-06i-L0/prefill_cold",
+  "expected": "485.8 / 509.8"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-06i-L0/ttft_cold",
+  "expected": "7.829 / 7.46"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-06i-L0/accept_len",
+  "expected": "2.3252 / 2.3182"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-06i-L0/steps_per_s",
+  "expected": "21.111 / 18.348"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-06i-L0r/decode_short",
+  "expected": "46.58 / 55.16 / 54.9"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-06i-L0r/decode_balanced",
+  "expected": "38.21 / 48.94 / 50.86"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-06i-L0r/decode_4stream",
+  "expected": "68.9 / 69.5 / 68.6"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-06i-L0r/prefill_cold",
+  "expected": "443.0 / 490.2 / 496.2"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-06i-L0r/ttft_cold",
+  "expected": "8.585 / 7.758 / 7.665"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-06i-L0r/accept_len",
+  "expected": "2.3252 / 2.3182"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-06i-L0r/steps_per_s",
+  "expected": "21.289 / 21.155"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-06i-L1mp/decode_short",
+  "expected": "51.75 / 49.93 / 50.95"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-06i-L1mp/decode_balanced",
+  "expected": "50.33 / 48.14 / 49.25"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-06i-L1mp/decode_4stream",
+  "expected": "65.7 / 68.8 / 69.9"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-06i-L1mp/prefill_cold",
+  "expected": "421.3 / 412.8 / 412.1"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-06i-L1mp/ttft_cold",
+  "expected": "9.027 / 9.213 / 9.228"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-06i-L1mp/accept_len",
+  "expected": "2.2209 / 2.2209"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-06i-L1mp/steps_per_s",
+  "expected": "18.568 / 19.944"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-06i-L2mp/decode_short",
+  "expected": "51.27 / 50.38 / 49.93"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-06i-L2mp/decode_balanced",
+  "expected": "50.56 / 49.65 / 49.57"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-06i-L2mp/decode_4stream",
+  "expected": "64.5 / 61.4 / 62.0"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-06i-L2mp/prefill_cold",
+  "expected": "418.3 / 418.4 / 417.4"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-06i-L2mp/ttft_cold",
+  "expected": "9.092 / 9.09 / 9.111"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-06i-L2mp/accept_len",
+  "expected": "2.6289 / 2.6289"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-06i-L2mp/steps_per_s",
+  "expected": "17.35 / 16.554"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-06i-L3mp/decode_short",
+  "expected": "51.15 / 51.01 / 50.75"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-06i-L3mp/decode_balanced",
+  "expected": "67.48 / 66.87 / 66.75"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-06i-L3mp/decode_4stream",
+  "expected": "67.2 / 68.9 / 69.3"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-06i-L3mp/prefill_cold",
+  "expected": "257.3 / 265.1 / 264.8"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-06i-L3mp/ttft_cold",
+  "expected": "14.782 / 14.348 / 14.362"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-06i-L3mp/accept_len",
+  "expected": "2.25 / 2.25"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-06i-L3mp/steps_per_s",
+  "expected": "18.554 / 18.611"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-06i-L4mp/decode_short",
+  "expected": "54.06 / 55.29 / 55.09"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-06i-L4mp/decode_balanced",
+  "expected": "46.03 / 45.96 / 45.22"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-06i-L4mp/decode_4stream",
+  "expected": "67.1 / 67.7 / 68.4"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-06i-L4mp/prefill_cold",
+  "expected": "414.7 / 420.3 / 416.2"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-06i-L4mp/ttft_cold",
+  "expected": "9.171 / 9.047 / 9.138"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-06i-L4mp/accept_len",
+  "expected": "2.2633 / 2.2633"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-06i-L4mp/steps_per_s",
+  "expected": "20.311 / 20.445"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@v032-cc11/decode_short",
+  "expected": "31.21 / 31.21"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@v032-cc11/decode_balanced",
+  "expected": "27.44 / 27.51"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@v032-cc11/decode_4stream",
+  "expected": "103.1 / 104.6"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@v032-cc11/prefill_cold",
+  "expected": "2,099.3 / 2,145.3"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@v032-cc11/ttft_cold",
+  "expected": "1.812 / 1.773"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@v032-cc11/accept_len",
+  "expected": "2.2168"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@v032-cc11/steps_per_s",
+  "expected": "13.28"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@v032-cc11/image_decode/120f",
+  "expected": "47.1"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@v032-cc11/image_ttft/120f",
+  "expected": "85.6"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@v032-cc11/image_json_ok/120f",
+  "expected": "120"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@v032-cc11/kv_pool_tokens",
+  "expected": "500,456"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@v031-7c23/decode_short",
+  "expected": "30.7 / 30.66"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@v031-7c23/decode_balanced",
+  "expected": "29.64 / 29.67"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@v031-7c23/decode_4stream",
+  "expected": "103.4 / 105.1"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@v031-7c23/prefill_cold",
+  "expected": "2,168.9 / 2,182.1"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@v031-7c23/ttft_cold",
+  "expected": "1.753 / 1.743"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@v032-cc11/decode_short",
+  "expected": "30.11"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@v032-cc11/decode_balanced",
+  "expected": "26.08"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@v032-cc11/decode_4stream",
+  "expected": "89.4"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@v032-cc11/prefill_cold",
+  "expected": "2,121.0"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@v032-cc11/ttft_cold",
+  "expected": "1.793"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@v032-cc11/kv_pool_tokens",
+  "expected": "315,102"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@sr-SR_SWIFT_CAND1/decode_short",
+  "expected": "28.3 / 28.28"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@sr-SR_SWIFT_CAND1/decode_balanced",
+  "expected": "27.89 / 27.91"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@sr-SR_SWIFT_CAND1/decode_4stream",
+  "expected": "106.0 / 107.7"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@sr-SR_SWIFT_CAND1/prefill_cold",
+  "expected": "2,149.3 / 2,210.8"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@sr-SR_SWIFT_CAND1/ttft_cold",
+  "expected": "1.769 / 1.72"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@sr-SR_SWIFT_CAND1/kv_pool_tokens",
+  "expected": "315,102"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@sr-SR_SWIFT_CTRL/decode_short",
+  "expected": "30.17 / 30.13"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@sr-SR_SWIFT_CTRL/decode_balanced",
+  "expected": "26.22 / 26.25"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@sr-SR_SWIFT_CTRL/decode_4stream",
+  "expected": "89.7 / 91.6"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@sr-SR_SWIFT_CTRL/prefill_cold",
+  "expected": "2,088.2 / 2,125.7"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@sr-SR_SWIFT_CTRL/ttft_cold",
+  "expected": "1.821 / 1.789"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@sr-SR_SWIFT_CTRL/kv_pool_tokens",
+  "expected": "315,102"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@sr-SR_SWIFT_CAND2/decode_short",
+  "expected": "28.16 / 28.17"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@sr-SR_SWIFT_CAND2/decode_balanced",
+  "expected": "27.81 / 27.79"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@sr-SR_SWIFT_CAND2/decode_4stream",
+  "expected": "106.5 / 107.6"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@sr-SR_SWIFT_CAND2/prefill_cold",
+  "expected": "2,175.3 / 2,204.0"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@sr-SR_SWIFT_CAND2/ttft_cold",
+  "expected": "1.748 / 1.726"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@sr-SR_SWIFT_CAND2/kv_pool_tokens",
+  "expected": "315,102"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@e68efc6-apc/image_ttft/120f",
+  "expected": "93.8"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@e68efc6-apc/image_decode/120f",
+  "expected": "46.7"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@e68efc6-apc/image_json_ok/120f",
+  "expected": "120"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@e68efc6-apc/kv_pool_tokens",
+  "expected": "302,865"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-fn@e68efc6/kv_pool_tokens",
+  "expected": "500,456"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@sr-SR_SWIFT_CAND1/decode_4stream/p1",
+  "expected": "106.0 / 107.7"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-swift-fn@sr-SR_SWIFT_CAND2/prefill_cold/p1",
+  "expected": "2,175.3 / 2,204.0"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-swift-fn@e68efc6-a1c1a2844/decode_short",
+  "expected": "258.05 / 258.76"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-swift-fn@e68efc6-a1c1a2844/decode_balanced",
+  "expected": "247.56 / 233.68"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-swift-fn@e68efc6-a1c1a2844/decode_4stream",
+  "expected": "447.2 / 698.6"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-swift-fn@e68efc6-a1c1a2844/prefill_cold",
+  "expected": "17,358.0 / 17,439.4"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-swift-fn@e68efc6-a1c1a2844/ttft_cold",
+  "expected": "0.219 / 0.218"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-swift-fn@e68efc6-a1c1a2844/accept_len",
+  "expected": "2.389 / 2.379"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-swift-fn@e68efc6-a1c1a2844/image_ttft/120f",
+  "expected": "11.6"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-swift-fn@e68efc6-a1c1a2844/image_decode/120f",
+  "expected": "~365.9"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-swift-fn@e68efc6-a1c1a2844/image_json_ok/120f",
+  "expected": "120"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-swift-fn@e68efc6-a1c1a2844/kv_pool_tokens",
+  "expected": "858,461"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-nemotron-vl@e68efc6-dflash7/decode_short",
+  "expected": "31.07"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-nemotron-vl@e68efc6-dflash7/decode_balanced",
+  "expected": "24.83"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-nemotron-vl@e68efc6-dflash7/prefill_cold",
+  "expected": "2,520.5"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-nemotron-vl@e68efc6-dflash7/ttft_cold",
+  "expected": "1.547"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-nemotron-vl@e68efc6-dflash7/accept_len",
+  "expected": "2.9015"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-nemotron-vl@e68efc6-dflash7/steps_per_s",
+  "expected": "9.669"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-nemotron-vl@e68efc6-dflash7/image_decode/32f",
+  "expected": "~72.4"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-nemotron-vl@e68efc6-dflash7/image_json_ok/32f",
+  "expected": "32"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-nemotron-vl@e68efc6-dflash7/decode_short",
+  "expected": "242.18"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-nemotron-vl@e68efc6-dflash7/decode_balanced",
+  "expected": "204.63"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-nemotron-vl@e68efc6-dflash7/prefill_cold",
+  "expected": "14,893.9"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-nemotron-vl@e68efc6-dflash7/ttft_cold",
+  "expected": "0.262"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-nemotron-vl@e68efc6-dflash7/accept_len",
+  "expected": "3.0887"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-nemotron-vl@e68efc6-dflash7/steps_per_s",
+  "expected": "70.609"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-nemotron-vl@e68efc6-dflash7/image_decode/32f",
+  "expected": "~579.0"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-nemotron-vl@e68efc6-dflash7/image_json_ok/32f",
+  "expected": "32"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-nemotron-vl@e68efc6-dflash7/image_ttft/32f-r2",
+  "expected": "17.9"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-nemotron-vl@e68efc6-dflash7/image_ttft/32f-r2",
+  "expected": "4.7"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-nemotron-vl@e68efc6-dflash7/kv_pool_tokens/r2",
+  "expected": "228,310"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-nemotron-vl@e68efc6-dflash7/kv_pool_tokens/r2",
+  "expected": "362,674"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-nemotron-vl@e68efc6-dflash7-uwing1/decode_short",
+  "expected": "249.42"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-nemotron-vl@e68efc6-dflash7-uwing1/prefill_cold",
+  "expected": "14,931.7"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-nemotron-vl@e68efc6-dflash7-uwing1/ttft_cold",
+  "expected": "0.261"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-nemotron-vl@e68efc6-dflash7-uwing1/accept_len",
+  "expected": "3.3133"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-nemotron-vl@e68efc6-dflash7-uwing1/steps_per_s",
+  "expected": "69.309"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-nemotron-vl@e68efc6-dflash7-uwing1/image_ttft/32f",
+  "expected": "4.4"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-nemotron-vl@e68efc6-dflash7-uwing1/image_decode/32f",
+  "expected": "~568.0"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-nemotron-vl@e68efc6-dflash7-uwing1/image_json_ok/32f",
+  "expected": "32"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-nemotron-vl@e68efc6-dflash7-uwing1/kv_pool_tokens",
+  "expected": "363,947"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-nemotron-vl@e68efc6-dflash7-uwing1/decode_balanced/r2",
+  "expected": "191.00"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-nemotron-vl@e68efc6-dflash7/steps_per_s/r2",
+  "expected": "9.669"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-nemotron-vl@e68efc6-dflash7/steps_per_s/r2",
+  "expected": "70.609"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-nemotron-vl@e68efc6-dflash7-uwing1/steps_per_s/r2",
+  "expected": "69.309"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-NEM-lcpp/decode_short",
+  "expected": "35.23"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-NEM-lcpp/decode_balanced",
+  "expected": "35.73"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-NEM-lcpp/prefill_cold",
+  "expected": "121.5"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-NEM-lcpp/ttft_cold",
+  "expected": "32.092"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-NEM-lcpp/image_decode/32f",
+  "expected": "~33.3"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-NEM-lcpp/image_json_ok/32f",
+  "expected": "31"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-NEM-lcpp/image_ttft/32f",
+  "expected": "454.1"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-k2h@low-a-pinned-20261025/decode_short/original",
+  "expected": "5.42"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-k2h@low-a-pinned-20261025/decode_balanced/original",
+  "expected": "5.41"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-k2h@low-a-pinned-20261025/prefill_cold/original",
+  "expected": "3,255.9"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-k2h@low-a-pinned-20261025/ttft_cold/original",
+  "expected": "1.139"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "dgx-vllm-k2h@low-a-pinned-20261025/decode_4stream/original",
+  "expected": "10.5"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-k2h@low-uwing1-20261025/decode_short/original",
+  "expected": "47.47"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-k2h@low-uwing1-20261025/decode_balanced/original",
+  "expected": "47.40"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-k2h@low-uwing1-20261025/prefill_cold/original",
+  "expected": "15,212.4"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-k2h@low-uwing1-20261025/ttft_cold/original",
+  "expected": "0.244"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-k2h@low-uwing1-20261025/decode_4stream/original",
+  "expected": "88.9"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-k2h@low-uwing1-20261025/decode_short/repeat",
+  "expected": "47.46"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-k2h@low-uwing1-20261025/decode_balanced/repeat",
+  "expected": "47.41"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-k2h@low-uwing1-20261025/prefill_cold/repeat",
+  "expected": "15,182.5"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-k2h@low-uwing1-20261025/ttft_cold/repeat",
+  "expected": "0.244"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-k2h@low-uwing1-20261025/decode_4stream/repeat",
+  "expected": "88.9"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-K2H-q4@low-20261025/decode_short/original",
+  "expected": "85.17"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-K2H-q4@low-20261025/decode_balanced/original",
+  "expected": "85.48"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-K2H-q4@low-20261025/prefill_cold/original",
+  "expected": "3,860.7"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-K2H-q4@low-20261025/ttft_cold/original",
+  "expected": "0.961"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-K2H-q4@low-20261025/decode_4stream/original",
+  "expected": "84.1"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-K2H-q4@low-20261025/decode_short/repeat",
+  "expected": "85.20"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-K2H-q4@low-20261025/decode_balanced/repeat",
+  "expected": "85.44"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-K2H-q4@low-20261025/prefill_cold/repeat",
+  "expected": "3,930.9"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-K2H-q4@low-20261025/ttft_cold/repeat",
+  "expected": "0.944"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-K2H-q4@low-20261025/decode_4stream/repeat",
+  "expected": "84.1"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-K2H-q4@low-verbosity4-20261025/decode_short/reviewed",
+  "expected": "85.50"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-K2H-q4@low-verbosity4-20261025/decode_balanced/reviewed",
+  "expected": "85.77"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-K2H-q4@low-verbosity4-20261025/prefill_cold/reviewed",
+  "expected": "3,875.2"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-K2H-q4@low-verbosity4-20261025/ttft_cold/reviewed",
+  "expected": "0.957"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-K2H-q4@low-verbosity4-20261025/decode_4stream/reviewed",
+  "expected": "84.3"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "gh200-vllm-k2h@low-uwing1-20261025/kv_pool_tokens",
+  "expected": "208,496"
+ },
+ {
+  "view": null,
+  "header": null,
+  "measurement": "V2-K2H-q4@low-verbosity4-20261025/kv_pool_tokens",
+  "expected": "65,536"
  }
 ]

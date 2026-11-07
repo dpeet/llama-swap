@@ -53,7 +53,7 @@ describe("rows", () => {
   it("formats cells as ordered runs at the recorded precision", () => {
     const v1 = rows().find((r) => r.config.id === "V1-09b")!;
     expect(cellEntries(v1, "ttft_cold").map((e) => e.text)).toEqual(["0.331 / 0.330"]);
-    expect(v1.harnesses).toEqual(["fixed"]);
+    expect(v1.harnesses).toEqual([]);
     expect(v1.lanes.map((l) => l.id)).toEqual(["rg-flash-next-h100"]);
   });
 
@@ -104,4 +104,16 @@ describe("sorting", () => {
     expect(sort).toEqual({ key: "ttft_cold", dir: "desc" });
     expect(nextSort(sort, "ttft_cold", "asc")).toEqual({ key: "", dir: "asc" });
   });
+});
+
+
+it("keeps only nonstandard harness badges and labels no-lane configs historical", () => {
+  const source = structuredClone(data);
+  const config = source.configs["V1-09b"];
+  const measurement = source.measurements.find((m) => m.config === config.id)!;
+  source.measurements.push({ ...measurement, id: "nonstandard", harness: "custom-benchmark" });
+  source.lanes = {};
+  const [row] = buildRows(source, [config], shownMeasurements(source, { ...emptyResultsFilters(), comparability: "all" }));
+  expect(row.harnesses).toEqual(["mm_smoke", "custom-benchmark"]);
+  expect(row.statuses).toEqual(["historical"]);
 });

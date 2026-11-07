@@ -37,11 +37,11 @@
           <ChevronRight class="text-muted-foreground mt-0.5 size-4 shrink-0" />
         </div>
         <div class="mt-2 flex flex-wrap items-center gap-1">
-          {#each row.lanes as lane (lane.id)}
-            <LaneStatus status={lane.status} title={lane.label} />
+          {#each row.statuses as status (status)}
+            <LaneStatus {status} />
           {/each}
           {#each row.harnesses as harness (harness)}
-            <Badge variant={harness === "fixed" ? "secondary" : "outline"}>{harness}</Badge>
+            <Badge variant="outline">{harness}</Badge>
           {/each}
         </div>
         {#if row.measured}

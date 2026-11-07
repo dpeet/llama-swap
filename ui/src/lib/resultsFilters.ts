@@ -3,6 +3,8 @@
 
 import {
   aggregateNumber,
+  comparisonMeasurement,
+  configStatuses,
   byCodepoint,
   isFixedHarness,
   lanesForConfig,
@@ -18,8 +20,6 @@ export const THINKING = ["any", "on", "off"] as const;
 export type Thinking = (typeof THINKING)[number];
 export const COMPARABILITY = ["fixed", "all"] as const;
 export type Comparability = (typeof COMPARABILITY)[number];
-/** The lane-status filter's extra value for configs that no lane serves. */
-export const UNSERVED = "unserved";
 
 /** The compare strip's metrics: the numbers people quote (owner's job, plan D8). */
 export const COMPARE_METRICS = ["decode_short", "decode_balanced", "decode_4stream", "prefill_cold", "ttft_cold"] as const;
@@ -32,7 +32,7 @@ export const COMPARE_METRIC_LABELS: Record<CompareMetric, string> = {
   ttft_cold: "TTFT",
 };
 
-/** The family the host comparison opens on, because Flash-Next is the production model people quote against. */
+/** The family the hardware comparison opens on. */
 export const DEFAULT_COMPARE_FAMILY = "flash-next";
 
 export interface ResultsFilters {
@@ -43,7 +43,7 @@ export interface ResultsFilters {
   /** Only configs with a shown measurement of this metric. */
   metric: string;
   thinking: Thinking;
-  /** A lane status, UNSERVED, or "". */
+  /** A lifecycle status, or "". */
   status: string;
   /** "fixed" (default) shows only fixed-harness measurements, because the others don't compare (plan D5). */
   comparability: Comparability;
@@ -92,7 +92,7 @@ export function normalizeResultsFilters(raw: unknown): ResultsFilters {
   }
   filters.thinking = oneOf(source.thinking, THINKING, filters.thinking);
   filters.comparability = oneOf(source.comparability, COMPARABILITY, filters.comparability);
-  filters.status = oneOf(source.status, [...LANE_STATUSES, UNSERVED, ""], "");
+  filters.status = oneOf(source.status, [...LANE_STATUSES, ""], "");
   filters.compareMetric = oneOf(source.compareMetric, COMPARE_METRICS, filters.compareMetric);
   if (typeof source.showSuperseded === "boolean") filters.showSuperseded = source.showSuperseded;
   return filters;
@@ -205,8 +205,7 @@ export function configMatches(data: ResultsData, config: Config, filters: Result
   if (filters.host !== "" && config.host !== filters.host) return false;
   if (filters.engine !== "" && config.engine !== filters.engine) return false;
   if (filters.status !== "") {
-    const statuses = lanesForConfig(data, config.id).map((lane) => lane.status);
-    if (filters.status === UNSERVED ? statuses.length > 0 : !statuses.includes(filters.status)) return false;
+    if (!configStatuses(data, config.id).includes(filters.status)) return false;
   }
   const tokens = searchTokens(filters.search);
   if (tokens.length > 0) {
@@ -251,32 +250,19 @@ export interface ComparePoint {
   measurement: Measurement;
   value: number;
   site: string; // "dgx" | "rg" | the host id when the host is unknown
-  dgxProduction: boolean;
-}
-
-/**
- * pickForStrip chooses the one measurement a config contributes to the strip
- * when several pass the filters: thinking off first (the cross-host default),
- * then the newest.
- */
-function pickForStrip(list: Measurement[]): Measurement | undefined {
-  return [...list].sort((a, b) => {
-    const thinking = Number(a.thinking_measured === true) - Number(b.thinking_measured === true);
-    return thinking || (b.date ?? "").localeCompare(a.date ?? "");
-  })[0];
+  referenceLabel?: string;
 }
 
 /** One point per shown config with a value for the compare metric, sorted by value. */
 export function comparePoints(data: ResultsData, filters: ResultsFilters, configs: Config[] = configsShown(data, filters)): ComparePoint[] {
-  const shown = shownMeasurements(data, filters);
   const points: ComparePoint[] = [];
   for (const config of configs) {
-    const m = pickForStrip((shown.get(config.id) ?? []).filter((r) => r.metric === filters.compareMetric));
+    const m = comparisonMeasurement(data, config, filters.compareMetric);
     const value = m ? aggregateNumber(m, "mean") : null;
     if (!m || value === null) continue;
     const site = data.hosts[config.host]?.site ?? config.host;
-    const dgxProduction = site === "dgx" && lanesForConfig(data, config.id).some((lane) => lane.status === "production");
-    points.push({ config, measurement: m, value, site, dgxProduction });
+    const referenceLabel = Object.values(data.comparisons).find((row) => row.configs[config.family] === config.id)?.label;
+    points.push({ config, measurement: m, value, site, referenceLabel });
   }
   return points.sort((a, b) => a.value - b.value);
 }
@@ -285,16 +271,16 @@ export interface CompareRatio {
   point: ComparePoint;
   /** yours ÷ the point's value. */
   ratio: number;
-  kind: "dgx-production" | "nearest-rg";
+  kind: "reference" | "nearest-rg";
 }
 
-/** The ratios the strip labels: yours against every DGX production point, then the nearest RG point. */
+/** The ratios the strip labels: yours against every selected reference point, then the nearest RG point. */
 export function compareRatios(points: ComparePoint[], yours: number | null): CompareRatio[] {
   if (yours === null || !(yours > 0)) return [];
   const out: CompareRatio[] = [];
-  for (const point of points.filter((p) => p.dgxProduction)) {
+  for (const point of points.filter((p) => p.referenceLabel !== undefined)) {
     const r = ratio(yours, point.value);
-    if (r !== null) out.push({ point, ratio: r, kind: "dgx-production" });
+    if (r !== null) out.push({ point, ratio: r, kind: "reference" });
   }
   const nearest = nearestByRatio(
     points.filter((p) => p.site === "rg"),
