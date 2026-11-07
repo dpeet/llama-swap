@@ -12,11 +12,13 @@ import {
   formDisabledReason,
   grabErrorOutcome,
   grabSuccessOutcome,
+  gpuTypeRows,
   holdByline,
   holdCost,
   holdFinished,
   holdOwner,
   holdsUnavailable,
+  idleText,
   maxHoldMinutes,
   MIN_REFRESH_AGE_MS,
   paceConfigured,
@@ -213,6 +215,32 @@ describe("pendingSummary", () => {
     expect(pendingSummary({ waiting: 12, other: 5 })).toBe("12 waiting (5 held/dependent)");
     expect(pendingSummary(null)).toBe("—");
     expect(pendingSummary(undefined)).toBe("—");
+  });
+});
+
+describe("gpuTypeRows", () => {
+  it("joins each catalog type with its status and profiles, in catalog order", () => {
+    const rows = gpuTypeRows(overview);
+    expect(rows.map((row) => row.gpu.type)).toEqual(overview.catalog.gpus.map((gpu) => gpu.type));
+    const rtxpro = rows.find((row) => row.gpu.type === "rtxpro")!;
+    expect(rtxpro.status?.pending?.embers?.waiting).toBe(51);
+    expect(rtxpro.profiles.map((p) => p.id)).toEqual(["nemotron-super-vl-rtxpro"]);
+    expect(rows.find((row) => row.gpu.type === "a100")!.profiles).toEqual([]);
+  });
+
+  it("leaves status null for a type the Slurm snapshot does not list", () => {
+    const rows = gpuTypeRows({ catalog: overview.catalog, gpus: [] });
+    expect(rows.every((row) => row.status === null)).toBe(true);
+    expect(rows.find((row) => row.gpu.type === "h200")!.profiles).toHaveLength(1);
+  });
+});
+
+describe("idleText", () => {
+  it("counts idle GPUs and says unknown when sinfo failed", () => {
+    expect(idleText(3)).toBe("3 idle");
+    expect(idleText(0)).toBe("0 idle");
+    expect(idleText(null)).toBe("idle unknown");
+    expect(idleText(undefined)).toBe("idle unknown");
   });
 });
 
