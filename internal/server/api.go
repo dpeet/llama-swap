@@ -544,7 +544,15 @@ func (s *Server) adoptModel(modelID string) {
 	// at best, and the attach request is memory-gate-exempt: if the model is
 	// evicted before the scheduler handles it, it reloads a model nobody asked
 	// for. So only a process that reads stopped (a container llama-swap does not
-	// own) is adopted.
+	// own) is adopted. The probe that got us here can be minutes old (attaches
+	// are serialized, and another adopt may sit behind a swap), so the upstream
+	// is probed again first and the state is read last, right before the send,
+	// which leaves only that short gap for an eviction to slip through.
+	mc := s.cfg.Models[modelID]
+	if !s.probeUpstreamHealthy(&http.Client{Timeout: 2 * time.Second}, mc.Proxy, mc.CheckEndpoint) {
+		s.logs.ProxyLogs.Infof("adopt: %s upstream no longer answering, not adopting", modelID)
+		return
+	}
 	if st, owned := s.local.RunningModels()[modelID]; owned {
 		s.logs.ProxyLogs.Infof("adopt: %s is already %s under llama-swap, not adopting", modelID, st)
 		return
