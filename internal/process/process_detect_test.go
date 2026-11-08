@@ -62,6 +62,7 @@ func TestProcessCommand_DetectsUpstreamBeforeReady(t *testing.T) {
 		Proxy:              upstream.URL,
 		CheckEndpoint:      "/health",
 		HealthCheckTimeout: 10,
+		CmdStop:            testCmdStop,
 	})
 
 	runErr := runAsync(t, p)
@@ -104,6 +105,7 @@ func TestProcessCommand_DetectsUpstreamWithoutHealthCheck(t *testing.T) {
 		Cmd:           cmd,
 		Proxy:         upstream.URL,
 		CheckEndpoint: "none",
+		CmdStop:       testCmdStop,
 	})
 
 	runErr := runAsync(t, p)
@@ -140,6 +142,7 @@ func TestProcessCommand_DetectionFailureStillEmits(t *testing.T) {
 		Proxy:              fmt.Sprintf("http://127.0.0.1:%d", port),
 		CheckEndpoint:      "/health",
 		HealthCheckTimeout: 10,
+		CmdStop:            testCmdStop,
 	})
 
 	runErr := runAsync(t, p)
