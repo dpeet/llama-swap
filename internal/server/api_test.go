@@ -1110,20 +1110,33 @@ func TestServer_AdoptEligibleModels(t *testing.T) {
 // adopt request: the request is memory-gate-exempt, so if the model is evicted
 // before the scheduler handles it, it reloads a model nobody asked for (seen
 // live on 2026-11-07, when cancelling a Swift load restarted base Flash-Next).
-// Only a model whose process reads stopped while its upstream answers is a
-// container llama-swap does not own yet.
+// Only a model whose process reads stopped while its upstream still answers
+// is a container llama-swap does not own yet. The upstream is re-probed,
+// because the probe that triggered the adopt can be minutes old: a model
+// evicted in that time reads stopped, and adopting it would cold-start it.
 func TestServer_AdoptModel_SkipsModelAlreadyRunning(t *testing.T) {
 	for _, tc := range []struct {
-		name      string
-		running   map[string]process.ProcessState
-		wantServe int32
+		name       string
+		running    map[string]process.ProcessState
+		upstreamUp bool
+		wantServe  int32
 	}{
-		{"ready", map[string]process.ProcessState{"m": process.StateReady}, 0},
-		{"starting", map[string]process.ProcessState{"m": process.StateStarting}, 0},
-		{"stopping", map[string]process.ProcessState{"m": process.StateStopping}, 0},
-		{"stopped", map[string]process.ProcessState{}, 1},
+		{"ready", map[string]process.ProcessState{"m": process.StateReady}, true, 0},
+		{"starting", map[string]process.ProcessState{"m": process.StateStarting}, true, 0},
+		{"stopping", map[string]process.ProcessState{"m": process.StateStopping}, true, 0},
+		{"stopped, upstream gone since the probe", map[string]process.ProcessState{}, false, 0},
+		{"stopped, upstream answering", map[string]process.ProcessState{}, true, 1},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			upstream := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				w.WriteHeader(http.StatusOK)
+			}))
+			defer upstream.Close()
+			proxy := upstream.URL
+			if !tc.upstreamUp {
+				upstream.Close()
+			}
+
 			var served atomic.Int32
 			local := newStubRouter([]string{"m"}, "")
 			local.running = tc.running
@@ -1131,7 +1144,8 @@ func TestServer_AdoptModel_SkipsModelAlreadyRunning(t *testing.T) {
 				served.Add(1)
 				w.WriteHeader(http.StatusOK)
 			}
-			s := newTestServer(local, newStubRouter(nil, ""))
+			cfg := config.Config{Models: map[string]config.ModelConfig{"m": {Proxy: proxy, CheckEndpoint: "/health"}}}
+			s := newTestServerWithConfig(cfg, local, newStubRouter(nil, ""))
 			s.adoptModel("m")
 			if got := served.Load(); got != tc.wantServe {
 				t.Fatalf("adopt requests sent = %d, want %d", got, tc.wantServe)
