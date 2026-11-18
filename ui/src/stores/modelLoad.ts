@@ -1,9 +1,21 @@
 import { writable } from "svelte/store";
-import { loadModel, unloadSingleModel } from "./api";
+import { BringupError, loadModel, unloadSingleModel } from "./api";
 import type { Model } from "../lib/types";
 
 export const pendingLoads = writable<Record<string, boolean>>({});
+// loadErrors holds the last failed load's message per model id, shown in the
+// model's row until the next load attempt.
+export const loadErrors = writable<Record<string, string>>({});
 const loadControllers = new Map<string, AbortController>();
+
+function setLoadError(id: string, message: string | null): void {
+  loadErrors.update((errors) => {
+    const next = { ...errors };
+    if (message === null) delete next[id];
+    else next[id] = message;
+    return next;
+  });
+}
 
 export async function handleLoadModel(id: string): Promise<void> {
   if (isPending(id)) return;
@@ -11,10 +23,13 @@ export async function handleLoadModel(id: string): Promise<void> {
   const controller = new AbortController();
   loadControllers.set(id, controller);
   pendingLoads.update((p) => ({ ...p, [id]: true }));
+  setLoadError(id, null);
   try {
     await loadModel(id, controller.signal);
   } catch (e) {
     console.error(e);
+    const code = e instanceof BringupError && e.code ? `${e.code}: ` : "";
+    setLoadError(id, `Load failed: ${code}${e instanceof Error ? e.message : String(e)}`);
   } finally {
     loadControllers.delete(id);
     pendingLoads.update((p) => {

@@ -1,13 +1,23 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Model } from "../lib/types";
 
-const { loadModel, unloadSingleModel } = vi.hoisted(() => ({
+const { loadModel, unloadSingleModel, BringupError } = vi.hoisted(() => ({
   loadModel: vi.fn(),
   unloadSingleModel: vi.fn(),
+  BringupError: class extends Error {
+    constructor(
+      message: string,
+      readonly code: string | null,
+      readonly status: number,
+    ) {
+      super(message);
+    }
+  },
 }));
-vi.mock("./api", () => ({ loadModel, unloadSingleModel }));
+vi.mock("./api", () => ({ loadModel, unloadSingleModel, BringupError }));
 
-import { loadingMessage, loadingPercent, onToggleLoad } from "./modelLoad";
+import { get } from "svelte/store";
+import { handleLoadModel, loadErrors, loadingMessage, loadingPercent, onToggleLoad } from "./modelLoad";
 
 function modelWith(fields: Partial<Model>): Model {
   return { id: "m", state: "stopped", name: "", description: "", unlisted: false, peerID: "", ...fields };
@@ -63,5 +73,17 @@ describe("onToggleLoad", () => {
     onToggleLoad(model("ready"));
     expect(unloadSingleModel).toHaveBeenCalledWith("m");
     expect(loadModel).not.toHaveBeenCalled();
+  });
+});
+
+describe("handleLoadModel", () => {
+  it("shows router-next's code and message until the next attempt", async () => {
+    loadModel.mockRejectedValueOnce(new BringupError("llama-swap refused: memory_admission", "memory_admission", 503));
+    await handleLoadModel("e");
+    expect(get(loadErrors).e).toBe("Load failed: memory_admission: llama-swap refused: memory_admission");
+
+    loadModel.mockResolvedValueOnce(undefined);
+    await handleLoadModel("e");
+    expect(get(loadErrors).e).toBeUndefined();
   });
 });

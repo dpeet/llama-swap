@@ -88,6 +88,10 @@ type Server struct {
 	// LLAMA_SWAP_PACE_API_URL is unset, in which case /api/pace/* answers 404.
 	paceProxy http.Handler
 
+	// routerProxy fronts router-next for the Models page's load button. Never
+	// nil: LLAMA_SWAP_ROUTER_API_URL defaults to defaultRouterAPIURL.
+	routerProxy http.Handler
+
 	// resultsDir is the benchmark results directory served at
 	// /api/results/{name}. Empty when LLAMA_SWAP_RESULTS_DIR is unset.
 	resultsDir string
@@ -324,6 +328,15 @@ func New(cfg config.Config, logs *logmon.Group, perfMon *perf.Monitor, st store.
 		}
 	}
 
+	routerTarget := os.Getenv(routerAPIURLEnv)
+	if routerTarget == "" {
+		routerTarget = defaultRouterAPIURL
+	}
+	routerProxy, err := newRouterProxy(routerTarget, logs.ProxyLogs)
+	if err != nil {
+		return nil, fmt.Errorf("creating router proxy: %w", err)
+	}
+
 	shutdownCtx, shutdownFn := context.WithCancel(context.Background())
 	s := &Server{
 		cfg:           cfg,
@@ -341,6 +354,7 @@ func New(cfg config.Config, logs *logmon.Group, perfMon *perf.Monitor, st store.
 		peer:          peer,
 		rgProxy:       rgProxy,
 		paceProxy:     paceProxy,
+		routerProxy:   routerProxy,
 		resultsDir:    os.Getenv(resultsDirEnv),
 		shutdownCtx:   shutdownCtx,
 		shutdownFn:    shutdownFn,
@@ -568,6 +582,10 @@ func (s *Server) routes() {
 	mux.Handle("/api/rg/{rgPath...}", apiChain.ThenFunc(s.handleRG))
 	// PACE Phoenix GPU daemon (pace-api), proxied for the PACE GPUs page.
 	mux.Handle("/api/pace/{pacePath...}", apiChain.ThenFunc(s.handlePACE))
+	// router-next bring-up for the Models page's load button (POST starts,
+	// GET polls), because router-next refuses browser-originated bring-ups.
+	mux.Handle("POST /api/router/bringup", apiChain.ThenFunc(s.handleRouterBringup))
+	mux.Handle("GET /api/router/bringup/{adapter}/{ref}", apiChain.ThenFunc(s.handleRouterBringup))
 	// Benchmark results files for the Results page (allowlisted, read-only).
 	mux.Handle("GET /api/results/{name}", apiChain.ThenFunc(s.handleResults))
 

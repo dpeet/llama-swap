@@ -526,14 +526,87 @@ export async function cancelInflightRequest(id: string): Promise<void> {
   }
 }
 
+/** A failed router-next bring-up, carrying router-next's error code (or the proxy's, e.g. router_unreachable). */
+export class BringupError extends Error {
+  constructor(
+    message: string,
+    readonly code: string | null,
+    readonly status: number,
+  ) {
+    super(message);
+    this.name = "BringupError";
+  }
+}
+
+// BRINGUP_POLL_MS paces polling a starting bring-up; a DGX switch takes about
+// a minute or more, and the row's state already updates live from /api/events.
+const BRINGUP_POLL_MS = 3000;
+const ROUTER_POLL_PREFIX = "/v1/bringup/";
+
+async function readJsonBody(response: Response): Promise<Record<string, unknown> | null> {
+  try {
+    const data: unknown = await response.json();
+    return data !== null && typeof data === "object" ? (data as Record<string, unknown>) : null;
+  } catch {
+    return null;
+  }
+}
+
+// bringupError reads router-next's {"error": {code, message}} and the fork
+// proxy's flat {"error": code, "detail"} shapes.
+function bringupError(status: number, body: Record<string, unknown> | null): BringupError {
+  const error = body?.error;
+  if (error !== null && typeof error === "object") {
+    const e = error as Record<string, unknown>;
+    const code = typeof e.code === "string" ? e.code : null;
+    const message = typeof e.message === "string" ? e.message : `router-next answered ${status}`;
+    return new BringupError(message, code, status);
+  }
+  const code = typeof error === "string" ? error : null;
+  const detail = typeof body?.detail === "string" ? body.detail : `router-next answered ${status}`;
+  return new BringupError(detail, code, status);
+}
+
+function abortableSleep(ms: number, signal?: AbortSignal): Promise<void> {
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) return reject(new DOMException("Aborted", "AbortError"));
+    const timer = setTimeout(() => {
+      signal?.removeEventListener("abort", onAbort);
+      resolve();
+    }, ms);
+    function onAbort() {
+      clearTimeout(timer);
+      reject(new DOMException("Aborted", "AbortError"));
+    }
+    signal?.addEventListener("abort", onAbort, { once: true });
+  });
+}
+
+// loadModel asks router-next to bring the model up through the fork's
+// /api/router proxy, because router-next refuses browser-originated bring-ups
+// and the tailnet no longer exposes /upstream. It resolves once router-next
+// reports the model serving and throws a BringupError when it refuses or the
+// load fails. Aborting stops polling only; the caller unloads to stop the load.
 export async function loadModel(model: string, signal?: AbortSignal): Promise<void> {
   try {
-    const response = await fetch(apiUrl(`/upstream/${model}/?_=${Date.now()}`), {
-      method: "GET",
+    let response = await fetch(apiUrl("/api/router/bringup"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ target: model }),
       signal,
     });
+    let body = await readJsonBody(response);
+    while (response.status === 202) {
+      const poll = typeof body?.poll === "string" ? body.poll : "";
+      if (!poll.startsWith(ROUTER_POLL_PREFIX)) {
+        throw new BringupError(`router-next gave no poll path for ${model}`, "endpoint_error", response.status);
+      }
+      await abortableSleep(BRINGUP_POLL_MS, signal);
+      response = await fetch(apiUrl(`/api/router/bringup/${poll.slice(ROUTER_POLL_PREFIX.length)}`), { signal });
+      body = await readJsonBody(response);
+    }
     if (!response.ok) {
-      throw new Error(`Failed to load model: ${response.status}`);
+      throw bringupError(response.status, body);
     }
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError") {
