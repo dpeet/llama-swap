@@ -34,6 +34,8 @@ import {
   tailcatStatus,
   uiConfig,
   helpAgentEnabled,
+  loadModel,
+  BringupError,
 } from "./api";
 import { confirmedRequest, grabErrorOutcome } from "../lib/pace";
 
@@ -44,6 +46,67 @@ afterEach(() => {
   profiles.set([]);
   activeProfile.set(null);
   tailcatStatus.set({ enabled: false, address: "", models: [] });
+});
+
+function jsonResponse(status: number, body: unknown) {
+  return { ok: status >= 200 && status < 300, status, json: async () => body };
+}
+
+describe("loadModel via router-next", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it("posts the bring-up, then polls the returned resource until serving", async () => {
+    vi.useFakeTimers();
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse(202, { status: "starting", poll: "/v1/bringup/llama-swap/m" }))
+      .mockResolvedValueOnce(jsonResponse(202, { status: "starting", poll: "/v1/bringup/llama-swap/m" }))
+      .mockResolvedValueOnce(jsonResponse(200, { status: "serving" }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const done = loadModel("m");
+    await vi.advanceTimersByTimeAsync(10_000);
+    await expect(done).resolves.toBeUndefined();
+
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe("/api/router/bringup");
+    expect(init.method).toBe("POST");
+    expect(JSON.parse(init.body)).toEqual({ target: "m" });
+    expect(fetchMock.mock.calls[1][0]).toBe("/api/router/bringup/llama-swap/m");
+  });
+
+  it("surfaces router-next's error code and message", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        jsonResponse(503, { error: { code: "memory_admission", message: "llama-swap refused: memory_admission", type: "router_error" } }),
+      ),
+    );
+    const error = await loadModel("m").catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(BringupError);
+    expect(error).toMatchObject({ code: "memory_admission", status: 503, message: "llama-swap refused: memory_admission" });
+  });
+
+  it("surfaces the proxy's flat error shape", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(jsonResponse(502, { error: "router_unreachable", detail: "dial tcp: refused" })));
+    await expect(loadModel("m")).rejects.toMatchObject({ code: "router_unreachable", message: "dial tcp: refused" });
+  });
+
+  it("stops polling quietly when aborted", async () => {
+    vi.useFakeTimers();
+    const fetchMock = vi.fn().mockResolvedValue(jsonResponse(202, { status: "starting", poll: "/v1/bringup/llama-swap/m" }));
+    vi.stubGlobal("fetch", fetchMock);
+    const controller = new AbortController();
+
+    const done = loadModel("m", controller.signal);
+    await vi.advanceTimersByTimeAsync(0);
+    controller.abort();
+    await expect(done).resolves.toBeUndefined();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe("tailcat api", () => {

@@ -12,7 +12,7 @@
     selectorModels,
     unloadAllModels,
   } from "../stores/api";
-  import { loadingMessage, loadingPercent, statusDotColor } from "../stores/modelLoad";
+  import { loadErrors, loadingMessage, loadingPercent, statusDotColor } from "../stores/modelLoad";
   import { showUnlistedModels as showUnlisted, showCapabilityTags, groupByClass, collapsedSections } from "../stores/modelDisplay";
   import { listCapabilityBadges, capabilityBadgeClass } from "../lib/capabilities";
   import { groupModelsByClass, modelClassLabels, sectionStatusDotColor } from "../lib/modelClasses";
@@ -123,6 +123,9 @@
       </div>
       {#if message}
         <div class="text-muted-foreground truncate text-xs italic" title={message}>{message}</div>
+      {/if}
+      {#if $loadErrors[model.id]}
+        <div class="text-destructive truncate text-xs" title={$loadErrors[model.id]}>{$loadErrors[model.id]}</div>
       {/if}
     </a>
     {#if $showCapabilityTags}
