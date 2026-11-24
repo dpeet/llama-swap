@@ -1,6 +1,6 @@
 <script lang="ts">
   import { link } from "svelte-spa-router";
-  import { FerrisWheel, Boxes, Activity, Cat, ScrollText, Gauge, Cpu, Rocket, Server, ChartScatter, Sun, Moon, Monitor, ChevronRight, Settings, CircleQuestionMark } from "@lucide/svelte";
+  import { FerrisWheel, Boxes, Activity, Cat, ScrollText, Gauge, Cpu, Rocket, Server, Map, ChartScatter, Sun, Moon, Monitor, ChevronRight, Settings, CircleQuestionMark } from "@lucide/svelte";
   import * as Sidebar from "$lib/components/ui/sidebar/index.js";
   import * as Collapsible from "$lib/components/ui/collapsible/index.js";
   import { Button } from "$lib/components/ui/button/index.js";
@@ -288,6 +288,17 @@
                 <a href="/results" use:link {...props}>
                   <ChartScatter />
                   <span>Results</span>
+                </a>
+              {/snippet}
+            </Sidebar.MenuButton>
+          </Sidebar.MenuItem>
+
+          <Sidebar.MenuItem>
+            <Sidebar.MenuButton tooltipContent="Fleet map">
+              {#snippet child({ props })}
+                <a href="https://rsch-ipat-d06.tailcfe95.ts.net:8444/map/" {...props}>
+                  <Map />
+                  <span>Fleet map</span>
                 </a>
               {/snippet}
             </Sidebar.MenuButton>
