@@ -19,6 +19,8 @@ import type {
   RgOverview,
   RgGrabRequest,
   RgGrabResponse,
+  RgServeRequest,
+  RgServeResponse,
   PaceOverview,
   PaceGrabRequest,
   PaceGrabResponse,
@@ -737,6 +739,13 @@ export async function grabRg(req: RgGrabRequest): Promise<RgGrabResponse> {
 
 export async function releaseRg(job: string, force = false): Promise<void> {
   await rgRequest<unknown>("/api/rg/release", force ? { job, confirm: true, force: true } : { job, confirm: true });
+}
+
+export async function serveRg(req: RgServeRequest): Promise<RgServeResponse> {
+  const body: Record<string, unknown> = { job: req.job, confirm: true };
+  if (req.profile) body.profile = req.profile;
+  if (req.caller) body.caller = req.caller;
+  return await rgRequest<RgServeResponse>("/api/rg/serve", body);
 }
 
 /** A non-2xx answer from /api/pace/*, carrying pace-api's (or llama-swap's proxy's) error code. Mirrors RgApiError. */

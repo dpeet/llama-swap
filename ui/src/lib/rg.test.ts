@@ -3,11 +3,14 @@ import {
   parseDuration,
   canonicalDuration,
   rgActionErrorText,
+  serveErrorText,
   holdStatus,
   speedCars,
   formatTimeLeft,
   formatClock,
   familyOptions,
+  profileOptions,
+  holdProfileOptions,
   nextGh200FamilyOptions,
   familyLabel,
   holdsUnavailable,
@@ -721,5 +724,85 @@ describe("holdOwner / holdByline", () => {
     expect(requestedPhrase({ requested_by: null, caller: "page" })).toBe("requested via page");
     expect(requestedPhrase({ requested_by: "ts:dpeet@github", caller: null })).toBe("requested by dpeet");
     expect(requestedPhrase({ requested_by: null, caller: null })).toBeNull();
+  });
+});
+
+describe("profileOptions", () => {
+  it("lists every profile with the default first and keeps non-defaults in order", () => {
+    const a = { ...profile("q27", "27b"), label: "Qwen 27B" };
+    const b = { ...profile("fn-fast", "flash-next", true), label: "Flash-Next Fast" };
+    const c = { ...profile("fn-long", "flash-next"), label: "Flash-Next Long" };
+    expect(profileOptions({ profiles: [a, b, c] })).toEqual([
+      { value: "fn-fast", label: "Flash-Next Fast", isDefault: true },
+      { value: "q27", label: "Qwen 27B", isDefault: false },
+      { value: "fn-long", label: "Flash-Next Long", isDefault: false },
+    ]);
+  });
+
+  it("falls back to the profile id when label is empty and handles no default", () => {
+    const a = { ...profile("p1", "27b"), label: "" };
+    const b = { ...profile("p2", "flash-next"), label: "P2" };
+    expect(profileOptions({ profiles: [a, b] })).toEqual([
+      { value: "p1", label: "p1", isDefault: false },
+      { value: "p2", label: "P2", isDefault: false },
+    ]);
+  });
+
+  it("returns empty for a missing node or one with no profiles", () => {
+    expect(profileOptions({ profiles: [] })).toEqual([]);
+    expect(profileOptions(null)).toEqual([]);
+    expect(profileOptions(undefined)).toEqual([]);
+  });
+});
+
+describe("holdProfileOptions", () => {
+  const node = (name: string, profiles: RgProfile[], gpu = "GH200") => ({ name, gpu, profiles });
+
+  it("returns the matching node's profiles with default first", () => {
+    const gh1 = node("rg-uwing-1", [profile("k2h", "k2-horizon"), profile("swift", "flash-next", true)]);
+    const gh2 = node("rg-uwing-2", [profile("swift", "flash-next", true)]);
+    expect(holdProfileOptions({ node: "rg-uwing-1" }, [gh1, gh2]).map((o) => o.value)).toEqual(["swift", "k2h"]);
+  });
+
+  it("intersects both GH200 nodes for a pending next-gh200 hold", () => {
+    const shared = profile("swift", "flash-next", true);
+    const shared2 = profile("q27", "27b");
+    const gh1 = node("rg-uwing-1", [profile("k2h-gh1", "k2-horizon"), shared2, shared]);
+    const gh2 = node("rg-uwing-2", [shared, shared2]);
+    expect(holdProfileOptions({ node: "next-gh200" }, [gh1, gh2]).map((o) => o.value)).toEqual(["swift", "q27"]);
+    expect(holdProfileOptions({ node: "next-gh200" }, [gh1])).toEqual([]);
+  });
+
+  it("returns empty when the hold's node is not in the overview", () => {
+    expect(holdProfileOptions({ node: "unknown-node" }, [node("rg-uwing-1", [profile("swift", "flash-next", true)])])).toEqual([]);
+  });
+});
+
+describe("serveErrorText", () => {
+  it("shows both the refusal reason code and detail when they differ", () => {
+    const refused = Object.assign(new Error("port 18001 did not answer health"), { code: "session_not_healthy" });
+    expect(serveErrorText(refused)).toBe("session_not_healthy: port 18001 did not answer health");
+    const bad = Object.assign(new Error("profile foo is not offered"), { code: "bad_profile" });
+    expect(serveErrorText(bad)).toBe("bad_profile: profile foo is not offered");
+  });
+
+  it("does not duplicate the code when detail was absent or already prefixed", () => {
+    const bare = Object.assign(new Error("already_attached"), { code: "already_attached" });
+    expect(serveErrorText(bare)).toBe("already_attached");
+    const prefixed = Object.assign(new Error("not_ours: owned by bob"), { code: "not_ours" });
+    expect(serveErrorText(prefixed)).toBe("not_ours: owned by bob");
+  });
+
+  it("keeps the unreachable and network timeout warning without prefixing a code", () => {
+    const unreachable = Object.assign(new Error("timeout"), { code: "rg_api_unreachable" });
+    const text = serveErrorText(unreachable);
+    expect(text).toContain("may still have gone through");
+    expect(text).not.toMatch(/^rg_api_unreachable:/);
+    expect(serveErrorText(new TypeError("Failed to fetch"))).toContain("may still have gone through");
+  });
+
+  it("falls back for non-errors", () => {
+    expect(serveErrorText("boom")).toBe("Serve failed");
+    expect(serveErrorText(null, "Custom fallback")).toBe("Custom fallback");
   });
 });

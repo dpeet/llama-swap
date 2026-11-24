@@ -1,9 +1,9 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import { RefreshCw } from "@lucide/svelte";
-  import { getRgOverview, grabRg, releaseRg, RgApiError } from "../stores/api";
+  import { getRgOverview, grabRg, releaseRg, serveRg, RgApiError } from "../stores/api";
   import type { RgFamilyChoice, RgGrabResponse, RgHold, RgNode, RgOverview } from "../lib/types";
-  import { canonicalDuration, familyLabel, familyOptions, nextGh200FamilyOptions, followTarget, forceReleaseOffered, formatClock, holdStatus, holdsUnavailable, idleBadgeShown, parseDuration, refreshDue, rgActionErrorText, advanceIso, requestedPhrase, elapsedSeconds, timeLeftText, REFRESH_INTERVAL_MS } from "../lib/rg";
+  import { canonicalDuration, familyLabel, familyOptions, holdProfileOptions, nextGh200FamilyOptions, followTarget, forceReleaseOffered, formatClock, holdStatus, holdsUnavailable, idleBadgeShown, parseDuration, refreshDue, rgActionErrorText, serveErrorText, advanceIso, requestedPhrase, elapsedSeconds, timeLeftText, REFRESH_INTERVAL_MS } from "../lib/rg";
   import RgNodeCard from "../components/RgNodeCard.svelte";
   import { Button } from "$lib/components/ui/button/index.js";
   import { Badge } from "$lib/components/ui/badge/index.js";
@@ -207,6 +207,15 @@
   // rg-api's refusal reason for the last attempt; it decides whether "Force release" is offered
   let releaseErrorCode = $state<string | null>(null);
 
+  let serveTarget = $state<RgHold | null>(null);
+  let serveProfile = $state("");
+  let serving = $state(false);
+  let serveError = $state("");
+  let serveProfiles = $derived(serveTarget ? holdProfileOptions(serveTarget, overview?.nodes ?? []) : []);
+  let serveProfileLabel = $derived(
+    serveProfiles.find((option) => option.value === serveProfile)?.label ?? serveProfile,
+  );
+
   function holdsOn(name: string): RgHold[] {
     return overview?.holds.filter((h) => h.node === name) ?? [];
   }
@@ -237,6 +246,36 @@
     } finally {
       releasing = false;
       // Refetch on failure too, because a timed-out release may still have completed.
+      await load();
+    }
+  }
+
+  function askServe(hold: RgHold): void {
+    serveError = "";
+    serveTarget = hold;
+    if (hold.session_port !== null) {
+      serveProfile = "";
+      return;
+    }
+    const options = holdProfileOptions(hold, overview?.nodes ?? []);
+    serveProfile = options.find((option) => option.isDefault)?.value ?? options[0]?.value ?? "";
+  }
+
+  async function confirmServe(): Promise<void> {
+    if (!serveTarget || serving) return;
+    serving = true;
+    serveError = "";
+    try {
+      await serveRg({
+        job: serveTarget.job,
+        ...(serveProfile ? { profile: serveProfile } : {}),
+      });
+      serveTarget = null;
+    } catch (cause) {
+      serveError = serveErrorText(cause, "Serve failed");
+    } finally {
+      serving = false;
+      // Refetch on failure too, because a timed-out serve may still have attached.
       await load();
     }
   }
@@ -307,7 +346,12 @@
               <div class="text-muted-foreground">{servingLine(hold)}</div>
               {#if hold.serving?.error}<div class="text-destructive text-xs">{hold.serving.error}</div>{/if}
             </div>
-            <Button variant="destructive" size="sm" onclick={() => askRelease(hold)}>Release</Button>
+            <div class="flex items-center gap-2">
+              {#if hold.serveable}
+                <Button variant="outline" size="sm" onclick={() => askServe(hold)}>Serve…</Button>
+              {/if}
+              <Button variant="destructive" size="sm" onclick={() => askRelease(hold)}>Release</Button>
+            </div>
           </div>
         {/each}
       </div>
@@ -417,6 +461,60 @@
             Force release
           </Button>
         {/if}
+      </Dialog.Footer>
+    {/if}
+  </Dialog.Content>
+</Dialog.Root>
+
+<Dialog.Root
+  bind:open={
+    () => serveTarget !== null,
+    (open) => {
+      if (!open && !serving) serveTarget = null;
+    }
+  }
+>
+  <Dialog.Content
+    escapeKeydownBehavior={serving ? "ignore" : "close"}
+    interactOutsideBehavior={serving ? "ignore" : "close"}
+    showCloseButton={!serving}
+  >
+    {#if serveTarget}
+      <Dialog.Header>
+        <Dialog.Title>Serve on hold {serveTarget.job}?</Dialog.Title>
+        <Dialog.Description>
+          {#if serveTarget.session_port !== null}
+            Adopt the model already running on port {serveTarget.session_port} on {serveTarget.node}.
+          {:else}
+            Serve on {serveTarget.node}{timeLeftText(serveTarget.time_left_s, elapsedS)
+              ? ` (${timeLeftText(serveTarget.time_left_s, elapsedS)})`
+              : ""}{serveTarget.state === "PENDING" ? " once this hold starts" : ""}.
+          {/if}
+        </Dialog.Description>
+      </Dialog.Header>
+      {#if serveTarget.session_port === null && serveProfiles.length > 0}
+        <div class="space-y-1">
+          <label class="text-xs text-muted-foreground" for="rg-serve-profile">Profile</label>
+          <Select.Root type="single" value={serveProfile} onValueChange={(v) => v && (serveProfile = v)} disabled={serving}>
+            <Select.Trigger id="rg-serve-profile" class="w-full">{serveProfileLabel}</Select.Trigger>
+            <Select.Content>
+              {#each serveProfiles as option (option.value)}
+                <Select.Item value={option.value}>{option.label}</Select.Item>
+              {/each}
+            </Select.Content>
+          </Select.Root>
+        </div>
+      {/if}
+      {#if serveError}<p class="text-destructive text-sm">{serveError}</p>{/if}
+      <Dialog.Footer>
+        <Button variant="outline" onclick={() => (serveTarget = null)} disabled={serving}>Cancel</Button>
+        <Button onclick={() => void confirmServe()} disabled={serving}>
+          {#if serving}
+            {serveTarget.session_port !== null ? "Adopting…" : "Serving…"}
+          {:else}
+            {serveTarget.session_port !== null ? "Adopt" : "Serve"}
+          {/if}
+        </Button>
       </Dialog.Footer>
     {/if}
   </Dialog.Content>
