@@ -11,6 +11,10 @@ import {
   familyOptions,
   profileOptions,
   holdProfileOptions,
+  holdServingLine,
+  isAdoptableHold,
+  serveRequest,
+  serveDialogState,
   nextGh200FamilyOptions,
   familyLabel,
   holdsUnavailable,
@@ -804,5 +808,128 @@ describe("serveErrorText", () => {
   it("falls back for non-errors", () => {
     expect(serveErrorText("boom")).toBe("Serve failed");
     expect(serveErrorText(null, "Custom fallback")).toBe("Custom fallback");
+  });
+});
+
+describe("isAdoptableHold / holdServingLine", () => {
+  it("identifies a serveable hold with a running hand session", () => {
+    expect(isAdoptableHold({ session_port: 18001, serveable: true })).toBe(true);
+    expect(isAdoptableHold({ session_port: 18000, serveable: false })).toBe(false);
+    expect(isAdoptableHold({ session_port: null, serveable: true })).toBe(false);
+  });
+
+  it("shows running profile, port and unrouted status for an adoptable hand session", () => {
+    expect(
+      holdServingLine({
+        serving: null,
+        serveable: true,
+        session_port: 18001,
+        session_profile: "swift-gh200",
+      }),
+    ).toBe("Running swift-gh200 on :18001, not routed");
+    expect(
+      holdServingLine({
+        serving: null,
+        serveable: true,
+        session_port: 18002,
+        session_profile: null,
+      }),
+    ).toBe("Running session on :18002, not routed");
+  });
+
+  it("keeps Hold only and Serving lines when there is no adoptable hand session", () => {
+    expect(
+      holdServingLine({
+        serving: null,
+        serveable: true,
+        session_port: null,
+        session_profile: null,
+      }),
+    ).toBe("Hold only");
+    expect(
+      holdServingLine({
+        serving: null,
+        serveable: false,
+        session_port: 18000,
+        session_profile: "swift-gh200",
+      }),
+    ).toBe("Hold only");
+    expect(
+      holdServingLine({
+        serving: { profile: "swift-gh200", state: "serving", port: 18001, error: null },
+        serveable: false,
+        session_port: 18001,
+        session_profile: "swift-gh200",
+      }),
+    ).toBe("Serving swift-gh200 · serving");
+  });
+});
+
+describe("serveRequest", () => {
+  const offered = [{ value: "q27", label: "Qwen 27B", isDefault: true }];
+
+  it("sends session_profile on adoption and ignores selected and offered profiles", () => {
+    expect(
+      serveRequest({ job: "247149", session_port: 18001, session_profile: "swift-gh200" }, "", []),
+    ).toEqual({ job: "247149", profile: "swift-gh200" });
+    expect(
+      serveRequest({ job: "247149", session_port: 18001, session_profile: "swift-gh200" }, "q27", offered),
+    ).toEqual({ job: "247149", profile: "swift-gh200" });
+  });
+
+  it("returns null on adoption when session_profile is missing or blank", () => {
+    expect(serveRequest({ job: "247149", session_port: 18001, session_profile: null }, "", offered)).toBeNull();
+    expect(serveRequest({ job: "247149", session_port: 18001, session_profile: null }, "q27", offered)).toBeNull();
+    expect(serveRequest({ job: "247149", session_port: 18001, session_profile: "   " }, "q27", offered)).toBeNull();
+  });
+
+  it("requires an offered profile on launch and returns null when none are offered or selected", () => {
+    expect(
+      serveRequest({ job: "247150", session_port: null, session_profile: null }, "q27", offered),
+    ).toEqual({ job: "247150", profile: "q27" });
+    expect(
+      serveRequest({ job: "247150", session_port: null, session_profile: "stale" }, "q27", offered),
+    ).toEqual({ job: "247150", profile: "q27" });
+    expect(serveRequest({ job: "247150", session_port: null, session_profile: null }, "", offered)).toBeNull();
+    expect(serveRequest({ job: "247150", session_port: null, session_profile: null }, "other", offered)).toBeNull();
+    expect(serveRequest({ job: "247150", session_port: null, session_profile: null }, "", [])).toBeNull();
+    expect(serveRequest({ job: "247150", session_port: null, session_profile: null }, "q27", [])).toBeNull();
+  });
+});
+
+describe("serveDialogState", () => {
+  const offered = [{ value: "q27", label: "Qwen 27B", isDefault: true }];
+
+  it("disables launch with a node-specific message when no profiles are offered", () => {
+    expect(
+      serveDialogState({ job: "247150", node: "violet2", session_port: null, session_profile: null }, "", []),
+    ).toEqual({
+      payload: null,
+      noProfilesMessage: "No profiles offered on violet2",
+    });
+  });
+
+  it("enables launch without a message when profiles are offered and one is selected", () => {
+    expect(
+      serveDialogState({ job: "247150", node: "rg-uwing-1", session_port: null, session_profile: null }, "q27", offered),
+    ).toEqual({
+      payload: { job: "247150", profile: "q27" },
+      noProfilesMessage: null,
+    });
+  });
+
+  it("leaves adoption unaffected when the node offers no profiles", () => {
+    expect(
+      serveDialogState({ job: "247149", node: "violet2", session_port: 18001, session_profile: "hand-prof" }, "", []),
+    ).toEqual({
+      payload: { job: "247149", profile: "hand-prof" },
+      noProfilesMessage: null,
+    });
+    expect(
+      serveDialogState({ job: "247149", node: "violet2", session_port: 18001, session_profile: null }, "", []),
+    ).toEqual({
+      payload: null,
+      noProfilesMessage: null,
+    });
   });
 });

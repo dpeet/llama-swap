@@ -1,6 +1,6 @@
 // Pure helpers for the RG GPUs page (routes/RgGpus.svelte).
 
-import type { RgAvailability, RgFamilyChoice, RgHold, RgNode, RgProfile } from "./types";
+import type { RgAvailability, RgFamilyChoice, RgHold, RgNode, RgProfile, RgServeRequest } from "./types";
 
 /** The shortest hold rg-hold accepts; boot alone takes ~6 min. */
 export const MIN_HOLD_MINUTES = 30;
@@ -180,6 +180,77 @@ export function holdProfileOptions(
     return profileOptions({ profiles: first.profiles.filter((profile) => secondIds.has(profile.id)) });
   }
   return [];
+}
+
+/**
+ * Whether a hold has a running hand session that `/api/rg/serve` can adopt
+ * rather than launching a new model.
+ */
+export function isAdoptableHold(hold: Pick<RgHold, "session_port" | "serveable">): boolean {
+  return hold.serveable && hold.session_port !== null;
+}
+
+/**
+ * The row's serving summary under a hold. An adoptable hand session shows its
+ * profile and port so it stands out from an idle "Hold only" row.
+ */
+export function holdServingLine(
+  hold: Pick<RgHold, "serving" | "serveable" | "session_port" | "session_profile">,
+): string {
+  if (isAdoptableHold(hold)) {
+    const profile = hold.session_profile?.trim();
+    return `Running ${profile || "session"} on :${hold.session_port}, not routed`;
+  }
+  if (!hold.serving) return "Hold only";
+  return `Serving ${hold.serving.profile} · ${hold.serving.state}`;
+}
+
+/**
+ * Build the `/api/rg/serve` payload for the Serve dialog, or null when the
+ * dialog cannot safely submit. On adoption (`session_port !== null`), the
+ * session's own `session_profile` is always sent regardless of `availableProfiles`
+ * so a mismatch is refused as `profile_mismatch` and a vanished session cannot
+ * launch a different model; a running session without a readable profile cannot
+ * be adopted. On launch (`session_port === null`), `availableProfiles` must be
+ * non-empty and `selectedProfile` must match one of them so the dialog never
+ * posts without a profile when the hold's node has no known profiles.
+ */
+export function serveRequest(
+  hold: Pick<RgHold, "job" | "session_port" | "session_profile">,
+  selectedProfile: string,
+  availableProfiles: readonly RgProfileOption[],
+): RgServeRequest | null {
+  if (hold.session_port !== null) {
+    const profile = hold.session_profile?.trim();
+    return profile ? { job: hold.job, profile } : null;
+  }
+  if (availableProfiles.length === 0) return null;
+  const profile = selectedProfile.trim();
+  if (!profile || !availableProfiles.some((option) => option.value === profile)) return null;
+  return { job: hold.job, profile };
+}
+
+export interface RgServeDialogState {
+  payload: RgServeRequest | null;
+  /** Shown on launch when the hold's node offers no profiles; null on adoption or when profiles exist. */
+  noProfilesMessage: string | null;
+}
+
+/**
+ * Combine the Serve/Adopt dialog's submission payload with any launch-disabled
+ * explanation. Adoption is unaffected by the node's offered profile list.
+ */
+export function serveDialogState(
+  hold: Pick<RgHold, "job" | "node" | "session_port" | "session_profile">,
+  selectedProfile: string,
+  availableProfiles: readonly RgProfileOption[],
+): RgServeDialogState {
+  const payload = serveRequest(hold, selectedProfile, availableProfiles);
+  const noProfilesMessage =
+    hold.session_port === null && availableProfiles.length === 0
+      ? `No profiles offered on ${hold.node}`
+      : null;
+  return { payload, noProfilesMessage };
 }
 
 /** Match rg-api: choose GH1's default within each family, else its fastest,
