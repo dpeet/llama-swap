@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { onMount } from "svelte";
+  import { onMount, tick } from "svelte";
   import { RefreshCw } from "@lucide/svelte";
   import { getRgOverview, grabRg, releaseRg, serveRg, RgApiError } from "../stores/api";
   import type { RgFamilyChoice, RgGrabResponse, RgHold, RgNode, RgOverview } from "../lib/types";
-  import { canonicalDuration, familyLabel, familyOptions, holdProfileOptions, nextGh200FamilyOptions, followTarget, forceReleaseOffered, formatClock, holdStatus, holdsUnavailable, idleBadgeShown, parseDuration, refreshDue, rgActionErrorText, serveErrorText, advanceIso, requestedPhrase, elapsedSeconds, timeLeftText, REFRESH_INTERVAL_MS } from "../lib/rg";
+  import { canonicalDuration, familyLabel, familyOptions, holdProfileOptions, holdServingLine, isAdoptableHold, nextGh200FamilyOptions, followTarget, forceReleaseOffered, formatClock, holdStatus, holdsUnavailable, idleBadgeShown, parseDuration, refreshDue, rgActionErrorText, serveDialogState, serveErrorText, advanceIso, requestedPhrase, elapsedSeconds, timeLeftText, REFRESH_INTERVAL_MS } from "../lib/rg";
   import RgNodeCard from "../components/RgNodeCard.svelte";
   import { Button } from "$lib/components/ui/button/index.js";
   import { Badge } from "$lib/components/ui/badge/index.js";
@@ -211,18 +211,18 @@
   let serveProfile = $state("");
   let serving = $state(false);
   let serveError = $state("");
+  let serveActionButton = $state<HTMLElement | null>(null);
   let serveProfiles = $derived(serveTarget ? holdProfileOptions(serveTarget, overview?.nodes ?? []) : []);
   let serveProfileLabel = $derived(
     serveProfiles.find((option) => option.value === serveProfile)?.label ?? serveProfile,
   );
+  let serveState = $derived(
+    serveTarget ? serveDialogState(serveTarget, serveProfile, serveProfiles) : { payload: null, noProfilesMessage: null },
+  );
+  let adoptedProfile = $derived(serveTarget?.session_profile?.trim() || null);
 
   function holdsOn(name: string): RgHold[] {
     return overview?.holds.filter((h) => h.node === name) ?? [];
-  }
-
-  function servingLine(hold: RgHold): string {
-    if (!hold.serving) return "Hold only";
-    return `Serving ${hold.serving.profile} · ${hold.serving.state}`;
   }
 
   function askRelease(hold: RgHold): void {
@@ -262,19 +262,23 @@
   }
 
   async function confirmServe(): Promise<void> {
-    if (!serveTarget || serving) return;
+    if (!serveTarget || !serveState.payload || serving) return;
+    const payload = serveState.payload;
+    let failed = false;
     serving = true;
     serveError = "";
     try {
-      await serveRg({
-        job: serveTarget.job,
-        ...(serveProfile ? { profile: serveProfile } : {}),
-      });
+      await serveRg(payload);
       serveTarget = null;
     } catch (cause) {
+      failed = true;
       serveError = serveErrorText(cause, "Serve failed");
     } finally {
       serving = false;
+      if (failed && serveTarget !== null) {
+        await tick();
+        serveActionButton?.focus();
+      }
       // Refetch on failure too, because a timed-out serve may still have attached.
       await load();
     }
@@ -343,12 +347,14 @@
               </div>
               {#if requestedPhrase(hold)}<div class="text-muted-foreground text-xs first-letter:uppercase">{requestedPhrase(hold)}</div>{/if}
               <div class="text-muted-foreground">{holdStatus(hold, elapsedS, busyNow)}</div>
-              <div class="text-muted-foreground">{servingLine(hold)}</div>
+              <div class="text-muted-foreground">{holdServingLine(hold)}</div>
               {#if hold.serving?.error}<div class="text-destructive text-xs">{hold.serving.error}</div>{/if}
             </div>
             <div class="flex items-center gap-2">
               {#if hold.serveable}
-                <Button variant="outline" size="sm" onclick={() => askServe(hold)}>Serve…</Button>
+                <Button variant="outline" size="sm" onclick={() => askServe(hold)}>
+                  {isAdoptableHold(hold) ? "Adopt…" : "Serve…"}
+                </Button>
               {/if}
               <Button variant="destructive" size="sm" onclick={() => askRelease(hold)}>Release</Button>
             </div>
@@ -481,10 +487,14 @@
   >
     {#if serveTarget}
       <Dialog.Header>
-        <Dialog.Title>Serve on hold {serveTarget.job}?</Dialog.Title>
+        <Dialog.Title>{serveTarget.session_port !== null ? "Adopt" : "Serve"} on hold {serveTarget.job}?</Dialog.Title>
         <Dialog.Description>
           {#if serveTarget.session_port !== null}
-            Adopt the model already running on port {serveTarget.session_port} on {serveTarget.node}.
+            {#if adoptedProfile}
+              Adopt {adoptedProfile}, already running on port {serveTarget.session_port} on {serveTarget.node}.
+            {:else}
+              The running session on port {serveTarget.session_port} on {serveTarget.node} has no readable profile and cannot be adopted.
+            {/if}
           {:else}
             Serve on {serveTarget.node}{timeLeftText(serveTarget.time_left_s, elapsedS)
               ? ` (${timeLeftText(serveTarget.time_left_s, elapsedS)})`
@@ -504,11 +514,13 @@
             </Select.Content>
           </Select.Root>
         </div>
+      {:else if serveState.noProfilesMessage}
+        <p class="text-sm text-muted-foreground">{serveState.noProfilesMessage}</p>
       {/if}
-      {#if serveError}<p class="text-destructive text-sm">{serveError}</p>{/if}
+      {#if serveError}<p role="alert" class="text-destructive text-sm min-w-0 wrap-anywhere">{serveError}</p>{/if}
       <Dialog.Footer>
         <Button variant="outline" onclick={() => (serveTarget = null)} disabled={serving}>Cancel</Button>
-        <Button onclick={() => void confirmServe()} disabled={serving}>
+        <Button bind:ref={serveActionButton} onclick={() => void confirmServe()} disabled={serving || serveState.payload === null}>
           {#if serving}
             {serveTarget.session_port !== null ? "Adopting…" : "Serving…"}
           {:else}
