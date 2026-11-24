@@ -139,6 +139,49 @@ export function familyOptions(node: Pick<RgNode, "profiles">): RgFamilyOption[] 
   return options;
 }
 
+export interface RgProfileOption {
+  value: string;
+  label: string;
+  /** True for the node's default profile. */
+  isDefault: boolean;
+}
+
+/**
+ * The profiles a node can serve, default first. Profile-level (unlike
+ * `familyOptions`) and without "hold-only", because `/api/rg/serve` attaches a
+ * specific profile to an existing hold.
+ */
+export function profileOptions(node: Pick<RgNode, "profiles"> | null | undefined): RgProfileOption[] {
+  if (!node || node.profiles.length === 0) return [];
+  const sorted = [...node.profiles].sort((a, b) => Number(b.default) - Number(a.default));
+  return sorted.map((profile) => ({
+    value: profile.id,
+    label: profile.label || profile.id,
+    isDefault: profile.default,
+  }));
+}
+
+/**
+ * Profiles offerable for a hold: the hold's node's profiles, or for a pending
+ * `next-gh200` hold the profiles offered on both GH200s (matching rg-api's
+ * `/api/rg/serve` rule), default first.
+ */
+export function holdProfileOptions(
+  hold: Pick<RgHold, "node">,
+  nodes: Pick<RgNode, "name" | "gpu" | "profiles">[],
+): RgProfileOption[] {
+  const matched = nodes.find((node) => node.name === hold.node);
+  if (matched) return profileOptions(matched);
+  if (hold.node === "next-gh200") {
+    const first = nodes.find((node) => node.name === "rg-uwing-1" && node.gpu === "GH200");
+    const second = nodes.find((node) => node.name === "rg-uwing-2" && node.gpu === "GH200");
+    if (!first || !second) return [];
+    const secondIds = new Set(second.profiles.map((profile) => profile.id));
+    return profileOptions({ profiles: first.profiles.filter((profile) => secondIds.has(profile.id)) });
+  }
+  return [];
+}
+
 /** Match rg-api: choose GH1's default within each family, else its fastest,
  * then require that same profile on GH2 before offering a queued GH200 grab. */
 export function nextGh200FamilyOptions(nodes: Pick<RgNode, "name" | "gpu" | "profiles">[]): RgFamilyOption[] {
@@ -301,6 +344,26 @@ export function rgActionErrorText(cause: unknown, fallback: string): string {
     return `${text} — the action may still have gone through; check Holds (refreshed) before trying again.`;
   }
   return cause instanceof Error ? cause.message : fallback;
+}
+
+/**
+ * Inline error text for a failed `/api/rg/serve`: includes rg-api's refusal
+ * `reason` / `error` code alongside `detail` when they differ, while keeping
+ * `rgActionErrorText`'s warning for unreachable / network failures.
+ */
+export function serveErrorText(cause: unknown, fallback = "Serve failed"): string {
+  const text = rgActionErrorText(cause, fallback);
+  const code = typeof cause === "object" && cause !== null ? (cause as { code?: unknown }).code : null;
+  if (
+    typeof code === "string" &&
+    code !== "" &&
+    code !== "rg_api_unreachable" &&
+    text !== code &&
+    !text.startsWith(`${code}:`)
+  ) {
+    return `${code}: ${text}`;
+  }
+  return text;
 }
 
 /**

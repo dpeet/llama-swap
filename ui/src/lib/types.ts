@@ -558,6 +558,11 @@ export interface RgHold {
   caller: string | null;
   /** rg-api's requester identity ("ts:<login>", "ip:<host>"); null before it was recorded. See holdOwner. */
   requested_by: string | null;
+  /** PORT of sessions/<job>.env (18000 when unset in the file), or null when no session file exists. */
+  session_port: number | null;
+  session_profile: string | null;
+  /** True when POST /api/rg/serve can attach to or adopt this hold. */
+  serveable: boolean;
 }
 
 export interface RgOverview {
@@ -597,6 +602,40 @@ export interface RgGrabResponse {
   hold_ends_at: string | null;
   state: string | null;
   reason: string | null;
+  detail: string | null;
+}
+
+export interface RgServeRequest {
+  job: string;
+  /** Profile id to launch; omit to let rg-api pick the node default or adopt a running hand session's profile. */
+  profile?: string;
+  /** Optional caller label logged by rg-api; the attached entry always records caller "serve". */
+  caller?: string;
+}
+
+export type RgServeRefusalReason =
+  | "not_ours"
+  | "placing"
+  | "terminal_session"
+  | "profile_mismatch"
+  | "session_not_healthy"
+  | "already_attached"
+  | "releasing"
+  | "no_free_port"
+  | "hold_in_use"
+  | "port_in_use"
+  | "busy";
+
+export interface RgServeResponse {
+  status: "placed" | "refused";
+  job: string | null;
+  node: string | null;
+  profile: string | null;
+  model: string | null;
+  ctx_limit: number | null;
+  hold_ends_at: string | null;
+  state: string | null;
+  reason: RgServeRefusalReason | string | null;
   detail: string | null;
 }
 
