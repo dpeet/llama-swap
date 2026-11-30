@@ -177,7 +177,7 @@
 
   function profileLabel(id: string): string {
     const profile = overview?.catalog.profiles.find((p) => p.id === id);
-    return profile ? `${profile.gpu} · ${profile.label}` : "Choose a profile";
+    return profile ? `${gpuLabel(profile.gpu)} · ${profile.label}` : "Choose a profile";
   }
 
   // One POST at a time (grabbing gates the form and the confirm button). `shown`
@@ -460,9 +460,10 @@
               <label class="text-xs text-muted-foreground" for="pace-profile">Profile</label>
               <Select.Root type="single" value={profileId} onValueChange={(v) => v && (profileId = v)} disabled={disabledReason !== null}>
                 <Select.Trigger id="pace-profile" class="w-full"><span class="truncate">{profileLabel(profileId)}</span></Select.Trigger>
-                <Select.Content>
+                <!-- capped at the viewport and wrapping (the shared item span is nowrap and shrink-0), because the longest labels ran off a 390 px screen -->
+                <Select.Content class="max-w-[calc(100vw-2rem)]">
                   {#each overview.catalog.profiles as profile (profile.id)}
-                    <Select.Item value={profile.id}>{profile.gpu} · {profile.label}</Select.Item>
+                    <Select.Item value={profile.id} class="*:[span]:shrink *:[span]:whitespace-normal">{profileLabel(profile.id)}</Select.Item>
                   {/each}
                 </Select.Content>
               </Select.Root>
