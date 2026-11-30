@@ -12,6 +12,7 @@ import {
   formDisabledReason,
   grabErrorOutcome,
   grabSuccessOutcome,
+  gpuLabel,
   gpuTypeRows,
   holdByline,
   holdCost,
@@ -387,5 +388,15 @@ describe("error titles and hints", () => {
 
   it("treats a network error as may-have-gone-through", () => {
     expect(actionErrorText(new TypeError("Failed to fetch"), "Grab failed")).toContain("may still have gone through");
+  });
+});
+
+describe("gpuLabel", () => {
+  it("names the card a hold runs on", () => {
+    expect(gpuLabel("h100")).toBe("H100");
+    expect(gpuLabel("h200")).toBe("H200");
+    expect(gpuLabel("rtxpro")).toBe("RTX Pro 6000");
+    expect(gpuLabel("rtx6000")).toBe("RTX 6000");
+    expect(gpuLabel("l40s")).toBe("L40S");
   });
 });

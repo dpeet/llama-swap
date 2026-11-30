@@ -15,6 +15,7 @@
     formDisabledReason,
     grabErrorOutcome,
     grabSuccessOutcome,
+    gpuLabel,
     gpuTypeRows,
     holdByline,
     holdCost,
@@ -430,7 +431,8 @@
               <div class="flex flex-wrap items-center gap-2">
                 <Badge variant={stateVariant(hold.state)}>{hold.state}</Badge>
                 <Badge variant="outline">{hold.qos}</Badge>
-                <span class="font-semibold">{hold.node ?? hold.gpu}</span>
+                <span class="font-semibold">{hold.node ? `${hold.node} · ${gpuLabel(hold.gpu)}` : gpuLabel(hold.gpu)}</span>
+                {#if hold.profile}<span class="font-mono text-xs text-muted-foreground">{hold.profile}</span>{/if}
                 <span class="font-mono text-xs text-muted-foreground">job {hold.job}</span>
               </div>
               {#if holdByline(hold)}<div class="text-xs text-muted-foreground">{holdByline(hold)}</div>{/if}
@@ -571,9 +573,9 @@
   >
     {#if releaseTarget}
       <Dialog.Header>
-        <Dialog.Title>Release hold {releaseTarget.job}?</Dialog.Title>
+        <Dialog.Title>Release {gpuLabel(releaseTarget.gpu)} hold {releaseTarget.job}?</Dialog.Title>
         <Dialog.Description>
-          This stops {releaseTarget.model} and cancels the Slurm job{releaseTarget.node ? ` on ${releaseTarget.node}` : ""}{timeLeftText(releaseTarget.time_left_s, elapsedS)
+          This stops {releaseTarget.model} ({releaseTarget.profile}) and cancels the Slurm job{releaseTarget.node ? ` on ${releaseTarget.node}` : ""} ({gpuLabel(releaseTarget.gpu)}){timeLeftText(releaseTarget.time_left_s, elapsedS)
             ? ` (${timeLeftText(releaseTarget.time_left_s, elapsedS)})`
             : ""}.{requestedPhrase(releaseTarget) ? ` It was ${requestedPhrase(releaseTarget)}.` : ""}
         </Dialog.Description>
