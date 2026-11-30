@@ -224,6 +224,13 @@ export function gpuTypeRows(overview: Pick<PaceOverview, "catalog" | "gpus">): G
   }));
 }
 
+const GPU_LABELS: Record<string, string> = { rtxpro: "RTX Pro 6000", rtx6000: "RTX 6000" };
+
+/** A hold's GPU for people: "H100" for h100, "RTX Pro 6000" for rtxpro, else the catalog code upper-cased. */
+export function gpuLabel(gpu: string): string {
+  return GPU_LABELS[gpu] ?? gpu.toUpperCase();
+}
+
 /** The idle badge on a GPU-type card: "3 idle", "0 idle", or "idle unknown" when sinfo failed (null) or the type has no status. */
 export function idleText(idle: number | null | undefined): string {
   return idle === null || idle === undefined ? "idle unknown" : `${idle} idle`;
