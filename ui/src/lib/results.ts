@@ -45,7 +45,7 @@ export function metricInfo(metric: string): MetricInfo {
 export interface Host {
   id: string;
   label: string;
-  site: string; // "dgx" | "rg"
+  site: string; // "dgx" | "rg" | "pace"
   gpu: string;
   memory_gb?: number;
   arch?: string;

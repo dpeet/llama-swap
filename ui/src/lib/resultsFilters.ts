@@ -249,8 +249,16 @@ export interface ComparePoint {
   config: Config;
   measurement: Measurement;
   value: number;
-  site: string; // "dgx" | "rg" | the host id when the host is unknown
+  site: string; // the host's site ("dgx", "rg", "pace"), or the host id when the host is unknown
   referenceLabel?: string;
+}
+
+/** The strip's mark for a site: circle for the DGX, square for RG, diamond for PACE and for any other site (an unknown
+ * host's id included), so only a DGX host ever draws as a circle. */
+export type SiteMark = "dgx" | "rg" | "pace" | "other";
+
+export function siteMark(site: string): SiteMark {
+  return site === "dgx" || site === "rg" || site === "pace" ? site : "other";
 }
 
 /** One point per shown config with a value for the compare metric, sorted by value. */
