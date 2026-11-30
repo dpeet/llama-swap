@@ -5,6 +5,7 @@
     COMPARE_METRICS,
     compareRatios,
     parseYours,
+    siteMark,
     type CompareMetric,
     type ComparePoint,
     type CompareRatio,
@@ -51,9 +52,16 @@
   // The legend names only what is plotted.
   let plotted = $derived({
     reference: points.some((p) => p.referenceLabel !== undefined),
-    otherDgx: points.some((p) => p.site !== "rg" && !p.referenceLabel),
+    otherDgx: points.some((p) => siteMark(p.site) === "dgx" && !p.referenceLabel),
     rg: points.some((p) => p.site === "rg"),
+    pace: points.some((p) => siteMark(p.site) === "pace"),
+    other: points.some((p) => siteMark(p.site) === "other"),
   });
+
+  /** The diamond for a PACE or other-site point, centred on (cx, cy) with half-diagonal h. */
+  function diamond(cx: number, cy: number, h: number): string {
+    return `${cx},${cy - h} ${cx + h},${cy} ${cx},${cy + h} ${cx - h},${cy}`;
+  }
 
   // RG marks use chart tokens, because amber equalled the primary reference fill under the Amber theme. chart-3 (navy)
   // light and chart-4 (purple) dark, because no theme's primary is either; the
@@ -285,6 +293,8 @@
                 stroke-width="2"
                 class="opacity-0 group-focus-visible:opacity-100"
               />
+            {:else if siteMark(point.site) !== "dgx"}
+              <polygon points={diamond(px, cy, DOT_R * 1.4 + 4)} fill="none" stroke="var(--ring)" stroke-width="2" class="opacity-0 group-focus-visible:opacity-100" />
             {:else}
               <circle cx={px} {cy} r={r + 3} fill="none" stroke="var(--ring)" stroke-width="2" class="opacity-0 group-focus-visible:opacity-100" />
             {/if}
@@ -297,6 +307,15 @@
                 class={point.referenceLabel ? "fill-primary" : RG_FILL}
                 stroke={point === nearestRg ? "currentColor" : "none"}
                 stroke-width="1.5"
+              />
+            {:else if siteMark(point.site) !== "dgx"}
+              <!-- PACE or another site: a diamond (half-diagonal 1.4x the dot radius for a similar area), filled when it is a selected reference -->
+              <polygon
+                points={diamond(px, cy, DOT_R * 1.4)}
+                fill={point.referenceLabel ? "var(--primary)" : "none"}
+                stroke={point.referenceLabel ? "var(--background)" : "currentColor"}
+                stroke-width="1.5"
+                class={point.referenceLabel ? "" : "text-foreground"}
               />
             {:else if point.referenceLabel}
               <circle cx={px} {cy} {r} fill="var(--primary)" stroke="var(--background)" stroke-width="1.5" />
@@ -340,6 +359,12 @@
     {/if}
     {#if plotted.rg}
       <span class="inline-flex items-center gap-1.5"><span class="inline-block size-2.5 {RG_SWATCH}"></span>RG GPU</span>
+    {/if}
+    {#if plotted.pace}
+      <span class="inline-flex items-center gap-1.5"><span class="inline-block size-2 rotate-45 border-[1.5px] border-current"></span>PACE GPU</span>
+    {/if}
+    {#if plotted.other}
+      <span class="inline-flex items-center gap-1.5"><span class="inline-block size-2 rotate-45 border-[1.5px] border-current"></span>other host</span>
     {/if}
     <span>{points.length} comparable config{points.length === 1 ? "" : "s"}. Tap a dot for details.</span>
   </div>

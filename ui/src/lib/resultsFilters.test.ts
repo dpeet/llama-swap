@@ -17,6 +17,7 @@ import {
   resultsFiltersToQuery,
   searchTokens,
   shownMeasurements,
+  siteMark,
   type ResultsFilters,
 } from "./resultsFilters";
 
@@ -187,6 +188,18 @@ describe("compare strip", () => {
     expect(ratios[0].ratio).toBeCloseTo(150 / 32.16, 5);
     expect(ratios[1].ratio).toBeCloseTo(150 / 95.235, 5);
     expect(compareRatios(points, null)).toEqual([]);
+  });
+
+  it("marks each point by its host's site, so a PACE or unknown host never draws as DGX", () => {
+    expect(siteMark("dgx")).toBe("dgx");
+    expect(siteMark("rg")).toBe("rg");
+    expect(siteMark("pace")).toBe("pace");
+    expect(siteMark("some-unknown-host")).toBe("other");
+    const rgPoint = comparePoints(data, filters({ family: "flash-next" })).find((p) => p.config.id === "V1-09b");
+    const hostId = rgPoint!.config.host;
+    const paceData = { ...data, hosts: { ...data.hosts, [hostId]: { ...data.hosts[hostId], site: "pace" } } };
+    const pacePoint = comparePoints(paceData, filters({ family: "flash-next" })).find((p) => p.config.id === "V1-09b");
+    expect(siteMark(pacePoint!.site)).toBe("pace");
   });
 
   it("parses the typed number leniently", () => {
