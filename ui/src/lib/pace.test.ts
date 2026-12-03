@@ -361,7 +361,7 @@ describe("the grab quote flow", () => {
 describe("error titles and hints", () => {
   it("names an unreachable pace-api (the proxy's 502) and warns the action may have gone through", () => {
     const cause = apiError(502, { error: "pace_api_unreachable", detail: "dial tcp 127.0.0.1:8121: connection refused" });
-    expect(paceErrorText(cause)).toEqual({ title: "PACE API unreachable", hint: "Check the pace-api tmux session, run as speet3 on the DGX." });
+    expect(paceErrorText(cause)).toEqual({ title: "PACE API unreachable", hint: "Check the pace-api service on the DGX." });
     expect(actionErrorText(cause, "Release failed")).toContain("may still have gone through");
     expect(grabErrorOutcome(cause)).toMatchObject({ kind: "error", title: "PACE API unreachable" });
   });
