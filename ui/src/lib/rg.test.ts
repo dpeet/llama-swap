@@ -147,6 +147,7 @@ describe("familyOptions", () => {
     expect(familyLabel("27b")).toBe("Qwen 27B");
     expect(familyLabel("nemotron")).toBe("Nemotron 3.5 Super VL");
     expect(familyLabel("k2-horizon")).toBe("K2 Horizon MoVA");
+    expect(familyLabel("gemma-4")).toBe("Gemma 4 31B");
   });
 
   it("offers K2 Horizon without changing the node's default family", () => {
