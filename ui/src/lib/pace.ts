@@ -364,7 +364,7 @@ export function paceErrorText(cause: unknown, fallbackTitle = "Could not load PA
     case "pace_api_not_configured":
       return { title: "PACE API not configured", hint: "llama-swap has no LLAMA_SWAP_PACE_API_URL, so it has nowhere to send /api/pace requests." };
     case "pace_api_unreachable":
-      return { title: "PACE API unreachable", hint: "Check the pace-api tmux session, run as speet3 on the DGX." };
+      return { title: "PACE API unreachable", hint: "Check the pace-api service on the DGX." };
     case "endpoint_error":
       return { title: "Phoenix/Slurm call failed; the hold may exist", hint: "Check Your holds (refreshed) before trying again." };
     case "not_allowed":
