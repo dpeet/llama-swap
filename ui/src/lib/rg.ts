@@ -113,6 +113,7 @@ const familyLabels: Record<RgFamilyChoice, string> = {
   "27b": "Qwen 27B",
   nemotron: "Nemotron 3.5 Super VL",
   "k2-horizon": "K2 Horizon MoVA",
+  "gemma-4": "Gemma 4 31B",
   "hold-only": "Hold only",
 };
 
