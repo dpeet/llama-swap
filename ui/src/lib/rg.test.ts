@@ -32,6 +32,7 @@ import {
   MIN_REFRESH_AGE_MS,
   busyTarget,
   busyBadgeLabel,
+  mayLandBadgeLabel,
   nodePopoverDetails,
   followTarget,
   holdOwner,
@@ -591,6 +592,17 @@ describe("followTarget", () => {
   });
 });
 
+describe("mayLandBadgeLabel", () => {
+  it("names an idle node and how many queued jobs could take it", () => {
+    expect(mayLandBadgeLabel(["1", "2", "3"])).toBe("Idle · 3 may land");
+    expect(mayLandBadgeLabel(["1"])).toBe("Idle · 1 may land");
+  });
+  it("is null without may-land jobs, so the busy label stands", () => {
+    expect(mayLandBadgeLabel([])).toBeNull();
+    expect(mayLandBadgeLabel(undefined)).toBeNull();
+  });
+});
+
 describe("nodePopoverDetails", () => {
   const now = new Date("2026-09-29T12:00:00Z");
   const busyNow = now.toISOString();
@@ -609,6 +621,19 @@ describe("nodePopoverDetails", () => {
       "Running: alice · ends in ~1 h",
       `Queued: bob · starts by ${formatClock("2026-09-29T13:00:00Z", now)} · ends by ${formatClock("2026-09-29T14:30:00Z", now)}`,
       `Free for a new hold by ${formatClock("2026-09-29T14:30:00Z", now)} (~2.5 h, if every job runs its full limit)`,
+    ]);
+  });
+
+  it("explains an idle node that other users' queued jobs could take first", () => {
+    const node = { running: null, queue: [], free_by: null, free_by_complete: false, may_land: ["251491", "251493_[0]", "251494_[0]"] };
+    expect(nodePopoverDetails(node, busyNow, now)).toEqual([
+      "Idle in Slurm, but 3 queued jobs from other users could land first: 251491, 251493_[0], 251494_[0]",
+    ]);
+    const one = { ...node, may_land: ["7"] };
+    expect(nodePopoverDetails(one, busyNow, now)).toEqual(["Idle in Slurm, but 1 queued job from another user could land first: 7"]);
+    const many = { ...node, may_land: ["1", "2", "3", "4", "5", "6", "7", "8"] };
+    expect(nodePopoverDetails(many, busyNow, now)).toEqual([
+      "Idle in Slurm, but 8 queued jobs from other users could land first: 1, 2, 3, 4, 5, 6, +2 more",
     ]);
   });
 

@@ -548,6 +548,8 @@ export interface RgNode {
   profiles: RgProfile[];
   free_by?: string | null;
   free_by_complete?: boolean;
+  /** Other users' pending jobs that rg-hold.sh check-free says could land on a node Slurm reports idle; set only when that check made the node busy. */
+  may_land?: string[];
 }
 
 export interface RgHoldServing {
