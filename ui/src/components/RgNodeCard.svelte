@@ -4,7 +4,7 @@
   import * as Collapsible from "$lib/components/ui/collapsible/index.js";
   import * as Tooltip from "$lib/components/ui/tooltip/index.js";
   import { Badge } from "$lib/components/ui/badge/index.js";
-  import { advanceIso, busyBadgeLabel, busyTarget, busyTone, familyLabel, formatClock, holdByline, holdOwner, holdStatus, nodeDisplayState, nodePopoverDetails, queuedHoldLine, speedCars, type BusyTone, type NodeDisplayState } from "../lib/rg";
+  import { advanceIso, busyBadgeLabel, busyTarget, busyTone, familyLabel, formatClock, holdByline, holdOwner, holdStatus, mayLandBadgeLabel, nodeDisplayState, nodePopoverDetails, queuedHoldLine, speedCars, type BusyTone, type NodeDisplayState } from "../lib/rg";
   import type { RgFamily, RgHold, RgNode } from "../lib/types";
 
   interface Props {
@@ -66,7 +66,10 @@
   // snapshot time leaves the plain "Busy".
   let hasOccupant = $derived(displayState === "busy" || (displayState === "queued" && node.running != null));
   let target = $derived(busyTarget(node, displayState));
-  let occupantLabel = $derived(busyBadgeLabel(target.iso, busyNow, target.incomplete));
+  // An idle node that other users' queued jobs could take reads "Idle · N may land", not a bare "Busy".
+  let occupantLabel = $derived(
+    (displayState === "busy" ? mayLandBadgeLabel(node.may_land) : null) ?? busyBadgeLabel(target.iso, busyNow, target.incomplete),
+  );
 
   // Tinted like the Release button (destructive/10 light, /20 dark), but with
   // a deeper light-mode and paler dark-mode text than `text-destructive`,

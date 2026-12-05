@@ -83,6 +83,14 @@ export function busyBadgeLabel(endIso: string | null | undefined, nowIso: string
   return label === END_UNKNOWN ? `Busy, ${END_UNKNOWN}` : `Busy ${label}`;
 }
 
+/**
+ * The badge text for a node Slurm reports idle that rg-api still calls busy because other users' pending jobs
+ * could land on it first (its `may_land` list): "Idle · 3 may land". Null without such jobs, so the busy label stands.
+ */
+export function mayLandBadgeLabel(mayLand: readonly string[] | null | undefined): string | null {
+  return mayLand?.length ? `Idle · ${mayLand.length} may land` : null;
+}
+
 export type BusyTone = "red" | "orange" | "yellow";
 
 /**
@@ -514,7 +522,7 @@ export function followTarget(holds: Pick<RgHold, "job" | "state">[]): string | n
  * the people sharing the account see whose hold it is.
  */
 export function nodePopoverDetails(
-  node: Pick<RgNode, "running" | "queue" | "free_by" | "free_by_complete">,
+  node: Pick<RgNode, "running" | "queue" | "free_by" | "free_by_complete" | "may_land">,
   busyNow: string | undefined,
   now: Date = new Date(),
   ourJobs: ReadonlyMap<string, string | null> = new Map(),
@@ -547,6 +555,14 @@ export function nodePopoverDetails(
   // pending job can still land here (rg-hold.sh --if-free counts it).
   if (node.running && ourJobs.has(node.running.job) && !(node.queue ?? []).some((q) => !ourJobs.has(q.job))) {
     rows.push("Nobody else queued for this node by name (partition-wide jobs not shown)");
+  }
+
+  // An idle node that check-free still refuses has no running job, queue or end time to show, so name what blocks it.
+  const mayLand = node.may_land ?? [];
+  if (mayLand.length > 0) {
+    const n = mayLand.length;
+    const ids = mayLand.slice(0, 6).join(", ") + (n > 6 ? `, +${n - 6} more` : "");
+    rows.push(`Idle in Slurm, but ${n} queued job${n === 1 ? " from another user" : "s from other users"} could land first: ${ids}`);
   }
 
   if (node.free_by) {
