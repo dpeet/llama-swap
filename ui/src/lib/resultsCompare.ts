@@ -1,6 +1,20 @@
 // Recorded benchmark references, one explicitly selected config per hardware class and family.
 // Serving status, lane defaults and physical node inventory never choose a benchmark reference.
 import { aggregateNumber, comparisonMeasurement, ratio, type Config, type Host, type Measurement, type ResultsData } from "./results";
+import { comparePoints, type ComparePoint, type ResultsFilters } from "./resultsFilters";
+
+// Each compare family after the primary gets the next color. chart-1 and chart-2 are skipped because chart-1 is
+// the default theme's primary and chart-2 is a near-teal; 3-5 stay distinct from it in light and dark.
+export const COMPARE_COLORS = ["bg-chart-3", "bg-chart-4", "bg-chart-5"];
+
+export interface CompareLane {
+  family: string;
+  points: ComparePoint[];
+}
+/** The dot strip's lanes: `filters.family` first, then each compare family, each with its own comparable points. */
+export function compareLanes(data: ResultsData, filters: ResultsFilters, compareWith: string[]): CompareLane[] {
+  return [filters.family, ...compareWith].map((family) => ({ family, points: comparePoints(data, { ...filters, family }) }));
+}
 
 export interface HostValue {
   config: Config;

@@ -11,7 +11,7 @@
     type CompareRatio,
     type ResultsFilters,
   } from "../../lib/resultsFilters";
-  import { niceMax, plainText } from "../../lib/resultsCompare";
+  import { COMPARE_COLORS, niceMax, plainText, type CompareLane } from "../../lib/resultsCompare";
   import { Input } from "$lib/components/ui/input/index.js";
   import * as Select from "$lib/components/ui/select/index.js";
 
@@ -19,6 +19,8 @@
     data: ResultsData;
     filters: ResultsFilters;
     points: ComparePoint[];
+    /** One lane per family on one scale (HostCompare with compare families); `points` is the single lane otherwise. */
+    lanes?: CompareLane[];
     families: string[];
     onchange: (patch: Partial<ResultsFilters>) => void;
     onselect: (configId: string) => void;
@@ -35,6 +37,7 @@
     data,
     filters,
     points,
+    lanes,
     families,
     onchange,
     onselect,
@@ -48,14 +51,14 @@
   let info = $derived(metricInfo(filters.compareMetric));
   let yours = $derived(parseYours(filters.yours, info.unit));
   let ratios = $derived(compareRatios(points, yours));
-  let nearestRg = $derived(ratios.find((r) => r.kind === "nearest-rg")?.point ?? null);
-  // The legend names only what is plotted.
+  let allPoints = $derived(lanes ? lanes.flatMap((l) => l.points) : points);
+  // The legend names only what is plotted, across every lane.
   let plotted = $derived({
-    reference: points.some((p) => p.referenceLabel !== undefined),
-    otherDgx: points.some((p) => siteMark(p.site) === "dgx" && !p.referenceLabel),
-    rg: points.some((p) => p.site === "rg"),
-    pace: points.some((p) => siteMark(p.site) === "pace"),
-    other: points.some((p) => siteMark(p.site) === "other"),
+    reference: allPoints.some((p) => p.referenceLabel !== undefined),
+    otherDgx: allPoints.some((p) => siteMark(p.site) === "dgx" && !p.referenceLabel),
+    rg: allPoints.some((p) => p.site === "rg"),
+    pace: allPoints.some((p) => siteMark(p.site) === "pace"),
+    other: allPoints.some((p) => siteMark(p.site) === "other"),
   });
 
   /** The diamond for a PACE or other-site point, centred on (cx, cy) with half-diagonal h. */
@@ -88,15 +91,15 @@
   const AXIS_GAP = 10;
   const AXIS_H = 22;
 
-  let domainMax = $derived(sharedDomainMax ?? niceMax(Math.max(...points.map((p) => p.value), yours ?? 0) * 1.04));
+  let domainMax = $derived(sharedDomainMax ?? niceMax(Math.max(...allPoints.map((p) => p.value), yours ?? 0) * 1.04));
   let plotW = $derived(Math.max(width - PAD_X * 2, 100));
   const x = (value: number) => PAD_X + (value / domainMax) * plotW;
 
   // A beeswarm-lite: each dot takes the lowest row where it doesn't overlap the
   // previous dot on that row, so near-equal configs stack instead of hiding.
-  let placed = $derived.by(() => {
+  function placeDots(pts: ComparePoint[]) {
     const rowEnds: number[] = [];
-    return points.map((point) => {
+    return pts.map((point) => {
       const px = x(point.value);
       const r = point.referenceLabel ? PROD_R : DOT_R;
       let row = rowEnds.findIndex((end) => px - end >= 2 * DOT_R + 2);
@@ -104,14 +107,13 @@
       rowEnds[row] = px + (r - DOT_R);
       return { point, px, row, r };
     });
-  });
-  let rows = $derived(Math.max(1, ...placed.map((p) => p.row + 1)));
+  }
 
   // Value labels for the highlighted dots sit above the tallest stack under the label's own width, so no dot
   // covers them; a label that would overlap an earlier one moves up a line at a time (its lane).
   const labelText = (p: ComparePoint) => formatMeasurement(p.measurement, { aggregate: "mean" });
   const labelWidth = (text: string) => text.length * 6.5 + 4; // 11px tabular digits run ~6.3px each
-  let labels = $derived.by(() => {
+  function placeLabels(placed: ReturnType<typeof placeDots>, nearestRg: ComparePoint | null) {
     const out: { point: ComparePoint; px: number; text: string; lane: number; rise: number; left: number; right: number }[] = [];
     for (const { point, px } of placed) {
       if (!(point.referenceLabel || point === nearestRg)) continue;
@@ -129,16 +131,34 @@
       out.push({ point, px, text, lane, rise, left, right });
     }
     return out;
+  }
+
+  // One entry per lane (a single, unnamed one without compare families), stacked top to bottom on one scale. Each
+  // lane has 34 px above its dots for one value label line over the tallest stack (the first lane's also holds the
+  // "yours" label; the others' keeps a lane name below 30rem clear of the value labels).
+  const LANE_GAP = 6;
+  let laneLayouts = $derived.by(() => {
+    const source = lanes ?? [{ family: "", points }];
+    let top = 0;
+    return source.map((lane, i) => {
+      const placed = placeDots(lane.points);
+      const nearestRg = compareRatios(lane.points, yours).find((r) => r.kind === "nearest-rg")?.point ?? null;
+      const labels = placeLabels(placed, nearestRg);
+      const rows = Math.max(1, ...placed.map((p) => p.row + 1));
+      const head = 34 + Math.max(0, ...labels.map((l) => l.rise + l.lane * LABEL_LINE - rows * ROW_STEP));
+      const baseY = top + head + rows * ROW_STEP;
+      const layout = { family: lane.family, color: i === 0 ? "bg-primary" : COMPARE_COLORS[i - 1], placed, nearestRg, labels, top, baseY };
+      top = baseY + LANE_GAP;
+      return layout;
+    });
   });
-  // Room above the dots for the "yours" label and every label; 34 fits one label line over the tallest stack.
-  let TOP = $derived(34 + Math.max(0, ...labels.map((l) => l.rise + l.lane * LABEL_LINE - rows * ROW_STEP)));
-  let baseY = $derived(TOP + rows * ROW_STEP);
+  let baseY = $derived(laneLayouts[laneLayouts.length - 1].baseY);
   let axisY = $derived(baseY + AXIS_GAP);
   let height = $derived(axisY + AXIS_H);
   let ticks = $derived([0, domainMax / 2, domainMax]);
 
-  function dotY(row: number): number {
-    return baseY - row * ROW_STEP - DOT_R;
+  function dotY(row: number, laneBaseY: number): number {
+    return laneBaseY - row * ROW_STEP - DOT_R;
   }
 
   function anchorFor(px: number): "start" | "middle" | "end" {
@@ -239,8 +259,19 @@
   </div>
   {/if}
 
-  <div class="mt-2 {plotGrid}"><div class="w-full min-w-0 {plotCell}" bind:clientWidth={width}>
-    {#if points.length === 0}
+  <div class="mt-2 {plotGrid}">
+    {#if lanes && allPoints.length > 0}
+      <!-- the lane names, centred on each lane's band, in the grid's left column -->
+      <div class="relative col-start-1 hidden pr-3 @min-[30rem]:block" style:height="{height}px">
+        {#each laneLayouts as lane (lane.family)}
+          <div class="absolute inset-x-0 flex -translate-y-1/2 items-center gap-1.5 pr-3 text-sm" style:top="{(lane.top + lane.baseY) / 2}px">
+            <span class="size-2 shrink-0 rounded-sm {lane.color}" aria-hidden="true"></span><span class="truncate" title={lane.family}>{lane.family}</span>
+          </div>
+        {/each}
+      </div>
+    {/if}
+    <div class="w-full min-w-0 {lanes ? 'relative' : ''} {plotCell}" bind:clientWidth={width}>
+    {#if allPoints.length === 0}
       <p class="text-muted-foreground py-6 text-center text-sm">
         No config has a {COMPARE_METRIC_LABELS[filters.compareMetric].toLowerCase()} measurement under these filters.
       </p>
@@ -270,8 +301,9 @@
           </text>
         {/if}
 
-        {#each placed as { point, px, row, r } (point.config.id)}
-          {@const cy = dotY(row)}
+        {#each laneLayouts as lane (lane.family)}
+        {#each lane.placed as { point, px, row, r } (point.config.id)}
+          {@const cy = dotY(row, lane.baseY)}
           <g
             role="button"
             tabindex="0"
@@ -305,7 +337,7 @@
                 width={DOT_R * 2}
                 height={DOT_R * 2}
                 class={point.referenceLabel ? "fill-primary" : RG_FILL}
-                stroke={point === nearestRg ? "currentColor" : "none"}
+                stroke={point === lane.nearestRg ? "currentColor" : "none"}
                 stroke-width="1.5"
               />
             {:else if siteMark(point.site) !== "dgx"}
@@ -326,12 +358,14 @@
             <rect x={px - DOT_R - 1} y={cy - ROW_STEP / 2} width={2 * DOT_R + 2} height={ROW_STEP} fill="transparent" />
           </g>
         {/each}
+        {/each}
 
         <!-- value labels last, with a background halo, so no mark paints over them -->
-        {#each labels as { point, px, text, lane, rise } (point.config.id)}
+        {#each laneLayouts as laneLayout (laneLayout.family)}
+        {#each laneLayout.labels as { point, px, text, lane, rise } (point.config.id)}
           <text
             x={px}
-            y={baseY - rise - 4 - lane * LABEL_LINE}
+            y={laneLayout.baseY - rise - 4 - lane * LABEL_LINE}
             font-size="11"
             font-weight={point.referenceLabel ? "600" : "400"}
             fill="currentColor"
@@ -346,7 +380,16 @@
             {text}
           </text>
         {/each}
+        {/each}
       </svg>
+      {#if lanes}
+        <!-- Lane names below 30rem sit over the plot's top-left, because the left column only exists from 30rem. -->
+        {#each laneLayouts as lane (lane.family)}
+          <div class="text-muted-foreground pointer-events-none absolute left-0 flex items-center gap-1.5 text-xs @min-[30rem]:hidden" style:top="{lane.top}px">
+            <span class="size-2 rounded-sm {lane.color}" aria-hidden="true"></span>{lane.family}
+          </div>
+        {/each}
+      {/if}
     {/if}
   </div></div>
 
@@ -366,6 +409,6 @@
     {#if plotted.other}
       <span class="inline-flex items-center gap-1.5"><span class="inline-block size-2 rotate-45 border-[1.5px] border-current"></span>other host</span>
     {/if}
-    <span>{points.length} comparable config{points.length === 1 ? "" : "s"}. Tap a dot for details.</span>
+    <span>{allPoints.length} comparable config{allPoints.length === 1 ? "" : "s"}. Tap a dot for details.</span>
   </div>
 </section>
