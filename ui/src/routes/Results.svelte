@@ -89,6 +89,7 @@
       ...emptyResultsFilters(),
       compareMetric: filters.compareMetric,
       compareFamily: filters.compareFamily,
+      compareWith: filters.compareWith,
       yours: filters.yours,
     });
   }

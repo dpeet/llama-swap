@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { normalizeResults } from "./results";
 import {
+  MAX_COMPARE_FAMILIES,
   activeFilterCount,
   canonicalYours,
   compareRatios,
@@ -60,6 +61,28 @@ describe("normalizeResultsFilters", () => {
   });
 });
 
+describe("compareWith", () => {
+  it("round-trips through compare-with, written only when non-empty", () => {
+    expect(resultsFiltersToQuery(filters({ compareWith: ["qwen4", "27b"] }))).toBe("compare-with=qwen4%2C27b");
+    expect(resultsFiltersFromQuery("compare-with=qwen4,27b").compareWith).toEqual(["qwen4", "27b"]);
+    expect(resultsFiltersToQuery(filters({ compareWith: [] }))).toBe("");
+    expect(resultsFiltersFromQuery("compare-with=").compareWith).toEqual([]);
+  });
+
+  it("keeps strings only, drops empties, duplicates and the primary, and caps the count", () => {
+    const norm = (raw: unknown) => normalizeResultsFilters(raw).compareWith;
+    expect(norm({ compareWith: ["a", "", "a", 3, null, "b"] })).toEqual(["a", "b"]);
+    expect(norm({ compareFamily: "27b", compareWith: ["27b", "a"] })).toEqual(["a"]);
+    expect(norm({ compareFamily: "x", compareWith: ["a", "b", "c", "d", "e"] })).toHaveLength(MAX_COMPARE_FAMILIES);
+    expect(norm({ compareWith: "a,b" })).toEqual([]);
+    expect(norm({})).toEqual([]);
+  });
+
+  it("drops the primary from a shared link", () => {
+    expect(resultsFiltersFromQuery("compare-family=27b&compare-with=27b,a").compareWith).toEqual(["a"]);
+  });
+});
+
 describe("querystring round trip", () => {
   it("writes nothing for the defaults", () => {
     expect(resultsFiltersToQuery(emptyResultsFilters())).toBe("");
@@ -79,11 +102,12 @@ describe("querystring round trip", () => {
       search: "fp8 kv",
       compareMetric: "ttft_cold",
       compareFamily: "27b",
+      compareWith: ["qwen4", "nemotron"],
       yours: "0.4",
     });
     const query = resultsFiltersToQuery(set);
     expect(query).toBe(
-      "family=flash-next&host=violet1&engine=vllm&metric=prefill_cold&thinking=off&status=default&harness=all&superseded=1&q=fp8+kv&compare=ttft_cold&compare-family=27b&yours=0.4",
+      "family=flash-next&host=violet1&engine=vllm&metric=prefill_cold&thinking=off&status=default&harness=all&superseded=1&q=fp8+kv&compare=ttft_cold&compare-family=27b&compare-with=qwen4%2Cnemotron&yours=0.4",
     );
     expect(resultsFiltersFromQuery(query)).toEqual(set);
     expect(resultsFiltersFromQuery("?" + query)).toEqual(set);
@@ -98,7 +122,7 @@ describe("querystring round trip", () => {
 describe("activeFilterCount", () => {
   it("counts table filters, not the compare strip's metric or number", () => {
     expect(activeFilterCount(emptyResultsFilters())).toBe(0);
-    expect(activeFilterCount(filters({ compareMetric: "ttft_cold", compareFamily: "27b", yours: "3" }))).toBe(0);
+    expect(activeFilterCount(filters({ compareMetric: "ttft_cold", compareFamily: "27b", compareWith: ["qwen4"], yours: "3" }))).toBe(0);
     expect(activeFilterCount(filters({ family: "27b", comparability: "all", search: " x " }))).toBe(3);
   });
 });
