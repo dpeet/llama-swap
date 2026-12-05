@@ -5,6 +5,7 @@
   import {
     COMPARE_METRIC_LABELS,
     COMPARE_METRICS,
+    MAX_COMPARE_FAMILIES,
     canonicalYours,
     comparePoints,
     emptyResultsFilters,
@@ -14,6 +15,7 @@
   } from "../../lib/resultsFilters";
   import {
     compareDomainMax,
+    familyRatio,
     hostRows,
     plainText,
     rowRatio,
@@ -29,7 +31,7 @@
 
   interface Props {
     data: ResultsData;
-    /** Only compareMetric, compareFamily and yours are read: the comparison doesn't follow the table's filters. */
+    /** Only compareMetric, compareFamily, compareWith and yours are read: the comparison doesn't follow the table's filters. */
     filters: ResultsFilters;
     families: string[];
     onchange: (patch: Partial<ResultsFilters>) => void;
@@ -43,7 +45,10 @@
   let info = $derived(metricInfo(metric));
   let yours = $derived(parseYours(filters.yours, info.unit));
   let invalid = $derived(filters.yours.trim() !== "" && yours === null);
+  let compareWith = $derived(filters.compareWith);
   let rows = $derived(hostRows(data, family, metric));
+  let otherRows = $derived(compareWith.map((f) => hostRows(data, f, metric)));
+  let unusedFamilies = $derived(families.filter((f) => f !== family && !compareWith.includes(f)));
   // Keep every hardware row visible even when the family has no selected references.
   let allUnmeasured = $derived(rows.every((r) => r.status === "not-selected"));
   let isTime = $derived(info.unit === "s");
@@ -72,12 +77,33 @@
   let showAll = $state(false);
 
   // Bars run from zero on the scale the "show all" dot strip also uses, so yours sits at one x in both.
-  let domainMax = $derived(compareDomainMax(rows, points.map((p) => p.value), yours));
+  let domainMax = $derived(compareDomainMax(rows, points.map((p) => p.value), yours, otherRows));
   const pct = (value: number) => `${Math.min(100, (value / domainMax) * 100)}%`;
 
   // A range-only record's mean is its midpoint; print that one number, not the range, because the bar is one value.
   const show = (v: HostValue) =>
     v.measurement.range ? formatNumber(v.value, v.measurement.precision ?? 1) : formatMeasurement(v.measurement, { aggregate: "mean" });
+
+  // Each compare family after the primary gets the next color. chart-1 and chart-2 are skipped because chart-1 is
+  // the default theme's primary and chart-2 is a near-teal; 3-5 stay distinct from it in light and dark.
+  const COMPARE_COLORS = ["bg-chart-3", "bg-chart-4", "bg-chart-5"];
+  const NO_COMPARE = "__none__";
+  const comparing = $derived(compareWith.length > 0);
+
+  function setCompareFamily(next: string) {
+    onchange({ compareFamily: next, compareWith: compareWith.filter((f) => f !== next) });
+  }
+  function setCompareAt(index: number, next: string) {
+    onchange({ compareWith: next === NO_COMPARE ? compareWith.filter((_, i) => i !== index) : compareWith.map((f, i) => (i === index ? next : f)) });
+  }
+  function addCompare() {
+    if (unusedFamilies.length > 0) onchange({ compareWith: [...compareWith, unusedFamilies[0]] });
+  }
+  // A compare family's row for the same hardware class, matched by key because hostRows keeps every class.
+  const pairedRows = (row: HostRow) => otherRows.map((rowsOfFamily) => rowsOfFamily.find((o) => o.key === row.key));
+  function barLabel(name: string, v: HostValue): string {
+    return `${name}, ${plainText(v.config.label)}, ${show(v)} ${info.unit}`;
+  }
 
   // Ratio wording: for a time (TTFT) the ratio is yours ÷ theirs in time, so under 1× is faster.
   function answerItem(row: HostRow, r: number): string {
@@ -121,6 +147,7 @@
 
 {#snippet rowBody(row: HostRow)}
   {@const r = rowRatio(row, yours)}
+  {@const others = pairedRows(row)}
   {@const muted = row.status === "not-selected"}
   <!-- host and config: one line above the track in a narrow card, a column beside it from 30rem -->
   <div class="col-span-2 flex min-w-0 items-baseline gap-2 pt-1.5 text-left @min-[30rem]:col-span-1 @min-[30rem]:block @min-[30rem]:py-1.5 @min-[30rem]:pr-3">
@@ -133,13 +160,35 @@
   <!-- bar and yours line: no text in the track, so the yours line never crosses a label -->
   <div class="relative min-h-6 self-stretch {TRACK_CELL}">
     <div class="absolute inset-x-0 top-1/2 -translate-y-1/2">
-      <div class="relative h-3.5">
-        {#if row.value}
-          <div class="absolute inset-y-0 left-0 rounded-r-sm bg-primary" style:width={pct(row.value.value)}></div>
-        {:else}
-          <div class="border-muted-foreground/40 absolute inset-y-0 left-0 w-full border-b border-dashed" aria-hidden="true"></div>
-        {/if}
-      </div>
+      {#if comparing}
+        <!-- stacked bars, each its own button: the row is a group, so a bar opens its own family's config -->
+        <div class="flex flex-col gap-0.5">
+          {#each [{ name: family, value: row.value, color: "bg-primary" }, ...others.map((o, i) => ({ name: compareWith[i], value: o?.value ?? null, color: COMPARE_COLORS[i] }))] as bar (bar.name)}
+            {@const v = bar.value}
+            <div class="relative h-2.5">
+              {#if v}
+                <button
+                  type="button"
+                  class="{bar.color} focus-visible:ring-ring absolute inset-y-0 left-0 cursor-pointer rounded-r-sm outline-none hover:opacity-80 focus-visible:ring-2"
+                  style:width={pct(v.value)}
+                  aria-label={barLabel(bar.name, v)}
+                  onclick={() => onselect(v.config.id)}
+                ></button>
+              {:else}
+                <div class="border-muted-foreground/40 absolute inset-y-0 left-0 w-full border-b border-dashed" aria-hidden="true"></div>
+              {/if}
+            </div>
+          {/each}
+        </div>
+      {:else}
+        <div class="relative h-3.5">
+          {#if row.value}
+            <div class="absolute inset-y-0 left-0 rounded-r-sm bg-primary" style:width={pct(row.value.value)}></div>
+          {:else}
+            <div class="border-muted-foreground/40 absolute inset-y-0 left-0 w-full border-b border-dashed" aria-hidden="true"></div>
+          {/if}
+        </div>
+      {/if}
     </div>
     {#if yours !== null}
       <div class="bg-foreground pointer-events-none absolute inset-y-0 w-[1.5px] -translate-x-1/2" style:left={pct(yours)}></div>
@@ -150,6 +199,18 @@
     <div class="text-sm font-semibold tabular-nums {muted ? 'text-muted-foreground font-normal' : ''}">
       {#if row.value}{show(row.value)}<span class="text-muted-foreground ml-1 hidden text-xs font-normal @min-[30rem]:inline">{info.unit}</span>{:else if row.config}—{/if}
     </div>
+    {#each others as other, i (compareWith[i])}
+      {@const fr = other ? familyRatio(row, other) : null}
+      <div class="text-muted-foreground flex flex-wrap items-center justify-end gap-x-1 text-xs tabular-nums">
+        <span class="size-2 shrink-0 rounded-sm {COMPARE_COLORS[i]}" aria-hidden="true"></span>
+        {#if other?.value}
+          <span>{show(other.value)}</span>
+          <span>· {fr === null ? "—" : formatRatio(fr)}</span>
+        {:else}
+          —
+        {/if}
+      </div>
+    {/each}
     {#if r !== null}
       <div class="text-muted-foreground text-xs whitespace-nowrap tabular-nums">yours <span class="text-foreground font-semibold">{formatRatio(r)}</span></div>
     {/if}
@@ -188,7 +249,7 @@
     </div>
     <div class="space-y-1">
       <label class="text-muted-foreground text-xs" for="results-compare-family">Model family</label>
-      <Select.Root type="single" value={family} onValueChange={(v) => v && onchange({ compareFamily: v })}>
+      <Select.Root type="single" value={family} onValueChange={(v) => v && setCompareFamily(v)}>
         <Select.Trigger id="results-compare-family" class="w-32">{family}</Select.Trigger>
         <Select.Content>
           {#each families as f (f)}
@@ -197,6 +258,23 @@
         </Select.Content>
       </Select.Root>
     </div>
+    {#each compareWith as entry, i (entry)}
+      <div class="space-y-1">
+        <label class="text-muted-foreground text-xs" for="results-compare-with-{i}">Compare with</label>
+        <Select.Root type="single" value={entry} onValueChange={(v) => v && setCompareAt(i, v)}>
+          <Select.Trigger id="results-compare-with-{i}" class="w-32">{entry}</Select.Trigger>
+          <Select.Content>
+            <Select.Item value={NO_COMPARE}>- (none)</Select.Item>
+            {#each families.filter((f) => f !== family && !compareWith.some((o, j) => j !== i && o === f)) as f (f)}
+              <Select.Item value={f}>{f}</Select.Item>
+            {/each}
+          </Select.Content>
+        </Select.Root>
+      </div>
+    {/each}
+    {#if compareWith.length < MAX_COMPARE_FAMILIES && unusedFamilies.length > 0}
+      <Button variant="outline" onclick={addCompare}>+ compare</Button>
+    {/if}
   </div>
 
   <div class="mt-3 min-h-6 text-sm" aria-live="polite">
@@ -223,11 +301,19 @@
   {#if allUnmeasured}
     <p class="text-muted-foreground mt-2 text-sm">No selected measurements for {family}.</p>
   {/if}
+  {#if comparing}
+    <p class="text-muted-foreground mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
+      {#each [family, ...compareWith] as name, i (name)}
+        <span class="inline-flex items-center gap-1.5"><span class="size-2 rounded-sm {i === 0 ? 'bg-primary' : COMPARE_COLORS[i - 1]}" aria-hidden="true"></span>{name}</span>
+      {/each}
+      <span>× = {family} ÷ that family</span>
+    </p>
+  {/if}
   <ul class="mt-2" aria-label="{COMPARE_METRIC_LABELS[metric]} by hardware class, {family}">
     {#each rows as row (row.key)}
       {@const target = row.config}
       <li class="border-border/60 border-b last:border-b-0">
-        {#if target}
+        {#if target && !comparing}
           <button
             type="button"
             class="hover:bg-muted/50 focus-visible:ring-ring min-h-11 w-full cursor-pointer items-center rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-offset-background {ROW_GRID}"

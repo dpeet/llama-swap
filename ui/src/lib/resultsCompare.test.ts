@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { normalizeResults, type ResultsData } from "./results";
-import { compareDomainMax, hostRows, niceMax, rowRatio, shortConfigName } from "./resultsCompare";
+import { compareDomainMax, familyRatio, hostRows, niceMax, rowRatio, shortConfigName } from "./resultsCompare";
 import { comparePoints, emptyResultsFilters } from "./resultsFilters";
 
 function load(dir: string): ResultsData {
@@ -92,6 +92,17 @@ describe("selected hardware comparisons", () => {
   });
 });
 
+describe("family ratio", () => {
+  it("divides the primary value by the compared family's, null when either is missing", () => {
+    const [primary] = hostRows(trial, "flash-next", "decode_short");
+    const [other, otherUnmeasured] = hostRows(trial, "27b", "decode_short");
+    expect(other.value).not.toBeNull();
+    expect(familyRatio(primary, other)).toBeCloseTo(primary.value!.value / other.value!.value);
+    expect(familyRatio(primary, { ...otherUnmeasured, value: null })).toBeNull();
+    expect(familyRatio({ ...primary, value: null }, other)).toBeNull();
+  });
+});
+
 describe("comparison scale", () => {
   it("rounds the shared axis to a useful zero-based maximum", () => {
     expect(niceMax(0)).toBe(1);
@@ -100,6 +111,9 @@ describe("comparison scale", () => {
     expect(compareDomainMax(rows, [], null)).toBe(100);
     expect(compareDomainMax(rows, [130], null)).toBe(150);
     expect(compareDomainMax(rows, [], 150)).toBe(200);
+    // a compare family's larger value widens the scale so its bar can't overflow
+    const other = rows.map((r) => ({ ...r, value: r.value && { ...r.value, value: 130 } }));
+    expect(compareDomainMax(rows, [], null, [other])).toBe(150);
   });
 });
 

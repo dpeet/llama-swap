@@ -32,6 +32,9 @@ export const COMPARE_METRIC_LABELS: Record<CompareMetric, string> = {
   ttft_cold: "TTFT",
 };
 
+/** More bars per row stop being readable on a phone, so the comparison stops at this many extra families. */
+export const MAX_COMPARE_FAMILIES = 3;
+
 /** The family the hardware comparison opens on. */
 export const DEFAULT_COMPARE_FAMILY = "flash-next";
 
@@ -52,6 +55,8 @@ export interface ResultsFilters {
   compareMetric: CompareMetric;
   /** The host comparison's model family: its own state, not a table filter, so picking one never narrows the table. */
   compareFamily: string;
+  /** Extra families drawn beside compareFamily in each hardware row: unique, never compareFamily, at most MAX_COMPARE_FAMILIES. */
+  compareWith: string[];
   /** The typed "your number", kept as text so a cleared input stays empty. */
   yours: string;
 }
@@ -69,6 +74,7 @@ export function emptyResultsFilters(): ResultsFilters {
     search: "",
     compareMetric: "decode_short",
     compareFamily: DEFAULT_COMPARE_FAMILY,
+    compareWith: [],
     yours: "",
   };
 }
@@ -94,6 +100,10 @@ export function normalizeResultsFilters(raw: unknown): ResultsFilters {
   filters.comparability = oneOf(source.comparability, COMPARABILITY, filters.comparability);
   filters.status = oneOf(source.status, [...LANE_STATUSES, ""], "");
   filters.compareMetric = oneOf(source.compareMetric, COMPARE_METRICS, filters.compareMetric);
+  if (Array.isArray(source.compareWith)) {
+    const kept = source.compareWith.filter((f): f is string => typeof f === "string" && f !== "" && f !== filters.compareFamily);
+    filters.compareWith = [...new Set(kept)].slice(0, MAX_COMPARE_FAMILIES);
+  }
   if (typeof source.showSuperseded === "boolean") filters.showSuperseded = source.showSuperseded;
   return filters;
 }
@@ -111,6 +121,7 @@ const QUERY_KEYS = {
   search: "q",
   compareMetric: "compare",
   compareFamily: "compare-family",
+  compareWith: "compare-with",
   yours: "yours",
 } as const satisfies Record<keyof ResultsFilters, string>;
 
@@ -120,6 +131,10 @@ export function resultsFiltersToQuery(filters: ResultsFilters): string {
   const query = new URLSearchParams();
   for (const [field, key] of Object.entries(QUERY_KEYS) as [keyof ResultsFilters, string][]) {
     const value = filters[field];
+    if (Array.isArray(value)) {
+      if (value.length > 0) query.set(key, value.join(","));
+      continue;
+    }
     if (value === defaults[field]) continue;
     if (typeof value === "boolean") query.set(key, value ? "1" : "0");
     else if (value.trim() !== "") query.set(key, value);
@@ -134,7 +149,7 @@ export function resultsFiltersFromQuery(querystring: string | undefined): Result
   for (const [field, key] of Object.entries(QUERY_KEYS) as [keyof ResultsFilters, string][]) {
     const value = query.get(key);
     if (value === null) continue;
-    raw[field] = field === "showSuperseded" ? value === "1" : value;
+    raw[field] = field === "showSuperseded" ? value === "1" : field === "compareWith" ? value.split(",") : value;
   }
   return normalizeResultsFilters(raw);
 }
