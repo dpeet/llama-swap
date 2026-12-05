@@ -40,8 +40,8 @@ RUN CGO_ENABLED=0 GOOS=linux GOARCH=arm64 go build -tags embed_ui -buildvcs=fals
 # Debian (not alpine): the /ui Performance page's GPU section runs nvidia-smi,
 # injected by the NVIDIA container toolkit as a glibc binary that cannot run on
 # musl. On GB10, nvidia-smi reports utilization/temp/power but memory as N/A
-# (unified memory) — patch #2 fills the memory figure from system RAM +
-# per-process nvidia-smi. bookworm (not trixie) because Docker's apt repo
+# (unified memory), so the page charts no GPU memory there; the system Memory
+# chart is the shared pool. bookworm (not trixie) because Docker's apt repo
 # reliably publishes bookworm.
 FROM debian:12-slim
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl \
