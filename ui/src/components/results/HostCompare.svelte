@@ -14,7 +14,9 @@
     type ResultsFilters,
   } from "../../lib/resultsFilters";
   import {
+    COMPARE_COLORS,
     compareDomainMax,
+    compareLanes,
     familyRatio,
     hostRows,
     plainText,
@@ -46,6 +48,7 @@
   let yours = $derived(parseYours(filters.yours, info.unit));
   let invalid = $derived(filters.yours.trim() !== "" && yours === null);
   let compareWith = $derived(filters.compareWith);
+  let comparing = $derived(compareWith.length > 0);
   let rows = $derived(hostRows(data, family, metric));
   let otherRows = $derived(compareWith.map((f) => hostRows(data, f, metric)));
   let unusedFamilies = $derived(families.filter((f) => f !== family && !compareWith.includes(f)));
@@ -74,21 +77,20 @@
   // The expanded view is today's dot strip, on the comparison's family and metric only.
   let stripFilters = $derived({ ...emptyResultsFilters(), family, compareMetric: metric, yours: filters.yours });
   let points = $derived(comparePoints(data, stripFilters));
+  // With compare families the strip draws one lane per family on one scale; without, it is today's single strip.
+  let lanes = $derived(comparing ? compareLanes(data, stripFilters, compareWith) : undefined);
+  let totalPoints = $derived(lanes ? lanes.reduce((n, l) => n + l.points.length, 0) : points.length);
   let showAll = $state(false);
 
   // Bars run from zero on the scale the "show all" dot strip also uses, so yours sits at one x in both.
-  let domainMax = $derived(compareDomainMax(rows, points.map((p) => p.value), yours, otherRows));
+  let domainMax = $derived(compareDomainMax(rows, (lanes ? lanes.flatMap((l) => l.points) : points).map((p) => p.value), yours, otherRows));
   const pct = (value: number) => `${Math.min(100, (value / domainMax) * 100)}%`;
 
   // A range-only record's mean is its midpoint; print that one number, not the range, because the bar is one value.
   const show = (v: HostValue) =>
     v.measurement.range ? formatNumber(v.value, v.measurement.precision ?? 1) : formatMeasurement(v.measurement, { aggregate: "mean" });
 
-  // Each compare family after the primary gets the next color. chart-1 and chart-2 are skipped because chart-1 is
-  // the default theme's primary and chart-2 is a near-teal; 3-5 stay distinct from it in light and dark.
-  const COMPARE_COLORS = ["bg-chart-3", "bg-chart-4", "bg-chart-5"];
   const NO_COMPARE = "__none__";
-  const comparing = $derived(compareWith.length > 0);
 
   function setCompareFamily(next: string) {
     onchange({ compareFamily: next, compareWith: compareWith.filter((f) => f !== next) });
@@ -196,19 +198,18 @@
   </div>
   <!-- selected measured value and ratio -->
   <div class="min-w-0 py-1.5 pl-2 text-right @min-[30rem]:pl-3">
-    <div class="text-sm font-semibold tabular-nums {muted ? 'text-muted-foreground font-normal' : ''}">
-      {#if row.value}{show(row.value)}<span class="text-muted-foreground ml-1 hidden text-xs font-normal @min-[30rem]:inline">{info.unit}</span>{:else if row.config}—{/if}
+    <!-- Every line ends in the same fixed-width cell (the unit on the primary line, the ratio on a compare line), so
+         the numbers all end at one x. 2.75rem fits "tok/s" and "10.5×" at text-xs (about 2.1rem) plus the gap. -->
+    <div class="flex items-baseline justify-end text-sm font-semibold tabular-nums {muted ? 'text-muted-foreground font-normal' : ''}">
+      <span data-value-num>{#if row.value}{show(row.value)}{:else if row.config}—{/if}</span>
+      <span class="text-muted-foreground w-11 shrink-0 pl-1 text-right text-xs font-normal"><span class="hidden @min-[30rem]:inline">{row.value ? info.unit : ""}</span></span>
     </div>
     {#each others as other, i (compareWith[i])}
       {@const fr = other ? familyRatio(row, other) : null}
-      <div class="text-muted-foreground flex flex-wrap items-center justify-end gap-x-1 text-xs tabular-nums">
-        <span class="size-2 shrink-0 rounded-sm {COMPARE_COLORS[i]}" aria-hidden="true"></span>
-        {#if other?.value}
-          <span>{show(other.value)}</span>
-          <span>· {fr === null ? "—" : formatRatio(fr)}</span>
-        {:else}
-          —
-        {/if}
+      <div class="text-muted-foreground flex items-center justify-end text-xs whitespace-nowrap tabular-nums">
+        <span class="mr-1.5 size-2 shrink-0 rounded-sm {COMPARE_COLORS[i]}" aria-hidden="true"></span>
+        <span data-value-num>{#if other?.value}{show(other.value)}{:else}—{/if}</span>
+        <span class="w-11 shrink-0 pl-1 text-right">{other?.value ? (fr === null ? "—" : formatRatio(fr)) : ""}</span>
       </div>
     {/each}
     {#if r !== null}
@@ -346,14 +347,14 @@
       aria-controls="results-all-configs"
       onclick={() => (showAll = !showAll)}
     >
-      {showAll ? "Hide" : "Show"} all {points.length} configs
+      {showAll ? "Hide" : "Show"} all {totalPoints} configs
       <ChevronDown data-icon="inline-end" class="transition-transform group-aria-expanded/button:rotate-180" />
     </Button>
   </div>
 
   {#if showAll}
     <div id="results-all-configs" class="mt-3 border-t pt-3">
-      <CompareStrip {data} filters={stripFilters} {points} {families} {onchange} {onselect} embedded {domainMax} plotGrid={ROW_GRID} plotCell={TRACK_CELL} />
+      <CompareStrip {data} filters={stripFilters} {points} {lanes} {families} {onchange} {onselect} embedded {domainMax} plotGrid={ROW_GRID} plotCell={TRACK_CELL} />
     </div>
   {/if}
 </section>

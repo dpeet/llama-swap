@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { normalizeResults, type ResultsData } from "./results";
-import { compareDomainMax, familyRatio, hostRows, niceMax, rowRatio, shortConfigName } from "./resultsCompare";
+import { compareDomainMax, compareLanes, familyRatio, hostRows, niceMax, rowRatio, shortConfigName } from "./resultsCompare";
 import { comparePoints, emptyResultsFilters } from "./resultsFilters";
 
 function load(dir: string): ResultsData {
@@ -202,5 +202,20 @@ describe("comparison metadata normalization", () => {
     expect(data.comparisons["__proto__"].configs["flash-next"]).toBe("constructor");
     expect(data.comparisons["__proto__"].configs["27b"]).toBeUndefined();
     expect(data.rejected.some((r) => r.id === "__proto__/27b")).toBe(true);
+  });
+});
+
+describe("strip lanes", () => {
+  it("makes one lane per family, primary first, each from that family's comparable points", () => {
+    const filters = { ...emptyResultsFilters(), family: "flash-next" };
+    const lanes = compareLanes(trial, filters, ["27b"]);
+    expect(lanes.map((l) => l.family)).toEqual(["flash-next", "27b"]);
+    expect(lanes[0].points).toEqual(comparePoints(trial, filters));
+    expect(lanes[1].points).toEqual(comparePoints(trial, { ...filters, family: "27b" }));
+    expect(lanes[1].points.length).toBeGreaterThan(0);
+  });
+
+  it("is a single lane with no compare families", () => {
+    expect(compareLanes(trial, { ...emptyResultsFilters(), family: "27b" }, []).map((l) => l.family)).toEqual(["27b"]);
   });
 });
