@@ -41,6 +41,7 @@ export const METRICS: Record<string, MetricInfo> = {
   bk_warm_ttft_p90_s: { label: "Benchkit warm-turn TTFT p90", unit: "s", higherIsBetter: false },
   bk_first_turn_ttft_p50_s: { label: "Benchkit first-turn TTFT p50", unit: "s", higherIsBetter: false },
   bk_session_wall_p50_s: { label: "Benchkit session wall time p50", unit: "s", higherIsBetter: false },
+  bk_session_wall_s: { label: "Benchkit session wall time", unit: "s", higherIsBetter: false },
   bk_session_output_tokens: { label: "Benchkit session output tokens", unit: "tokens", higherIsBetter: false },
   bk_cached_share_p50: { label: "Benchkit cached prompt share p50", unit: "ratio", higherIsBetter: true },
   decode_short: { label: "Short decode", unit: "tok/s", higherIsBetter: true },

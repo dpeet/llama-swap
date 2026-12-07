@@ -30,6 +30,7 @@ export const COMPARE_METRICS = [
   "bk_ttft_s",
   "bk_warm_ttft_p50_s",
   "bk_session_wall_p50_s",
+  "bk_session_wall_s",
   "bk_output_throughput_tps",
 ] as const;
 export type CompareMetric = (typeof COMPARE_METRICS)[number];
@@ -42,6 +43,7 @@ export const COMPARE_METRIC_LABELS: Record<CompareMetric, string> = {
   bk_ttft_s: "Time to first token",
   bk_warm_ttft_p50_s: "Warm agent-turn TTFT",
   bk_session_wall_p50_s: "Agent replay time",
+  bk_session_wall_s: "Agent replay time",
   bk_output_throughput_tps: "Output throughput (all streams)",
 };
 

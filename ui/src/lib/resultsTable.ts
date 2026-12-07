@@ -15,6 +15,7 @@ import {
   type Measurement,
   type ResultsData,
 } from "./results";
+import { metricPrecision } from "./speedCard";
 
 export interface ColumnDef {
   id: string;
@@ -157,7 +158,8 @@ export function cellEntries(row: ResultRow, metric: string): CellEntry[] {
   const list = row.byMetric.get(metric) ?? [];
   return list.map((measurement) => ({
     measurement,
-    text: formatMeasurement(measurement),
+    // A benchkit row stored without a precision printed every digit ("0.42009145207703114"); round it per unit.
+    text: formatMeasurement(measurement, { precision: isFixedHarness(measurement) && measurement.precision === undefined ? metricPrecision(measurement.metric, measurement.unit) : undefined }),
     qualifier: qualifierOf(measurement, list.length > 1),
   }));
 }

@@ -54,7 +54,7 @@
           {#if config}
             <button
               type="button"
-              class="text-muted-foreground hover:text-foreground focus-visible:ring-ring block max-w-full cursor-pointer truncate rounded-sm text-left text-xs outline-none hover:underline focus-visible:ring-2"
+              class="text-muted-foreground hover:text-foreground focus-visible:ring-ring line-clamp-2 max-w-full cursor-pointer rounded-sm text-left text-xs outline-none hover:underline focus-visible:ring-2"
               title="{plainText(config.label)}. Open its measurements."
               onclick={() => onselect(config.id)}
             >
@@ -72,12 +72,12 @@
               <div class="flex items-baseline gap-1 tabular-nums">
                 <span class="text-lg leading-tight font-semibold" data-value-num>{cell.text}</span>
                 <span class="text-muted-foreground text-xs">{cell.unit}</span>
-                {#if cell.n !== null}<span class="text-muted-foreground ml-auto text-xs" title="runs the median rests on">n={cell.n}</span>{/if}
               </div>
               <div class="bg-muted mt-1 h-1.5 rounded-full" aria-hidden="true">
                 <div class="bg-primary h-full rounded-full" style:width="{Math.max(2, (cell.bar ?? 0) * 100)}%"></div>
               </div>
               <div class="text-muted-foreground mt-1 flex flex-wrap items-baseline gap-x-2 text-xs tabular-nums">
+                {#if cell.n !== null}<span title="runs the median rests on">n={cell.n}</span>{/if}
                 {#if row !== lead && cell.speedVsLead !== null}
                   <span class="text-foreground font-medium">{formatRatio(cell.speedVsLead)} {lead.label}</span>
                 {/if}
@@ -86,7 +86,7 @@
               </div>
             {:else}
               <div class="text-muted-foreground text-sm">not measured</div>
-              {#if row.newestDate}<div class="text-muted-foreground mt-0.5 text-xs">newest row {row.newestDate}</div>{/if}
+              {#if row.newestDate}<div class="text-muted-foreground mt-0.5 text-xs">newest row <span class="whitespace-nowrap">{row.newestDate}</span></div>{/if}
             {/if}
           </div>
         {/each}
