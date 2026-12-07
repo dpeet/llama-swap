@@ -1,6 +1,7 @@
 // Recorded benchmark references, one explicitly selected config per hardware class and family.
 // Serving status, lane defaults and physical node inventory never choose a benchmark reference.
 import { aggregateNumber, comparisonMeasurement, ratio, type Config, type Host, type Measurement, type ResultsData } from "./results";
+import { medianOf, pinForMetric, pinnedMeasurement } from "./speedCard";
 import { comparePoints, type ComparePoint, type ResultsFilters } from "./resultsFilters";
 
 // Each compare family after the primary gets the next color. chart-1 and chart-2 are skipped because chart-1 is
@@ -30,12 +31,17 @@ export interface HostRow {
   status: "measured" | "no-value" | "not-selected";
 }
 
+/**
+ * One row per hardware class for one metric. A family with a speed card and a slot for `metric` reads the slot's
+ * pinned cell and its median, the same number the card shows; any other family or metric keeps the policy pick and mean.
+ */
 export function hostRows(data: ResultsData, family: string, metric: string): HostRow[] {
+  const pin = pinForMetric(data, family, metric);
   return Object.values(data.comparisons).map((row) => {
     const configId = row.configs[family];
     const config = configId ? (data.configs[configId] ?? null) : null;
-    const measurement = config ? comparisonMeasurement(data, config, metric) : null;
-    const number = measurement ? aggregateNumber(measurement, "mean") : null;
+    const measurement = config ? (pin ? pinnedMeasurement(data, config, pin, metric) : comparisonMeasurement(data, config, metric)) : null;
+    const number = measurement ? (pin ? (medianOf(measurement)?.value ?? null) : aggregateNumber(measurement, "mean")) : null;
     const value = config && measurement && number !== null ? { config, measurement, value: number } : null;
     return {
       key: row.id,

@@ -41,6 +41,7 @@ export const METRICS: Record<string, MetricInfo> = {
   bk_warm_ttft_p90_s: { label: "Benchkit warm-turn TTFT p90", unit: "s", higherIsBetter: false },
   bk_first_turn_ttft_p50_s: { label: "Benchkit first-turn TTFT p50", unit: "s", higherIsBetter: false },
   bk_session_wall_p50_s: { label: "Benchkit session wall time p50", unit: "s", higherIsBetter: false },
+  bk_session_output_tokens: { label: "Benchkit session output tokens", unit: "tokens", higherIsBetter: false },
   bk_cached_share_p50: { label: "Benchkit cached prompt share p50", unit: "ratio", higherIsBetter: true },
   decode_short: { label: "Short decode", unit: "tok/s", higherIsBetter: true },
   decode_balanced: { label: "Balanced decode", unit: "tok/s", higherIsBetter: true },
@@ -153,8 +154,23 @@ export interface Comparison {
 
 export interface ComparisonConditions {
   thinking_measured: boolean;
+  /** Comparable harness for this family; the page-wide FIXED_HARNESS when absent. */
+  harness?: string;
   campaign?: string;
   conditions?: Conditions;
+  /** Speed-card slots in display order; a family without it keeps the one-metric comparison. */
+  card?: Record<string, CardPin>;
+}
+
+/** One speed-card slot: the metric, the measurement conditions that pin it to one benchkit cell, and how to read it. */
+export interface CardPin {
+  label: string;
+  metric: string;
+  /** Extra metrics shown beside the headline number, measured under the same pin. */
+  details: string[];
+  better: "higher" | "lower";
+  thinking_measured: boolean;
+  conditions: Conditions;
 }
 
 export interface Caveat {
@@ -440,6 +456,7 @@ function positiveInt(value: unknown): number | undefined {
 const POLICY_CONDITION_READERS: Record<string, (value: unknown) => ConditionValue | undefined> = {
   reasoning_effort: conditionEnum(["low", "medium", "high", "xhigh"]),
   profile: str,
+  cell: str,
   workload: str,
   cache_state: conditionEnum(["cold", "warm"]),
   cold_verified: bool,
@@ -452,13 +469,30 @@ const POLICY_CONDITION_READERS: Record<string, (value: unknown) => ConditionValu
 const MEASUREMENT_INTEGER_CONDITIONS = new Set(["prompt_tokens", "output_tokens", "frames", "context", "items"]);
 
 function coerceComparisonConditions(_id: string, v: Obj): ComparisonConditions {
-  if (Object.keys(v).some((key) => !["thinking_measured", "campaign", "conditions"].includes(key))) {
+  if (Object.keys(v).some((key) => !["thinking_measured", "harness", "campaign", "conditions", "card"].includes(key))) {
     throw new Reject("unknown condition key");
   }
   const out: ComparisonConditions = { thinking_measured: need(bool(v.thinking_measured), "thinking_measured") };
+  if (v.harness !== undefined) out.harness = need(str(v.harness), "harness");
   if (v.campaign !== undefined) out.campaign = need(str(v.campaign), "campaign");
   if (v.conditions !== undefined) out.conditions = coerceConditions(v.conditions, true);
+  if (v.card !== undefined) {
+    if (!isObj(v.card) || Object.keys(v.card).length === 0) throw new Reject("card must be a non-empty object");
+    out.card = Object.fromEntries(Object.entries(v.card).map(([slot, pin]) => [slot, coerceCardPin(slot, pin)]));
+  }
   return out;
+}
+
+function coerceCardPin(slot: string, v: unknown): CardPin {
+  if (!isObj(v)) throw new Reject(`card.${slot} must be an object`);
+  return {
+    label: need(str(v.label), `card.${slot}.label`),
+    metric: need(str(v.metric), `card.${slot}.metric`),
+    details: v.details === undefined ? [] : strList(v.details),
+    better: need(conditionEnum(["higher", "lower"])(v.better), `card.${slot}.better`) as "higher" | "lower",
+    thinking_measured: need(bool(v.thinking_measured), `card.${slot}.thinking_measured`),
+    conditions: coerceConditions(v.conditions, true),
+  };
 }
 
 function coerceCaveat(id: string, v: Obj): Caveat {
@@ -702,19 +736,37 @@ function conditionMatches(actual: ConditionValue | undefined, expected: Conditio
   return Array.isArray(actual) && actual.length === expected.length && expected.every((item, i) => item === actual[i]);
 }
 
+/** What a measurement must satisfy to be comparable: the family policy, or one speed-card pin under it. */
+export interface MatchSpec {
+  harness: string;
+  thinking_measured: boolean;
+  campaign?: string;
+  conditions?: Conditions;
+}
+
+/** True when `m` is a live (not superseded) `metric` row of `configId` that satisfies `spec`. */
+export function matches(m: Measurement, configId: string, metric: string, spec: MatchSpec): boolean {
+  if (m.config !== configId || m.metric !== metric || m.harness !== spec.harness || m.superseded_by !== undefined) return false;
+  if (m.thinking_measured !== spec.thinking_measured || (spec.campaign !== undefined && m.campaign !== spec.campaign)) return false;
+  return !spec.conditions || Object.entries(spec.conditions).every(([key, value]) => conditionMatches(m.conditions[key], value));
+}
+
+/** The comparison tie rule: newest date, then the larger id (codepoint order). */
+export function pickNewest(candidates: Measurement[]): Measurement | null {
+  let picked: Measurement | null = null;
+  for (const m of candidates) {
+    const byDate = picked ? byCodepoint(m.date ?? "", picked.date ?? "") : 1;
+    if (!picked || byDate > 0 || (byDate === 0 && byCodepoint(m.id, picked.id) > 0)) picked = m;
+  }
+  return picked;
+}
+
 /** One comparable observation per config: declared family policy, benchkit harness, newest date then id. */
 export function comparisonMeasurement(data: ResultsData, config: Config, metric: string): Measurement | null {
   const policy = data.comparison_conditions[config.family];
   if (!policy) return null;
-  let picked: Measurement | null = null;
-  for (const m of data.measurements) {
-    if (m.config !== config.id || m.metric !== metric || !isFixedHarness(m) || m.superseded_by !== undefined) continue;
-    if (m.thinking_measured !== policy.thinking_measured || (policy.campaign !== undefined && m.campaign !== policy.campaign)) continue;
-    if (policy.conditions && Object.entries(policy.conditions).some(([key, value]) => !conditionMatches(m.conditions[key], value))) continue;
-    if (!picked || byCodepoint(m.date ?? "", picked.date ?? "") > 0 ||
-      (byCodepoint(m.date ?? "", picked.date ?? "") === 0 && byCodepoint(m.id, picked.id) > 0)) picked = m;
-  }
-  return picked;
+  const spec: MatchSpec = { ...policy, harness: policy.harness ?? FIXED_HARNESS };
+  return pickNewest(data.measurements.filter((m) => matches(m, config.id, metric, spec)));
 }
 
 /** Configs with no deployment lane are historical experiments, not a fourth lifecycle status. */
@@ -794,7 +846,7 @@ export function formatNumber(value: number, precision?: number): string {
 
 /**
  * formatMeasurement is render.py format_value: one measurement under a display
- * spec (runs, mean, range, min, max, run:<n>). The spec's precision wins, else
+ * spec (runs, mean, median, range, min, max, run:<n>). The spec's precision wins, else
  * the measurement's recorded precision, else each value as recorded. With a
  * `view`, that view's per-measurement `display` override is applied on top, as
  * render.py's metric_cell does. Returns "—" for a run:<n> past the last run
@@ -827,6 +879,13 @@ export function formatMeasurement(m: Measurement, spec: DisplaySpec = {}, view?:
   }
   if (agg === "min") return approx + formatDec(lo, precision);
   if (agg === "max") return approx + formatDec(hi, precision);
+  if (agg === "median") {
+    const mid = sorted.length >> 1;
+    if (sorted.length % 2) return approx + formatDec(sorted[mid], precision);
+    const scale = Math.max(sorted[mid - 1].scale, sorted[mid].scale);
+    const places = precision ?? scale + 1;
+    return approx + formatScaled(roundRational(rescale(sorted[mid - 1], scale) + rescale(sorted[mid], scale), 2n * 10n ** BigInt(scale), places), places);
+  }
   const n = Number(agg.slice("run:".length));
   if (!Number.isInteger(n) || n < 1 || n > runs.length) return "—";
   return approx + formatDec(runs[n - 1], precision);
@@ -841,7 +900,7 @@ function compareDec(a: Dec, b: Dec): number {
 
 /**
  * aggregateNumber is render.py aggregate_value as a float, for plotting, sorting
- * and ratios: the mean of the runs (a range's midpoint), min, max or run:<n>.
+ * and ratios: the mean of the runs (a range's midpoint), median, min, max or run:<n>.
  * null when the aggregate doesn't apply.
  */
 export function aggregateNumber(m: Measurement, agg: Aggregate = "mean"): number | null {
@@ -852,6 +911,11 @@ export function aggregateNumber(m: Measurement, agg: Aggregate = "mean"): number
   }
   if (agg === "min") return Math.min(...values);
   if (agg === "max") return Math.max(...values);
+  if (agg === "median") {
+    const sorted = [...values].sort((a, b) => a - b);
+    const mid = sorted.length >> 1;
+    return sorted.length % 2 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;
+  }
   if (agg.startsWith("run:") && m.runs) {
     const n = Number(agg.slice("run:".length));
     return n >= 1 && n <= m.runs.length ? m.runs[n - 1] : null;

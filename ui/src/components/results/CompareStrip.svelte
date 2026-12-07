@@ -1,5 +1,6 @@
 <script lang="ts">
   import { formatMeasurement, formatNumber, formatRatio, metricInfo, type ResultsData } from "../../lib/results";
+  import { metricPrecision } from "../../lib/speedCard";
   import {
     COMPARE_METRIC_LABELS,
     COMPARE_METRICS,
@@ -49,6 +50,7 @@
 
   const ALL = "__all__";
   let info = $derived(metricInfo(filters.compareMetric));
+  let precision = $derived(metricPrecision(filters.compareMetric, info.unit));
   let yours = $derived(parseYours(filters.yours, info.unit));
   let ratios = $derived(compareRatios(points, yours));
   let allPoints = $derived(lanes ? lanes.flatMap((l) => l.points) : points);
@@ -111,7 +113,7 @@
 
   // Value labels for the highlighted dots sit above the tallest stack under the label's own width, so no dot
   // covers them; a label that would overlap an earlier one moves up a line at a time (its lane).
-  const labelText = (p: ComparePoint) => formatMeasurement(p.measurement, { aggregate: "mean" });
+  const labelText = (p: ComparePoint) => formatMeasurement(p.measurement, { aggregate: "mean", precision });
   const labelWidth = (text: string) => text.length * 6.5 + 4; // 11px tabular digits run ~6.3px each
   function placeLabels(placed: ReturnType<typeof placeDots>, nearestRg: ComparePoint | null) {
     const out: { point: ComparePoint; px: number; text: string; lane: number; rise: number; left: number; right: number }[] = [];
@@ -169,7 +171,7 @@
 
   function pointTitle(p: ComparePoint): string {
     const host = data.hosts[p.config.host]?.label ?? p.config.host;
-    return `${plainText(p.config.label)} · ${host}\n${formatMeasurement(p.measurement, { aggregate: "mean" })} ${info.unit} (mean of ${formatMeasurement(p.measurement)})`;
+    return `${plainText(p.config.label)} · ${host}\n${formatMeasurement(p.measurement, { aggregate: "mean", precision })} ${info.unit} (mean of ${formatMeasurement(p.measurement)})`;
   }
 
   function onDotKey(event: KeyboardEvent, id: string): void {
@@ -307,7 +309,7 @@
           <g
             role="button"
             tabindex="0"
-            aria-label="{plainText(point.config.label)}, {formatMeasurement(point.measurement, { aggregate: 'mean' })} {info.unit}"
+            aria-label="{plainText(point.config.label)}, {formatMeasurement(point.measurement, { aggregate: 'mean', precision })} {info.unit}"
             class="group cursor-pointer outline-none"
             onclick={() => onselect(point.config.id)}
             onkeydown={(e) => onDotKey(e, point.config.id)}

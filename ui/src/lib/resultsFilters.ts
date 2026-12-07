@@ -22,14 +22,27 @@ export const COMPARABILITY = ["fixed", "all"] as const;
 export type Comparability = (typeof COMPARABILITY)[number];
 
 /** The compare strip's metrics: the numbers people quote (owner's job, plan D8). */
-export const COMPARE_METRICS = ["bk_decode_legacy_tps", "bk_tpot_s", "bk_agg_decode_tps", "bk_client_prompt_rate", "bk_ttft_s"] as const;
+export const COMPARE_METRICS = [
+  "bk_decode_legacy_tps",
+  "bk_tpot_s",
+  "bk_agg_decode_tps",
+  "bk_client_prompt_rate",
+  "bk_ttft_s",
+  "bk_warm_ttft_p50_s",
+  "bk_session_wall_p50_s",
+  "bk_output_throughput_tps",
+] as const;
 export type CompareMetric = (typeof COMPARE_METRICS)[number];
+/** Plain labels for the picker; a family with a speed card shows its own slot labels instead (see speedCard.ts). */
 export const COMPARE_METRIC_LABELS: Record<CompareMetric, string> = {
-  bk_decode_legacy_tps: "Legacy-parity decode",
+  bk_decode_legacy_tps: "Decode speed",
   bk_tpot_s: "Time per output token",
-  bk_agg_decode_tps: "Aggregate decode",
-  bk_client_prompt_rate: "Client prompt rate",
-  bk_ttft_s: "TTFT",
+  bk_agg_decode_tps: "Aggregate decode (all streams)",
+  bk_client_prompt_rate: "Prefill speed",
+  bk_ttft_s: "Time to first token",
+  bk_warm_ttft_p50_s: "Warm agent-turn TTFT",
+  bk_session_wall_p50_s: "Agent replay time",
+  bk_output_throughput_tps: "Output throughput (all streams)",
 };
 
 /** More bars per row stop being readable on a phone, so the comparison stops at this many extra families. */

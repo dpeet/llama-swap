@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount, untrack } from "svelte";
   import { ChevronDown } from "@lucide/svelte";
-  import { FIXED_HARNESS, formatMeasurement, formatNumber, formatRatio, isFixedHarness, metricInfo, type ResultsData } from "../../lib/results";
+  import { FIXED_HARNESS, formatNumber, formatRatio, isFixedHarness, metricInfo, type ResultsData } from "../../lib/results";
   import {
     COMPARE_METRIC_LABELS,
     COMPARE_METRICS,
@@ -24,6 +24,8 @@
     type HostRow,
     type HostValue,
   } from "../../lib/resultsCompare";
+  import { cardPins, metricPrecision, pinForMetric, speedCard } from "../../lib/speedCard";
+  import SpeedCard from "./SpeedCard.svelte";
   import { IsMobile } from "$lib/hooks/is-mobile.svelte.js";
   import { Button } from "$lib/components/ui/button/index.js";
   import { Input } from "$lib/components/ui/input/index.js";
@@ -56,6 +58,14 @@
   let allUnmeasured = $derived(rows.every((r) => r.status === "not-selected"));
   let isTime = $derived(info.unit === "s");
   let policy = $derived(data.comparison_conditions[family]);
+  let card = $derived(speedCard(data, family));
+  let slotPin = $derived(pinForMetric(data, family, metric));
+  // A card family offers its slots' metrics under the slots' own names; any other family keeps the full list.
+  let metricOptions = $derived(
+    cardPins(data, family).length > 0
+      ? cardPins(data, family).map(([, pin]) => ({ id: pin.metric as CompareMetric, label: pin.label }))
+      : COMPARE_METRICS.map((m) => ({ id: m, label: COMPARE_METRIC_LABELS[m] })),
+  );
   let hasBenchkit = $derived(data.measurements.some(isFixedHarness));
 
   // The input keeps what was typed ("150ms"); the URL gets it in the metric's unit ("0.15"). A URL change
@@ -87,9 +97,9 @@
   let domainMax = $derived(compareDomainMax(rows, (lanes ? lanes.flatMap((l) => l.points) : points).map((p) => p.value), yours, otherRows));
   const pct = (value: number) => `${Math.min(100, (value / domainMax) * 100)}%`;
 
-  // A range-only record's mean is its midpoint; print that one number, not the range, because the bar is one value.
-  const show = (v: HostValue) =>
-    v.measurement.range ? formatNumber(v.value, v.measurement.precision ?? 1) : formatMeasurement(v.measurement, { aggregate: "mean" });
+  // The row's number (mean, or the slot's median) rounded per unit, because the unrounded mean ran to 13 digits.
+  // A range-only record's value is its midpoint; the bar is one value, so one number is printed, not the range.
+  const show = (v: HostValue) => formatNumber(v.value, metricPrecision(metric, info.unit));
 
   const NO_COMPARE = "__none__";
 
@@ -219,6 +229,10 @@
   </div>
 {/snippet}
 
+{#if card}
+  <SpeedCard {card} {onselect} />
+{/if}
+
 <section class="@container rounded-lg border p-3 sm:p-4" aria-label="Compare a number with each hardware class">
   <div class="flex flex-wrap items-end gap-3">
     <div class="space-y-1">
@@ -241,10 +255,10 @@
     <div class="space-y-1">
       <label class="text-muted-foreground text-xs" for="results-compare-metric">Metric</label>
       <Select.Root type="single" value={metric} onValueChange={(v) => v && setMetric(v as CompareMetric)}>
-        <Select.Trigger id="results-compare-metric" class="w-48">{COMPARE_METRIC_LABELS[metric]}</Select.Trigger>
+        <Select.Trigger id="results-compare-metric" class="w-64 max-w-full"><span class="truncate">{slotPin?.label ?? COMPARE_METRIC_LABELS[metric]}</span></Select.Trigger>
         <Select.Content>
-          {#each COMPARE_METRICS as m (m)}
-            <Select.Item value={m}>{COMPARE_METRIC_LABELS[m]}</Select.Item>
+          {#each metricOptions as m (m.id)}
+            <Select.Item value={m.id}>{m.label}</Select.Item>
           {/each}
         </Select.Content>
       </Select.Root>
@@ -340,7 +354,7 @@
   </ul>
 
   <div class="text-muted-foreground mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-    <span>Mean of recorded {FIXED_HARNESS} runs{#if policy}, {policy.thinking_measured ? "thinking on" : "thinking off"}{#if policy.conditions?.reasoning_effort}, {policy.conditions.reasoning_effort} reasoning{/if}{/if}. Open a configuration for measurement details.</span>
+    <span>{slotPin ? "Median" : "Mean"} of recorded {FIXED_HARNESS} runs{#if slotPin}, pinned to {slotPin.conditions.cell ?? "one cell"}{/if}{#if policy && !slotPin}, {policy.thinking_measured ? "thinking on" : "thinking off"}{#if policy.conditions?.reasoning_effort}, {policy.conditions.reasoning_effort} reasoning{/if}{/if}. Open a configuration for measurement details.</span>
     {#if !info.higherIsBetter}<span>Lower is better.</span>{/if}
     <Button
       variant="ghost"
