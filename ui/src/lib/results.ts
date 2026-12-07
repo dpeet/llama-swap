@@ -9,17 +9,39 @@
 /** Lists the schema enumerates today. Values outside them are kept (the schema grows), only labelled raw. */
 export const LANE_STATUSES = ["default", "available", "historical"] as const;
 /** The comparable harness (plan D5): the page shows only these by default. */
-export const FIXED_HARNESS = "fixed-2026-09-27";
+export const FIXED_HARNESS = "benchkit-1";
 
 export interface MetricInfo {
   label: string;
   unit: string;
-  /** False for times (TTFT), where a smaller number is better. */
+  /** False for metrics where a smaller number is better. */
   higherIsBetter: boolean;
 }
 
 /** Copied from schema.json `x-metrics`. A metric missing here still loads, labelled by its id. */
 export const METRICS: Record<string, MetricInfo> = {
+  bk_quality_accuracy: { label: "Benchkit quality accuracy", unit: "ratio", higherIsBetter: true },
+  bk_quality_censoring_rate: { label: "Benchkit quality censoring rate", unit: "ratio", higherIsBetter: false },
+  bk_quality_token_efficiency_ratio: { label: "Benchkit candidate/baseline token ratio", unit: "ratio", higherIsBetter: false },
+  bk_image_ttft_s: { label: "Benchkit image-request TTFT", unit: "s", higherIsBetter: false },
+  bk_image_decode_tps: { label: "Benchkit image-request legacy decode", unit: "tok/s", higherIsBetter: true },
+  bk_image_json_valid_rate: { label: "Benchkit image-request valid JSON rate", unit: "ratio", higherIsBetter: true },
+  bk_ttft_s: { label: "Benchkit time to first token", unit: "s", higherIsBetter: false },
+  bk_tpot_s: { label: "Benchkit time per output token", unit: "s", higherIsBetter: false },
+  bk_decode_legacy_tps: { label: "Benchkit legacy-parity decode", unit: "tok/s", higherIsBetter: true },
+  bk_agg_decode_tps: { label: "Benchkit aggregate completion tokens per batch wall time", unit: "tok/s", higherIsBetter: true },
+  bk_client_prompt_rate: { label: "Benchkit prompt tokens per client TTFT", unit: "tok/s", higherIsBetter: true },
+  bk_output_throughput_tps: { label: "Benchkit batch-wall output throughput", unit: "tok/s", higherIsBetter: true },
+  bk_all_streams_decoding_tps: { label: "Benchkit all-streams-decoding throughput", unit: "tok/s", higherIsBetter: true },
+  bk_spec_accept_length: { label: "Benchkit content acceptance length", unit: "tokens/step", higherIsBetter: true },
+  bk_spec_ms_per_verify_step: { label: "Benchkit content milliseconds per verify step", unit: "ms/step", higherIsBetter: false },
+  bk_cold_fixed_cost_s: { label: "Benchkit cold prefill fixed cost", unit: "s", higherIsBetter: false },
+  bk_cold_marginal_tps: { label: "Benchkit cold prefill marginal rate", unit: "tok/s", higherIsBetter: true },
+  bk_warm_ttft_p50_s: { label: "Benchkit warm-turn TTFT p50", unit: "s", higherIsBetter: false },
+  bk_warm_ttft_p90_s: { label: "Benchkit warm-turn TTFT p90", unit: "s", higherIsBetter: false },
+  bk_first_turn_ttft_p50_s: { label: "Benchkit first-turn TTFT p50", unit: "s", higherIsBetter: false },
+  bk_session_wall_p50_s: { label: "Benchkit session wall time p50", unit: "s", higherIsBetter: false },
+  bk_cached_share_p50: { label: "Benchkit cached prompt share p50", unit: "ratio", higherIsBetter: true },
   decode_short: { label: "Short decode", unit: "tok/s", higherIsBetter: true },
   decode_balanced: { label: "Balanced decode", unit: "tok/s", higherIsBetter: true },
   decode_4stream: { label: "4-stream aggregate", unit: "tok/s", higherIsBetter: true },
@@ -132,7 +154,7 @@ export interface Comparison {
 export interface ComparisonConditions {
   thinking_measured: boolean;
   campaign?: string;
-  conditions?: { reasoning_effort: string };
+  conditions?: Conditions;
 }
 
 export interface Caveat {
@@ -158,7 +180,16 @@ export interface DisplaySpec {
   approx_prefix?: boolean;
 }
 
+type ConditionValue = number | string | boolean | string[];
+
 export interface Conditions {
+  [key: string]: ConditionValue | undefined;
+  profile?: string;
+  workload?: string;
+  cache_state?: string;
+  cold_verified?: boolean;
+  spec_status?: string;
+  capabilities_used?: string[];
   prompt_tokens?: number;
   output_tokens?: number;
   frames?: number;
@@ -393,7 +424,32 @@ function coerceComparison(id: string, v: Obj): Comparison {
   return { id, label: need(str(v.label), "label"), gpu: need(str(v.gpu), "gpu"), configs: strMap(v.configs) };
 }
 
-const REASONING_EFFORTS = ["low", "medium", "high", "xhigh"];
+function conditionEnum(allowed: readonly string[]): (value: unknown) => string | undefined {
+  return (value) => typeof value === "string" && allowed.includes(value) ? value : undefined;
+}
+
+function conditionStringArray(value: unknown): string[] | undefined {
+  return Array.isArray(value) && value.every((item) => str(item) !== undefined) ? [...value] : undefined;
+}
+
+function positiveInt(value: unknown): number | undefined {
+  const n = int(value);
+  return n !== undefined && n > 0 ? n : undefined;
+}
+
+const POLICY_CONDITION_READERS: Record<string, (value: unknown) => ConditionValue | undefined> = {
+  reasoning_effort: conditionEnum(["low", "medium", "high", "xhigh"]),
+  profile: str,
+  workload: str,
+  cache_state: conditionEnum(["cold", "warm"]),
+  cold_verified: bool,
+  spec_status: conditionEnum(["ok", "unverified", "unreconciled"]),
+  capabilities_used: conditionStringArray,
+  concurrency: positiveInt,
+  max_tokens: positiveInt,
+};
+
+const MEASUREMENT_INTEGER_CONDITIONS = new Set(["prompt_tokens", "output_tokens", "frames", "context", "items"]);
 
 function coerceComparisonConditions(_id: string, v: Obj): ComparisonConditions {
   if (Object.keys(v).some((key) => !["thinking_measured", "campaign", "conditions"].includes(key))) {
@@ -401,14 +457,7 @@ function coerceComparisonConditions(_id: string, v: Obj): ComparisonConditions {
   }
   const out: ComparisonConditions = { thinking_measured: need(bool(v.thinking_measured), "thinking_measured") };
   if (v.campaign !== undefined) out.campaign = need(str(v.campaign), "campaign");
-  if (v.conditions !== undefined) {
-    if (!isObj(v.conditions) || Object.keys(v.conditions).some((key) => key !== "reasoning_effort")) {
-      throw new Reject("invalid nested conditions");
-    }
-    const effort = need(str(v.conditions.reasoning_effort), "reasoning_effort");
-    if (!REASONING_EFFORTS.includes(effort)) throw new Reject("invalid reasoning_effort");
-    out.conditions = { reasoning_effort: effort };
-  }
+  if (v.conditions !== undefined) out.conditions = coerceConditions(v.conditions, true);
   return out;
 }
 
@@ -438,15 +487,19 @@ function coerceNumbers(value: unknown, field: string): number[] {
   return out as number[];
 }
 
-function coerceConditions(value: unknown): Conditions {
-  const out: Conditions = {};
-  if (!isObj(value)) return out;
-  for (const key of ["prompt_tokens", "output_tokens", "frames", "context", "concurrency", "items", "max_tokens"] as const) {
-    const n = int(value[key]);
-    if (n !== undefined) out[key] = n;
+function coerceConditions(value: unknown, policy = false): Conditions {
+  const out: Conditions = Object.create(null);
+  const entries = isObj(value) ? Object.entries(value) : [];
+  if (policy && entries.length === 0) throw new Reject("invalid nested conditions");
+  for (const [key, raw] of entries) {
+    const read = Object.hasOwn(POLICY_CONDITION_READERS, key) ? POLICY_CONDITION_READERS[key] : undefined;
+    if (policy) {
+      out[key] = need(read?.(raw), `conditions.${key}`);
+    } else {
+      const parsed = read ? read(raw) : MEASUREMENT_INTEGER_CONDITIONS.has(key) ? int(raw) : str(raw) ?? bool(raw) ?? int(raw) ?? conditionStringArray(raw);
+      if (parsed !== undefined) out[key] = parsed;
+    }
   }
-  const effort = str(value.reasoning_effort);
-  if (effort !== undefined) out.reasoning_effort = effort;
   return out;
 }
 
@@ -644,7 +697,12 @@ export function normalizeResults(catalog: unknown, jsonlText: string): ResultsDa
   };
 }
 
-/** One comparable observation per config: declared family policy, fixed benchmark, newest date then id. */
+function conditionMatches(actual: ConditionValue | undefined, expected: ConditionValue | undefined): boolean {
+  if (!Array.isArray(expected)) return actual === expected;
+  return Array.isArray(actual) && actual.length === expected.length && expected.every((item, i) => item === actual[i]);
+}
+
+/** One comparable observation per config: declared family policy, benchkit harness, newest date then id. */
 export function comparisonMeasurement(data: ResultsData, config: Config, metric: string): Measurement | null {
   const policy = data.comparison_conditions[config.family];
   if (!policy) return null;
@@ -652,7 +710,7 @@ export function comparisonMeasurement(data: ResultsData, config: Config, metric:
   for (const m of data.measurements) {
     if (m.config !== config.id || m.metric !== metric || !isFixedHarness(m) || m.superseded_by !== undefined) continue;
     if (m.thinking_measured !== policy.thinking_measured || (policy.campaign !== undefined && m.campaign !== policy.campaign)) continue;
-    if (policy.conditions && Object.entries(policy.conditions).some(([key, value]) => m.conditions[key as keyof Conditions] !== value)) continue;
+    if (policy.conditions && Object.entries(policy.conditions).some(([key, value]) => !conditionMatches(m.conditions[key], value))) continue;
     if (!picked || byCodepoint(m.date ?? "", picked.date ?? "") > 0 ||
       (byCodepoint(m.date ?? "", picked.date ?? "") === 0 && byCodepoint(m.id, picked.id) > 0)) picked = m;
   }
@@ -854,10 +912,10 @@ export function isFixedHarness(m: Measurement): boolean {
   return m.harness === FIXED_HARNESS;
 }
 
-/** A short harness badge label: "fixed" for the comparable harness, else the harness id. */
+/** A short harness badge label: "benchkit" for the comparable harness, else the harness id. */
 export function harnessLabel(harness: string | undefined): string {
   if (harness === undefined) return "harness unrecorded";
-  return harness === FIXED_HARNESS ? "fixed" : harness;
+  return harness === FIXED_HARNESS ? "benchkit" : harness;
 }
 
 /** Measurements whose superseded_by points at one of `ids` (a config's predecessors). */

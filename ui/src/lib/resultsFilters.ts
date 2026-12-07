@@ -22,14 +22,14 @@ export const COMPARABILITY = ["fixed", "all"] as const;
 export type Comparability = (typeof COMPARABILITY)[number];
 
 /** The compare strip's metrics: the numbers people quote (owner's job, plan D8). */
-export const COMPARE_METRICS = ["decode_short", "decode_balanced", "decode_4stream", "prefill_cold", "ttft_cold"] as const;
+export const COMPARE_METRICS = ["bk_decode_legacy_tps", "bk_tpot_s", "bk_agg_decode_tps", "bk_client_prompt_rate", "bk_ttft_s"] as const;
 export type CompareMetric = (typeof COMPARE_METRICS)[number];
 export const COMPARE_METRIC_LABELS: Record<CompareMetric, string> = {
-  decode_short: "Decode, short",
-  decode_balanced: "Decode, balanced",
-  decode_4stream: "Decode, 4-stream",
-  prefill_cold: "Cold prefill",
-  ttft_cold: "TTFT",
+  bk_decode_legacy_tps: "Legacy-parity decode",
+  bk_tpot_s: "Time per output token",
+  bk_agg_decode_tps: "Aggregate decode",
+  bk_client_prompt_rate: "Client prompt rate",
+  bk_ttft_s: "TTFT",
 };
 
 /** More bars per row stop being readable on a phone, so the comparison stops at this many extra families. */
@@ -48,7 +48,7 @@ export interface ResultsFilters {
   thinking: Thinking;
   /** A lifecycle status, or "". */
   status: string;
-  /** "fixed" (default) shows only fixed-harness measurements, because the others don't compare (plan D5). */
+  /** "fixed" is the URL value for the default benchkit-only view. */
   comparability: Comparability;
   showSuperseded: boolean;
   search: string;
@@ -72,7 +72,7 @@ export function emptyResultsFilters(): ResultsFilters {
     comparability: "fixed",
     showSuperseded: false,
     search: "",
-    compareMetric: "decode_short",
+    compareMetric: "bk_decode_legacy_tps",
     compareFamily: DEFAULT_COMPARE_FAMILY,
     compareWith: [],
     yours: "",
@@ -317,7 +317,7 @@ export function compareRatios(points: ComparePoint[], yours: number | null): Com
 
 /**
  * The typed number in the metric's unit, or null when blank or not a positive number. Accepts "1,234" and "~95".
- * For a metric in seconds (TTFT) it also takes an "ms" or "s" suffix, because quoted TTFTs usually come in ms:
+ * For a metric in seconds it also takes an "ms" or "s" suffix, because quoted latencies often come in ms:
  * "150ms" and "150 ms" are 0.15.
  */
 export function parseYours(text: string, unit = ""): number | null {

@@ -34,6 +34,11 @@ export const TEXT_COLUMNS: ColumnDef[] = [
 ];
 
 const SHORT_LABELS: Record<string, string> = {
+  bk_decode_legacy_tps: "Legacy decode",
+  bk_tpot_s: "TPOT",
+  bk_agg_decode_tps: "Agg. decode",
+  bk_client_prompt_rate: "Prompt rate",
+  bk_ttft_s: "TTFT",
   decode_short: "Short",
   decode_balanced: "Balanced",
   decode_4stream: "4-stream",
@@ -66,15 +71,18 @@ export function metricColumns(data: ResultsData): ColumnDef[] {
 }
 
 /**
- * The quoted numbers plus where each config ran. Build is left to the Columns
- * menu, because its long keys pushed Prefill and TTFT off a 1440 px screen with
- * the sidebar open (and the detail dialog shows it anyway).
+ * The core benchkit metrics and host. Build remains in the Columns menu and
+ * detail dialog, where its long keys fit.
  */
-export const DEFAULT_VISIBLE_COLUMNS = ["host", "decode_short", "decode_balanced", "decode_4stream", "prefill_cold", "ttft_cold"];
+export const DEFAULT_VISIBLE_COLUMNS = ["host", "bk_decode_legacy_tps", "bk_tpot_s", "bk_agg_decode_tps", "bk_client_prompt_rate", "bk_ttft_s"];
+const LEGACY_DEFAULT_VISIBLE_COLUMNS = ["host", "decode_short", "decode_balanced", "decode_4stream", "prefill_cold", "ttft_cold"];
 
-/** Restores the persisted column list; anything but a list of strings falls back to the defaults. */
+/** Restores custom columns and migrates the previous defaults, which are also persisted. */
 export function normalizeVisibleColumns(raw: unknown): string[] {
   if (!Array.isArray(raw) || !raw.every((v) => typeof v === "string")) return [...DEFAULT_VISIBLE_COLUMNS];
+  if (raw.length === LEGACY_DEFAULT_VISIBLE_COLUMNS.length && LEGACY_DEFAULT_VISIBLE_COLUMNS.every((id, i) => id === raw[i])) {
+    return [...DEFAULT_VISIBLE_COLUMNS];
+  }
   return raw as string[];
 }
 
@@ -85,7 +93,7 @@ export interface ResultRow {
   statuses: string[];
   /** Shown measurements by metric (already filtered and date-sorted). */
   byMetric: Map<string, Measurement[]>;
-  /** Nonstandard harness badges: the distinct harnesses of the shown measurements. */
+  /** History badges for the distinct non-benchkit harnesses of the shown measurements. */
   harnesses: string[];
   /** False when no measurement passes the filters; such rows sort last and render dimmed. */
   measured: boolean;

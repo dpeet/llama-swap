@@ -1,7 +1,7 @@
 <script lang="ts">
   import { onMount, untrack } from "svelte";
   import { ChevronDown } from "@lucide/svelte";
-  import { formatMeasurement, formatNumber, formatRatio, metricInfo, type ResultsData } from "../../lib/results";
+  import { FIXED_HARNESS, formatMeasurement, formatNumber, formatRatio, isFixedHarness, metricInfo, type ResultsData } from "../../lib/results";
   import {
     COMPARE_METRIC_LABELS,
     COMPARE_METRICS,
@@ -56,6 +56,7 @@
   let allUnmeasured = $derived(rows.every((r) => r.status === "not-selected"));
   let isTime = $derived(info.unit === "s");
   let policy = $derived(data.comparison_conditions[family]);
+  let hasBenchkit = $derived(data.measurements.some(isFixedHarness));
 
   // The input keeps what was typed ("150ms"); the URL gets it in the metric's unit ("0.15"). A URL change
   // that doesn't match the typed text (back/forward, a shared link) replaces it.
@@ -240,7 +241,7 @@
     <div class="space-y-1">
       <label class="text-muted-foreground text-xs" for="results-compare-metric">Metric</label>
       <Select.Root type="single" value={metric} onValueChange={(v) => v && setMetric(v as CompareMetric)}>
-        <Select.Trigger id="results-compare-metric" class="w-40">{COMPARE_METRIC_LABELS[metric]}</Select.Trigger>
+        <Select.Trigger id="results-compare-metric" class="w-48">{COMPARE_METRIC_LABELS[metric]}</Select.Trigger>
         <Select.Content>
           {#each COMPARE_METRICS as m (m)}
             <Select.Item value={m}>{COMPARE_METRIC_LABELS[m]}</Select.Item>
@@ -290,6 +291,8 @@
         {/each}
         {#if !info.higherIsBetter}<span class="text-muted-foreground">(lower is better: under 1× is faster)</span>{/if}
       </p>
+    {:else if !hasBenchkit}
+      <span class="text-muted-foreground">No {FIXED_HARNESS} measurements yet. Select All harnesses to browse history.</span>
     {:else if allUnmeasured}
       <!-- the empty-rows line below says it once -->
     {:else if yours !== null}
@@ -299,7 +302,7 @@
     {/if}
   </div>
 
-  {#if allUnmeasured}
+  {#if hasBenchkit && allUnmeasured}
     <p class="text-muted-foreground mt-2 text-sm">No selected measurements for {family}.</p>
   {/if}
   {#if comparing}
@@ -337,7 +340,7 @@
   </ul>
 
   <div class="text-muted-foreground mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-    <span>Selected measured configurations. Standard benchmark (fixed 2026-09-27), mean of recorded runs{#if policy}; {policy.thinking_measured ? "thinking on" : "thinking off"}{#if policy.conditions?.reasoning_effort}, {policy.conditions.reasoning_effort} reasoning{/if}{/if}. Harness details are in each configuration.</span>
+    <span>Mean of recorded {FIXED_HARNESS} runs{#if policy}, {policy.thinking_measured ? "thinking on" : "thinking off"}{#if policy.conditions?.reasoning_effort}, {policy.conditions.reasoning_effort} reasoning{/if}{/if}. Open a configuration for measurement details.</span>
     {#if !info.higherIsBetter}<span>Lower is better.</span>{/if}
     <Button
       variant="ghost"

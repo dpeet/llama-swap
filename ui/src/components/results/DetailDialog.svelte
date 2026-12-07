@@ -4,6 +4,7 @@
     byCodepoint,
     formatMeasurement,
     harnessLabel,
+    isFixedHarness,
     lanesForConfig,
     metricInfo,
     METRICS,
@@ -80,7 +81,10 @@
 
   function conditionsText(m: Measurement): string {
     return Object.entries(m.conditions)
-      .map(([key, value]) => `${key.replaceAll("_", " ")} ${typeof value === "number" ? value.toLocaleString("en-US") : value}`)
+      .map(([key, value]) => {
+        const text = typeof value === "number" ? value.toLocaleString("en-US") : Array.isArray(value) ? value.join(", ") || "none" : value;
+        return `${key.replaceAll("_", " ")} ${text}`;
+      })
       .join(" · ");
   }
 
@@ -139,7 +143,7 @@
                     </div>
                   </div>
                   <div class="mt-1.5 flex flex-wrap items-center gap-1">
-                    <Badge variant={m.harness === "fixed-2026-09-27" ? "secondary" : "outline"}>{harnessLabel(m.harness)}</Badge>
+                    <Badge variant={isFixedHarness(m) ? "secondary" : "outline"}>{harnessLabel(m.harness)}</Badge>
                     {#if thinkingText(m)}<Badge variant="outline">{thinkingText(m)}</Badge>{/if}
                     {#if m.access}<Badge variant="outline">{m.access}</Badge>{/if}
                     {#if m.residency}<Badge variant="outline">{m.residency}</Badge>{/if}
