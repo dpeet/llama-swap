@@ -17,8 +17,9 @@ import {
   emptyResultsFilters,
   measurementShown,
   normalizeResultsFilters,
+  resultsFiltersFromQuery,
 } from "./resultsFilters";
-import { DEFAULT_VISIBLE_COLUMNS, buildRows, firstSortDir, metricColumn } from "./resultsTable";
+import { DEFAULT_VISIBLE_COLUMNS, buildRows, cellEntries, firstSortDir, metricColumn } from "./resultsTable";
 
 function minimalCatalog(extra: Record<string, unknown> = {}): Record<string, unknown> {
   return {
@@ -130,6 +131,33 @@ describe("benchkit metrics, selectors and default columns", () => {
     expect(firstSortDir(metricColumn("bk_ttft_s"))).toBe("asc");
     expect(firstSortDir(metricColumn("bk_tpot_s"))).toBe("asc");
     expect(firstSortDir(metricColumn("bk_decode_legacy_tps"))).toBe("desc");
+  });
+
+  it("registers the warm-turn, later-turn and turn-rate metrics for the table and the comparison, each best-first", () => {
+    const higherIsBetter = {
+      bk_warm_turn_decode_tps: true,
+      bk_warm_turn_tpot_s: false,
+      bk_later_turn_ttft_s: false,
+      bk_later_turn_warm_share: true,
+      bk_later_turn_miss_share: false,
+      bk_session_turn_done_rate: true,
+      bk_session_turn_wrong_rate: false,
+      bk_session_turn_detour_rate: false,
+    };
+    for (const [metric, higher] of Object.entries(higherIsBetter)) {
+      expect(Object.hasOwn(METRICS, metric), metric).toBe(true);
+      expect(metricInfo(metric).higherIsBetter, metric).toBe(higher);
+      expect(firstSortDir(metricColumn(metric)), metric).toBe(higher ? "desc" : "asc");
+      expect(COMPARE_METRICS, metric).toContain(metric);
+      expect(resultsFiltersFromQuery(`compare=${metric}`).compareMetric, metric).toBe(metric);
+    }
+  });
+
+  it("prints per-token time in milliseconds in the table, header and cell alike", () => {
+    const data = normalizeResults(minimalCatalog(), bkLine({ id: "c/bk_warm_turn_tpot_s/x", metric: "bk_warm_turn_tpot_s", unit: "s", runs: [0.02271, 0.003], precision: undefined }));
+    const [row] = buildRows(data, [data.configs.c], new Map([["c", data.measurements]]));
+    expect(metricColumn("bk_warm_turn_tpot_s").unit).toBe("ms/tok");
+    expect(cellEntries(row, "bk_warm_turn_tpot_s")[0].text).toBe("22.7 / 3.0");
   });
 
   it("switches COMPARE_METRICS, default compareMetric and DEFAULT_VISIBLE_COLUMNS to bk_*", () => {

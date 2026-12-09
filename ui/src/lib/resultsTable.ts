@@ -15,7 +15,7 @@ import {
   type Measurement,
   type ResultsData,
 } from "./results";
-import { metricPrecision } from "./speedCard";
+import { metricDisplay } from "./speedCard";
 
 export interface ColumnDef {
   id: string;
@@ -40,6 +40,14 @@ const SHORT_LABELS: Record<string, string> = {
   bk_agg_decode_tps: "Agg. decode",
   bk_client_prompt_rate: "Prompt rate",
   bk_ttft_s: "TTFT",
+  bk_warm_turn_decode_tps: "Warm-turn decode",
+  bk_warm_turn_tpot_s: "Warm-turn TPOT",
+  bk_later_turn_ttft_s: "Later-turn TTFT",
+  bk_later_turn_warm_share: "Later-turn hits",
+  bk_later_turn_miss_share: "Later-turn misses",
+  bk_session_turn_done_rate: "Turns done",
+  bk_session_turn_wrong_rate: "Turns wrong",
+  bk_session_turn_detour_rate: "Turn detours",
   decode_short: "Short",
   decode_balanced: "Balanced",
   decode_4stream: "4-stream",
@@ -60,7 +68,7 @@ const SHORT_LABELS: Record<string, string> = {
 
 export function metricColumn(metric: string): ColumnDef {
   const info = metricInfo(metric);
-  return { id: metric, label: SHORT_LABELS[metric] ?? info.label, title: info.label, kind: "metric", unit: info.unit };
+  return { id: metric, label: SHORT_LABELS[metric] ?? info.label, title: info.label, kind: "metric", unit: metricDisplay(metric, info.unit).unit };
 }
 
 /** Every metric the data has, in the schema's order, then any the UI doesn't know yet. */
@@ -154,12 +162,18 @@ export function qualifierOf(m: Measurement, inSharedCell = false): string | null
   return inSharedCell ? (m.date ?? null) : null;
 }
 
+/** A benchkit row stored without a precision printed every digit ("0.42009145207703114"); round it per metric. */
+function cellText(m: Measurement): string {
+  const { scale, precision } = metricDisplay(m.metric, m.unit);
+  if (scale !== 1) return formatMeasurement({ ...m, precision, runs: m.runs?.map((v) => v * scale), range: m.range && [m.range[0] * scale, m.range[1] * scale] });
+  return formatMeasurement(m, { precision: isFixedHarness(m) && m.precision === undefined ? precision : undefined });
+}
+
 export function cellEntries(row: ResultRow, metric: string): CellEntry[] {
   const list = row.byMetric.get(metric) ?? [];
   return list.map((measurement) => ({
     measurement,
-    // A benchkit row stored without a precision printed every digit ("0.42009145207703114"); round it per unit.
-    text: formatMeasurement(measurement, { precision: isFixedHarness(measurement) && measurement.precision === undefined ? metricPrecision(measurement.metric, measurement.unit) : undefined }),
+    text: cellText(measurement),
     qualifier: qualifierOf(measurement, list.length > 1),
   }));
 }

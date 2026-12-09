@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { aggregateNumber, formatMeasurement, normalizeResults, type ResultsData } from "./results";
 import { hostRows } from "./resultsCompare";
-import { COMPARE_METRIC_LABELS } from "./resultsFilters";
-import { speedCard, unitPrecision } from "./speedCard";
+import { COMPARE_METRIC_LABELS, comparePoints, emptyResultsFilters } from "./resultsFilters";
+import { compareTarget, metricDisplay, speedCard, unitPrecision } from "./speedCard";
 
 // A two-family catalog: flash-next has a card policy, qwen4 does not. DGX measures every slot, GH200 only
 // some (and has a tie), H100 has a build but no matching row, A100 has no flash-next config at all, Mac has
@@ -214,5 +214,159 @@ describe("formatMeasurement median", () => {
     expect(formatMeasurement(m, { aggregate: "median", precision: 0 })).toBe("44");
     const even = data.measurements.find((x) => x.config === "dgx-fn" && x.metric === "bk_session_wall_p50_s")!;
     expect(formatMeasurement(even, { aggregate: "median", precision: 2 })).toBe("161.17");
+  });
+});
+
+// Throughput slots as the catalog pins them: one stream reads v1-low-c1 alone; best total reads it together with the
+// max-stream cell, where every box ran its own stream count.
+const THROUGHPUT = "bk_output_throughput_tps";
+const throughputCatalog = {
+  ...catalog,
+  configs: { ...catalog.configs, "b27-dgx": config("b27-dgx", "27b", "dgx") },
+  comparisons: { ...catalog.comparisons, dgx: { ...catalog.comparisons.dgx, configs: { ...catalog.comparisons.dgx.configs, "27b": "b27-dgx" } } },
+  comparison_conditions: {
+    qwen4: { thinking_measured: false },
+    "27b": { thinking_measured: false },
+    "flash-next": {
+      ...catalog.comparison_conditions["flash-next"],
+      card: {
+        prefill: slot("Prefill", "bk_client_prompt_rate", "length-32000", "higher"),
+        decode: slot("Decode (warm turn)", "bk_warm_turn_decode_tps", "v1-low-c1", "higher", ["bk_warm_turn_tpot_s"]),
+        warm_ttft: slot("Later-turn TTFT", "bk_later_turn_ttft_s", "v1-low-c1", "lower", ["bk_later_turn_warm_share"]),
+        one_stream: slot("One stream", THROUGHPUT, "v1-low-c1", "higher"),
+        best_total: { ...slot("Best total", THROUGHPUT, "v1-low-c1", "higher"), best_with_cells: ["v1-low-cmax-n"] },
+      },
+    },
+  },
+};
+const streams = (config: string, cell: string, concurrency: number, runs: number[], extra: object = {}, conditions: object = {}) =>
+  row(config, THROUGHPUT, cell, runs, { conditions: { ...PIN, cell, concurrency, ...conditions }, ...extra });
+const throughputRows = [
+  // DGX: two stream counts in one cell beside the one-stream cell, and the many-stream run wins
+  streams("dgx-fn", "v1-low-c1", 1, [30.2], { date: "2026-12-09" }, { sessions: ["s0", "s1"] }),
+  streams("dgx-fn", "v1-low-c1", 1, [28.9], { date: "2026-12-08" }),
+  streams("dgx-fn", "v1-low-cmax-n", 2, [41, 45, 43], { date: "2026-12-09" }),
+  streams("dgx-fn", "v1-low-cmax-n", 4, [53.1], { date: "2026-12-08" }, { sessions: ["s0", "s1", "s2", "s3"] }),
+  // distractors: another profile's run of the same cell, the retired cell, another effort, a superseded row
+  streams("dgx-fn", "v1-low-cmax-n", 4, [99], { date: "2099-01-01" }, { profile: "agentic" }),
+  streams("dgx-fn", "v1-low-cmax", 4, [99], { date: "2099-01-01" }),
+  streams("dgx-fn", "v1-low-cmax-n", 4, [99], { date: "2099-01-01" }, { reasoning_effort: "xhigh" }),
+  streams("dgx-fn", "v1-low-cmax-n", 4, [99], { date: "2099-01-01", superseded_by: "x" }),
+  // GH200: three streams
+  streams("gh-fn", "v1-low-c1", 1, [264]),
+  streams("gh-fn", "v1-low-cmax-n", 3, [475]),
+  // Mac: one stream beats four
+  streams("mac-fn", "v1-low-c1", 1, [60.2]),
+  streams("mac-fn", "v1-low-cmax-n", 4, [50.7], { date: "2099-01-01" }),
+  // H100: a one-stream box, so the max-stream cell ran at 1 too, on one session instead of two
+  streams("h1-fn", "v1-low-c1", 1, [98.6], {}, { sessions: ["s0", "s1"] }),
+  streams("h1-fn", "v1-low-cmax-n", 1, [100.4], { date: "2099-01-01" }, { sessions: ["s0"] }),
+  // the decode slot: pinned cell, an unpinned metric and cell that are newer, and a per-token time
+  row("dgx-fn", "bk_warm_turn_decode_tps", "v1-low-c1", [44]),
+  row("gh-fn", "bk_warm_turn_decode_tps", "v1-low-c1", [374]),
+  row("gh-fn", "bk_warm_turn_decode_tps", "v1-low-cmax-n", [226], { date: "2099-01-01" }),
+  row("gh-fn", "bk_decode_legacy_tps", "v1-low-cmax-n", [226], { date: "2099-01-01" }),
+  row("dgx-fn", "bk_warm_turn_tpot_s", "v1-low-c1", [0.02271]),
+  row("gh-fn", "bk_warm_turn_tpot_s", "v1-low-c1", [0.00267]),
+  row("gh-fn", "bk_warm_turn_tpot_s", "v1-low-cmax-n", [0.0044], { date: "2099-01-01" }),
+  row("dgx-fn", "bk_later_turn_ttft_s", "v1-low-c1", [0.3]),
+  row("dgx-fn", "bk_later_turn_warm_share", "v1-low-c1", [0.9545], { unit: "ratio" }),
+  // a family with no card: same metric in two cells, the pinned one older
+  row("b27-dgx", "bk_warm_turn_decode_tps", "v1-low-c1", [9.5]),
+  row("b27-dgx", "bk_warm_turn_decode_tps", "v1-low-cmax-n", [3], { date: "2099-01-01" }),
+];
+const tData = normalizeResults(throughputCatalog, throughputRows.map((m) => JSON.stringify(m)).join("\n"));
+const tCard = speedCard(tData, "flash-next")!;
+const tCell = (box: string, slotId: string) => tCard.rows.find((r) => r.key === box)!.cells.find((c) => c.slot === slotId)!;
+
+describe("throughput slots", () => {
+  it("accepts a best-over-cells pin and rejects a malformed one", () => {
+    expect(tData.rejected).toEqual([]);
+    const bad = structuredClone(throughputCatalog) as typeof throughputCatalog;
+    (bad.comparison_conditions["flash-next"].card.best_total as { best_with_cells: unknown }).best_with_cells = [];
+    expect(normalizeResults(bad, "").rejected).toContainEqual({ id: "flash-next", reason: "comparison conditions: missing or invalid card.best_total.best_with_cells" });
+  });
+
+  it("reads one stream from the one-stream cell only, newest row, with no stream count to qualify it", () => {
+    expect(["dgx", "gh200", "mac"].map((b) => tCell(b, "one_stream").value)).toEqual([30.2, 264, 60.2]);
+    expect(tCell("dgx", "one_stream").streams).toBeNull();
+    expect(tCell("gh200", "one_stream").speedVsLead).toBeCloseTo(264 / 30.2);
+  });
+
+  it("takes the best stream count and says which it was", () => {
+    expect([tCell("dgx", "best_total").value, tCell("dgx", "best_total").streams]).toEqual([53.1, 4]);
+    expect([tCell("gh200", "best_total").value, tCell("gh200", "best_total").streams]).toEqual([475, 3]);
+    expect(tCell("gh200", "best_total").speedVsLead).toBeCloseTo(475 / 53.1);
+    expect(tCell("gh200", "best_total").leadStreams).toBe(4);
+  });
+
+  it("keeps one stream when one stream beats many", () => {
+    expect([tCell("mac", "best_total").value, tCell("mac", "best_total").streams]).toEqual([60.2, 1]);
+    expect(tCell("mac", "best_total").streamTotals.map((t) => [t.streams, t.value])).toEqual([[1, 60.2], [4, 50.7]]);
+  });
+
+  it("takes each stream count's own median, never one median across counts", () => {
+    expect(tCell("dgx", "best_total").streamTotals.map((t) => [t.streams, t.value, t.n, t.sessions])).toEqual([
+      [1, 30.2, 1, 2],
+      [2, 43, 3, null],
+      [4, 53.1, 1, 4],
+    ]);
+  });
+
+  it("reads one stream from the pin's own cell when the max-stream cell also ran at 1, so the two slots agree", () => {
+    expect([tCell("h100", "best_total").value, tCell("h100", "best_total").streams]).toEqual([98.6, 1]);
+    expect(tCell("h100", "best_total").value).toBe(tCell("h100", "one_stream").value);
+  });
+});
+
+describe("comparison target", () => {
+  const target = (metric: string, slotId = "", family = "flash-next") => {
+    const t = compareTarget(tData, family, metric, slotId);
+    return [t.slot, t.metric, t.pin?.conditions.cell ?? null];
+  };
+  const defaults = emptyResultsFilters();
+
+  it("opens a card family on its decode slot, though the page's default metric has no slot", () => {
+    expect(target(defaults.compareMetric, defaults.compareSlot)).toEqual(["decode", "bk_warm_turn_decode_tps", "v1-low-c1"]);
+    const t = compareTarget(tData, "flash-next", defaults.compareMetric, "");
+    const rows = hostRows(tData, "flash-next", t.metric, t.pin);
+    expect(rows.find((r) => r.key === "gh200")?.value?.value).toBe(374); // not 226, the newest row of any cell
+  });
+
+  it("tells two slots on one metric apart, and opens the first from a link that names only the metric", () => {
+    expect(target(THROUGHPUT, "best_total")[0]).toBe("best_total");
+    expect(target(THROUGHPUT)[0]).toBe("one_stream");
+    const t = compareTarget(tData, "flash-next", THROUGHPUT, "best_total");
+    const rows = hostRows(tData, "flash-next", t.metric, t.pin);
+    const byBox = Object.fromEntries(rows.map((r) => [r.key, [r.value?.value ?? null, r.value?.streams ?? null]]));
+    expect(byBox).toEqual({ dgx: [53.1, 4], gh200: [475, 3], h100: [98.6, 1], a100: [null, null], mac: [60.2, 1] });
+  });
+
+  it("reads a linked detail metric under the slot that shows it", () => {
+    expect(target("bk_warm_turn_tpot_s")).toEqual(["decode", "bk_warm_turn_tpot_s", "v1-low-c1"]);
+    const t = compareTarget(tData, "flash-next", "bk_warm_turn_tpot_s", "");
+    expect(hostRows(tData, "flash-next", t.metric, t.pin).find((r) => r.key === "gh200")?.value?.value).toBe(0.00267);
+  });
+
+  it("falls back to the decode slot for an unknown slot, and to the plain metric for a family with no card", () => {
+    expect(target("bk_tpot_s", "gone")[0]).toBe("decode");
+    expect(target("bk_tpot_s", "best_total", "27b")).toEqual([null, "bk_tpot_s", null]);
+  });
+
+  it("reads a compared family with no card from the same cell, and the dot strip with it", () => {
+    const t = compareTarget(tData, "flash-next", defaults.compareMetric, "");
+    expect(hostRows(tData, "27b", t.metric, t.pin).find((r) => r.key === "dgx")?.value?.value).toBe(9.5);
+    const points = comparePoints(tData, { ...defaults, family: "flash-next", compareMetric: "bk_warm_turn_decode_tps" }, undefined, t.pin);
+    expect(points.map((p) => [p.config.id, p.value])).toEqual([["dgx-fn", 44], ["gh-fn", 374]]);
+  });
+});
+
+describe("per-token time and shares", () => {
+  it("shows warm-turn TPOT in milliseconds and a cache share as a percentage", () => {
+    expect(tCell("dgx", "decode").details).toEqual([{ metric: "bk_warm_turn_tpot_s", label: "TPOT", text: "22.7 ms/tok" }]);
+    expect(tCell("gh200", "decode").details[0].text).toBe("2.7 ms/tok");
+    expect(tCell("dgx", "warm_ttft").details).toEqual([{ metric: "bk_later_turn_warm_share", label: "cache hits", text: "95%" }]);
+    expect(metricDisplay("bk_warm_turn_tpot_s", "s")).toEqual({ unit: "ms/tok", scale: 1000, precision: 1 });
+    expect(metricDisplay("bk_ttft_s", "s")).toEqual({ unit: "s", scale: 1, precision: 2 });
   });
 });

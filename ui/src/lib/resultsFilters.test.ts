@@ -104,13 +104,14 @@ describe("querystring round trip", () => {
       showSuperseded: true,
       search: "fp8 kv",
       compareMetric: "bk_ttft_s",
+      compareSlot: "ttft",
       compareFamily: "27b",
       compareWith: ["qwen4", "nemotron"],
       yours: "0.4",
     });
     const query = resultsFiltersToQuery(set);
     expect(query).toBe(
-      "family=flash-next&host=violet1&engine=vllm&metric=prefill_cold&thinking=off&status=default&harness=all&superseded=1&q=fp8+kv&compare=bk_ttft_s&compare-family=27b&compare-with=qwen4%2Cnemotron&yours=0.4",
+      "family=flash-next&host=violet1&engine=vllm&metric=prefill_cold&thinking=off&status=default&harness=all&superseded=1&q=fp8+kv&compare=bk_ttft_s&compare-slot=ttft&compare-family=27b&compare-with=qwen4%2Cnemotron&yours=0.4",
     );
     expect(resultsFiltersFromQuery(query)).toEqual(set);
     expect(resultsFiltersFromQuery("?" + query)).toEqual(set);

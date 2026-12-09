@@ -1,7 +1,7 @@
 // Recorded benchmark references, one explicitly selected config per hardware class and family.
 // Serving status, lane defaults and physical node inventory never choose a benchmark reference.
-import { aggregateNumber, comparisonMeasurement, ratio, type Config, type Host, type Measurement, type ResultsData } from "./results";
-import { medianOf, pinForMetric, pinnedMeasurement } from "./speedCard";
+import { aggregateNumber, comparisonMeasurement, ratio, type CardPin, type Config, type Host, type Measurement, type ResultsData } from "./results";
+import { pinForMetric, readPin } from "./speedCard";
 import { comparePoints, type ComparePoint, type ResultsFilters } from "./resultsFilters";
 
 // Each compare family after the primary gets the next color. chart-1 and chart-2 are skipped because chart-1 is
@@ -13,14 +13,16 @@ export interface CompareLane {
   points: ComparePoint[];
 }
 /** The dot strip's lanes: `filters.family` first, then each compare family, each with its own comparable points. */
-export function compareLanes(data: ResultsData, filters: ResultsFilters, compareWith: string[]): CompareLane[] {
-  return [filters.family, ...compareWith].map((family) => ({ family, points: comparePoints(data, { ...filters, family }) }));
+export function compareLanes(data: ResultsData, filters: ResultsFilters, compareWith: string[], pin: CardPin | null = null): CompareLane[] {
+  return [filters.family, ...compareWith].map((family) => ({ family, points: comparePoints(data, { ...filters, family }, undefined, pin) }));
 }
 
 export interface HostValue {
   config: Config;
   measurement: Measurement;
   value: number;
+  /** The stream count behind `value` when a pinned slot picked one per box, else null. */
+  streams: number | null;
 }
 export interface HostRow {
   key: string;
@@ -34,15 +36,17 @@ export interface HostRow {
 /**
  * One row per hardware class for one metric. A family with a speed card and a slot for `metric` reads the slot's
  * pinned cell and its median, the same number the card shows; any other family or metric keeps the policy pick and mean.
+ * A caller that already chose a slot passes its `pin`, and passes the same one for a compared family, so every bar in
+ * a row reads the same cell even when that family has no card.
  */
-export function hostRows(data: ResultsData, family: string, metric: string): HostRow[] {
-  const pin = pinForMetric(data, family, metric);
+export function hostRows(data: ResultsData, family: string, metric: string, pin: CardPin | null = pinForMetric(data, family, metric)): HostRow[] {
   return Object.values(data.comparisons).map((row) => {
     const configId = row.configs[family];
     const config = configId ? (data.configs[configId] ?? null) : null;
-    const measurement = config ? (pin ? pinnedMeasurement(data, config, pin, metric) : comparisonMeasurement(data, config, metric)) : null;
-    const number = measurement ? (pin ? (medianOf(measurement)?.value ?? null) : aggregateNumber(measurement, "mean")) : null;
-    const value = config && measurement && number !== null ? { config, measurement, value: number } : null;
+    const read = config && pin ? readPin(data, config, pin, metric) : null;
+    const measurement = config && !pin ? comparisonMeasurement(data, config, metric) : (read?.measurement ?? null);
+    const number = pin ? (read?.value ?? null) : measurement ? aggregateNumber(measurement, "mean") : null;
+    const value = config && measurement && number !== null ? { config, measurement, value: number, streams: read?.streams ?? null } : null;
     return {
       key: row.id,
       label: row.label,

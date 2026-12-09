@@ -11,10 +11,12 @@ import {
   LANE_STATUSES,
   nearestByRatio,
   ratio,
+  type CardPin,
   type Config,
   type Measurement,
   type ResultsData,
 } from "./results";
+import { readPin } from "./speedCard";
 
 export const THINKING = ["any", "on", "off"] as const;
 export type Thinking = (typeof THINKING)[number];
@@ -32,6 +34,14 @@ export const COMPARE_METRICS = [
   "bk_session_wall_p50_s",
   "bk_session_wall_s",
   "bk_output_throughput_tps",
+  "bk_warm_turn_decode_tps",
+  "bk_warm_turn_tpot_s",
+  "bk_later_turn_ttft_s",
+  "bk_later_turn_warm_share",
+  "bk_later_turn_miss_share",
+  "bk_session_turn_done_rate",
+  "bk_session_turn_wrong_rate",
+  "bk_session_turn_detour_rate",
 ] as const;
 export type CompareMetric = (typeof COMPARE_METRICS)[number];
 /** Plain labels for the picker; a family with a speed card shows its own slot labels instead (see speedCard.ts). */
@@ -45,6 +55,14 @@ export const COMPARE_METRIC_LABELS: Record<CompareMetric, string> = {
   bk_session_wall_p50_s: "Agent replay time",
   bk_session_wall_s: "Agent replay time",
   bk_output_throughput_tps: "Output throughput (all streams)",
+  bk_warm_turn_decode_tps: "Decode speed (warm agent turn)",
+  bk_warm_turn_tpot_s: "Time per output token (warm agent turn)",
+  bk_later_turn_ttft_s: "Later agent-turn TTFT (cache hit or miss)",
+  bk_later_turn_warm_share: "Later turns that hit the cache",
+  bk_later_turn_miss_share: "Later turns that missed the cache",
+  bk_session_turn_done_rate: "Session turns done as scripted",
+  bk_session_turn_wrong_rate: "Session turns graded wrong",
+  bk_session_turn_detour_rate: "Session turns that took a detour",
 };
 
 /** More bars per row stop being readable on a phone, so the comparison stops at this many extra families. */
@@ -68,6 +86,8 @@ export interface ResultsFilters {
   showSuperseded: boolean;
   search: string;
   compareMetric: CompareMetric;
+  /** The speed-card slot being compared, or ""; it outranks compareMetric, because two slots can share one metric. */
+  compareSlot: string;
   /** The host comparison's model family: its own state, not a table filter, so picking one never narrows the table. */
   compareFamily: string;
   /** Extra families drawn beside compareFamily in each hardware row: unique, never compareFamily, at most MAX_COMPARE_FAMILIES. */
@@ -87,7 +107,9 @@ export function emptyResultsFilters(): ResultsFilters {
     comparability: "fixed",
     showSuperseded: false,
     search: "",
+    // For a family with no speed card; a card family opens on a card slot instead (speedCard.ts compareTarget).
     compareMetric: "bk_decode_legacy_tps",
+    compareSlot: "",
     compareFamily: DEFAULT_COMPARE_FAMILY,
     compareWith: [],
     yours: "",
@@ -108,7 +130,7 @@ export function normalizeResultsFilters(raw: unknown): ResultsFilters {
   const filters = emptyResultsFilters();
   if (typeof raw !== "object" || raw === null) return filters;
   const source = raw as Record<string, unknown>;
-  for (const key of ["family", "host", "engine", "metric", "search", "yours", "compareFamily"] as const) {
+  for (const key of ["family", "host", "engine", "metric", "search", "yours", "compareSlot", "compareFamily"] as const) {
     if (typeof source[key] === "string") filters[key] = source[key] as string;
   }
   filters.thinking = oneOf(source.thinking, THINKING, filters.thinking);
@@ -135,6 +157,7 @@ const QUERY_KEYS = {
   showSuperseded: "superseded",
   search: "q",
   compareMetric: "compare",
+  compareSlot: "compare-slot",
   compareFamily: "compare-family",
   compareWith: "compare-with",
   yours: "yours",
@@ -279,6 +302,8 @@ export interface ComparePoint {
   config: Config;
   measurement: Measurement;
   value: number;
+  /** The stream count behind `value` when the pinned slot picked one per box, else null. */
+  streams: number | null;
   site: string; // the host's site ("dgx", "rg", "pace"), or the host id when the host is unknown
   referenceLabel?: string;
 }
@@ -291,16 +316,17 @@ export function siteMark(site: string): SiteMark {
   return site === "dgx" || site === "rg" || site === "pace" ? site : "other";
 }
 
-/** One point per shown config with a value for the compare metric, sorted by value. */
-export function comparePoints(data: ResultsData, filters: ResultsFilters, configs: Config[] = configsShown(data, filters)): ComparePoint[] {
+/** One point per shown config with a value for the compare metric, sorted by value; read under `pin` when given. */
+export function comparePoints(data: ResultsData, filters: ResultsFilters, configs: Config[] = configsShown(data, filters), pin: CardPin | null = null): ComparePoint[] {
   const points: ComparePoint[] = [];
   for (const config of configs) {
-    const m = comparisonMeasurement(data, config, filters.compareMetric);
-    const value = m ? aggregateNumber(m, "mean") : null;
+    const read = pin ? readPin(data, config, pin, filters.compareMetric) : null;
+    const m = pin ? (read?.measurement ?? null) : comparisonMeasurement(data, config, filters.compareMetric);
+    const value = pin ? (read?.value ?? null) : m ? aggregateNumber(m, "mean") : null;
     if (!m || value === null) continue;
     const site = data.hosts[config.host]?.site ?? config.host;
     const referenceLabel = Object.values(data.comparisons).find((row) => row.configs[config.family] === config.id)?.label;
-    points.push({ config, measurement: m, value, site, referenceLabel });
+    points.push({ config, measurement: m, value, streams: read?.streams ?? null, site, referenceLabel });
   }
   return points.sort((a, b) => a.value - b.value);
 }

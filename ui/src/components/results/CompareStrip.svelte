@@ -1,6 +1,6 @@
 <script lang="ts">
   import { formatMeasurement, formatNumber, formatRatio, metricInfo, type ResultsData } from "../../lib/results";
-  import { metricPrecision } from "../../lib/speedCard";
+  import { metricDisplay, streamCount } from "../../lib/speedCard";
   import {
     COMPARE_METRIC_LABELS,
     COMPARE_METRICS,
@@ -27,6 +27,8 @@
     onselect: (configId: string) => void;
     /** Under HostCompare's "show all configs": no controls or ratio line of its own, because the rows above carry them. */
     embedded?: boolean;
+    /** The points were read under a speed-card pin, so each value is a median, at its own stream count if the slot picks one. */
+    pinned?: boolean;
     /** The x-scale end, when a parent shares one with its own marks (HostCompare's rows). */
     domainMax?: number;
     /** A grid wrapper and the cell the plot sits in, so the plot spans the same x range as the parent's bar track. */
@@ -43,6 +45,7 @@
     onchange,
     onselect,
     embedded = false,
+    pinned = false,
     domainMax: sharedDomainMax,
     plotGrid = "",
     plotCell = "",
@@ -50,7 +53,7 @@
 
   const ALL = "__all__";
   let info = $derived(metricInfo(filters.compareMetric));
-  let precision = $derived(metricPrecision(filters.compareMetric, info.unit));
+  let display = $derived(metricDisplay(filters.compareMetric, info.unit));
   let yours = $derived(parseYours(filters.yours, info.unit));
   let ratios = $derived(compareRatios(points, yours));
   let allPoints = $derived(lanes ? lanes.flatMap((l) => l.points) : points);
@@ -113,7 +116,11 @@
 
   // Value labels for the highlighted dots sit above the tallest stack under the label's own width, so no dot
   // covers them; a label that would overlap an earlier one moves up a line at a time (its lane).
-  const labelText = (p: ComparePoint) => formatMeasurement(p.measurement, { aggregate: "mean", precision });
+  // A range keeps both ends; anything else prints the plotted value.
+  const labelText = (p: ComparePoint) =>
+    p.measurement.range
+      ? formatMeasurement(p.measurement, { precision: display.precision })
+      : `${p.measurement.approx ? "~" : ""}${formatNumber(p.value * display.scale, display.precision)}`;
   const labelWidth = (text: string) => text.length * 6.5 + 4; // 11px tabular digits run ~6.3px each
   function placeLabels(placed: ReturnType<typeof placeDots>, nearestRg: ComparePoint | null) {
     const out: { point: ComparePoint; px: number; text: string; lane: number; rise: number; left: number; right: number }[] = [];
@@ -158,6 +165,7 @@
   let axisY = $derived(baseY + AXIS_GAP);
   let height = $derived(axisY + AXIS_H);
   let ticks = $derived([0, domainMax / 2, domainMax]);
+  const tickPrecision = (tick: number) => (tick >= 10 || tick === 0 ? 0 : tick >= 1 ? 1 : 2);
 
   function dotY(row: number, laneBaseY: number): number {
     return laneBaseY - row * ROW_STEP - DOT_R;
@@ -171,7 +179,7 @@
 
   function pointTitle(p: ComparePoint): string {
     const host = data.hosts[p.config.host]?.label ?? p.config.host;
-    return `${plainText(p.config.label)} · ${host}\n${formatMeasurement(p.measurement, { aggregate: "mean", precision })} ${info.unit} (mean of ${formatMeasurement(p.measurement)})`;
+    return `${plainText(p.config.label)} · ${host}\n${labelText(p)} ${display.unit}${p.streams === null ? "" : ` at ${streamCount(p.streams)}`} (${pinned ? "median" : "mean"} of ${formatMeasurement(p.measurement)}${display.scale === 1 ? "" : ` ${info.unit}`})`;
   }
 
   function onDotKey(event: KeyboardEvent, id: string): void {
@@ -291,7 +299,7 @@
             opacity="0.7"
             text-anchor={i === 0 ? "start" : i === ticks.length - 1 ? "end" : "middle"}
           >
-            {formatNumber(tick, tick >= 10 || tick === 0 ? 0 : tick >= 1 ? 1 : 2)}{i === ticks.length - 1 ? ` ${info.unit}` : ""}
+            {formatNumber(tick * display.scale, tickPrecision(tick * display.scale))}{i === ticks.length - 1 ? ` ${display.unit}` : ""}
           </text>
         {/each}
 
@@ -309,7 +317,7 @@
           <g
             role="button"
             tabindex="0"
-            aria-label="{plainText(point.config.label)}, {formatMeasurement(point.measurement, { aggregate: 'mean', precision })} {info.unit}"
+            aria-label="{plainText(point.config.label)}, {labelText(point)} {display.unit}{point.streams === null ? '' : ` at ${streamCount(point.streams)}`}"
             class="group cursor-pointer outline-none"
             onclick={() => onselect(point.config.id)}
             onkeydown={(e) => onDotKey(e, point.config.id)}

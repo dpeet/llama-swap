@@ -88,6 +88,7 @@
     setFilters({
       ...emptyResultsFilters(),
       compareMetric: filters.compareMetric,
+      compareSlot: filters.compareSlot,
       compareFamily: filters.compareFamily,
       compareWith: filters.compareWith,
       yours: filters.yours,

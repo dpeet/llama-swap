@@ -41,9 +41,17 @@ export const METRICS: Record<string, MetricInfo> = {
   bk_warm_ttft_p90_s: { label: "Benchkit warm-turn TTFT p90", unit: "s", higherIsBetter: false },
   bk_first_turn_ttft_p50_s: { label: "Benchkit first-turn TTFT p50", unit: "s", higherIsBetter: false },
   bk_warm_turn_ttft_s: { label: "Benchkit warm-turn TTFT (every warm turn of every session)", unit: "s", higherIsBetter: false },
+  bk_warm_turn_decode_tps: { label: "Benchkit warm-turn legacy-parity decode (every warm turn after the first of every session)", unit: "tok/s", higherIsBetter: true },
+  bk_warm_turn_tpot_s: { label: "Benchkit warm-turn time per output token (every warm turn after the first of every session)", unit: "s", higherIsBetter: false },
+  bk_later_turn_ttft_s: { label: "Benchkit later-turn TTFT (every turn after the first of every session, cache hit or miss)", unit: "s", higherIsBetter: false },
+  bk_later_turn_warm_share: { label: "Benchkit share of later turns that hit the prefix cache", unit: "ratio", higherIsBetter: true },
+  bk_later_turn_miss_share: { label: "Benchkit share of later turns that missed the prefix cache (an eviction only on a caching-on lane)", unit: "ratio", higherIsBetter: false },
   bk_session_wall_p50_s: { label: "Benchkit session wall time p50", unit: "s", higherIsBetter: false },
   bk_session_wall_s: { label: "Benchkit session wall time (every session replay)", unit: "s", higherIsBetter: false },
   bk_session_output_tokens: { label: "Benchkit session output tokens (completion total per replayed session)", unit: "tokens", higherIsBetter: false },
+  bk_session_turn_done_rate: { label: "Benchkit share of session turns that did the scripted step (rules grade done)", unit: "ratio", higherIsBetter: true },
+  bk_session_turn_wrong_rate: { label: "Benchkit share of session turns graded wrong (no action, wrong file, capped, non-applying edit, wrong label, missing pytest.raises)", unit: "ratio", higherIsBetter: false },
+  bk_session_turn_detour_rate: { label: "Benchkit share of session turns that took a reasonable detour (e.g. re-read the file to edit) instead of the step", unit: "ratio", higherIsBetter: false },
   bk_cached_share_p50: { label: "Benchkit cached prompt share p50", unit: "ratio", higherIsBetter: true },
   decode_short: { label: "Short decode", unit: "tok/s", higherIsBetter: true },
   decode_balanced: { label: "Balanced decode", unit: "tok/s", higherIsBetter: true },
@@ -173,6 +181,11 @@ export interface CardPin {
   better: "higher" | "lower";
   thinking_measured: boolean;
   conditions: Conditions;
+  /**
+   * Further cells the slot may read besides `conditions.cell`: it shows the stream count with the best median over all
+   * of them, so a box is read at its own best capacity. Empty for a slot that reads its one cell.
+   */
+  best_with_cells: string[];
 }
 
 export interface Caveat {
@@ -203,6 +216,9 @@ type ConditionValue = number | string | boolean | string[];
 export interface Conditions {
   [key: string]: ConditionValue | undefined;
   profile?: string;
+  cell?: string;
+  /** The sessions a benchkit session cell replayed; absent on rows stored before the field existed. */
+  sessions?: string[];
   workload?: string;
   cache_state?: string;
   cold_verified?: boolean;
@@ -494,7 +510,12 @@ function coerceCardPin(slot: string, v: unknown): CardPin {
     better: need(conditionEnum(["higher", "lower"])(v.better), `card.${slot}.better`) as "higher" | "lower",
     thinking_measured: need(bool(v.thinking_measured), `card.${slot}.thinking_measured`),
     conditions: coerceConditions(v.conditions, true),
+    best_with_cells: v.best_with_cells === undefined ? [] : need(nonEmpty(conditionStringArray(v.best_with_cells)), `card.${slot}.best_with_cells`),
   };
+}
+
+function nonEmpty<T>(list: T[] | undefined): T[] | undefined {
+  return list?.length ? list : undefined;
 }
 
 function coerceCaveat(id: string, v: Obj): Caveat {

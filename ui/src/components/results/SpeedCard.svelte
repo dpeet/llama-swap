@@ -1,8 +1,8 @@
 <script lang="ts">
   // The speed card: boxes down, the catalog's card slots across, one median number per cell (lib/speedCard.ts).
-  import { formatRatio } from "../../lib/results";
+  import { formatNumber, formatRatio, type CardPin } from "../../lib/results";
   import { plainText } from "../../lib/resultsCompare";
-  import type { SpeedCard } from "../../lib/speedCard";
+  import { streamCount, type CardCell, type SpeedCard } from "../../lib/speedCard";
   import Md from "./Md.svelte";
 
   interface Props {
@@ -20,6 +20,21 @@
   });
   let anyColdUnverified = $derived(card.rows.some((r) => r.cells.some((c) => c.coldUnverified)));
 
+  // Slots that pick each box's best stream count need a word on what differs between the counts.
+  let bestPin = $derived(card.slots.find((s) => s.pin.best_with_cells.length > 0)?.pin ?? null);
+  const cellsOf = (pin: CardPin) => [pin.conditions.cell, ...pin.best_with_cells].join(" and ");
+  const bestNote = (pin: CardPin) =>
+    `${pin.label}: each box at the stream count with its highest median total, over ${cellsOf(pin)}. Each stream count replays its own number of sessions, so this compares capacity, not the same work.`;
+  /** Every stream count the number was picked from, for the cell's hover. */
+  function streamTitle(cell: CardCell): string | undefined {
+    if (cell.streams === null) return undefined;
+    const lines = cell.streamTotals.map((t) => {
+      const sessions = t.sessions === null ? "" : `, ${t.sessions} session${t.sessions === 1 ? "" : "s"}`;
+      return `${streamCount(t.streams)}: ${formatNumber(t.value, 1)} ${cell.unit} (${t.measurement.conditions.cell}${sessions}${t.n === null ? "" : `, n=${t.n}`})`;
+    });
+    return [...lines, "Each stream count replays its own number of sessions."].join("\n");
+  }
+
   // One grid for the header and every box: a name column, then one column per slot. Below 56rem each box
   // stacks and every cell names its own slot, so the header row disappears.
   const COLS = "@min-[56rem]:grid-cols-[minmax(10rem,13rem)_repeat(var(--slots),minmax(0,1fr))]";
@@ -34,7 +49,7 @@
   <div class="text-muted-foreground mt-3 hidden gap-x-3 border-b pb-1.5 text-xs @min-[56rem]:grid {COLS}" role="presentation">
     <span>Box and build</span>
     {#each card.slots as { slot, pin } (slot)}
-      <span class="min-w-0">
+      <span class="min-w-0" title={pin.best_with_cells.length > 0 ? bestNote(pin) : undefined}>
         <span class="text-foreground block font-medium">{pin.label}</span>
         {pin.better === "higher" ? "higher is better" : "lower is better"}
       </span>
@@ -66,12 +81,13 @@
         </div>
 
         {#each row.cells as cell (cell.slot)}
-          <div class="min-w-0" data-slot={cell.slot}>
+          <div class="min-w-0" data-slot={cell.slot} title={streamTitle(cell)}>
             <div class="text-muted-foreground text-xs @min-[56rem]:hidden">{cell.pin.label}</div>
             {#if cell.value !== null}
-              <div class="flex items-baseline gap-1 tabular-nums">
+              <div class="flex flex-wrap items-baseline gap-x-1 tabular-nums">
                 <span class="text-lg leading-tight font-semibold" data-value-num>{cell.text}</span>
                 <span class="text-muted-foreground text-xs">{cell.unit}</span>
+                {#if cell.streams !== null}<span class="text-xs whitespace-nowrap">at {streamCount(cell.streams)}</span>{/if}
               </div>
               <div class="bg-muted mt-1 h-1.5 rounded-full" aria-hidden="true">
                 <div class="bg-primary h-full rounded-full" style:width="{Math.max(2, (cell.bar ?? 0) * 100)}%"></div>
@@ -79,8 +95,9 @@
               <div class="text-muted-foreground mt-1 flex flex-wrap items-baseline gap-x-2 text-xs tabular-nums">
                 {#if cell.n !== null}<span title="runs the median rests on">n={cell.n}</span>{/if}
                 {#if row !== lead && cell.speedVsLead !== null}
-                  <span class="text-foreground font-medium">{formatRatio(cell.speedVsLead)} {lead.label}</span>
+                  <span class="text-foreground font-medium">{formatRatio(cell.speedVsLead)} {lead.label}{cell.leadStreams === null ? "" : ` at ${streamCount(cell.leadStreams)}`}</span>
                 {/if}
+                {#if cell.streamTotals.length === 1}<span title="This box has no run at another stream count yet, so this is not a best of several.">only count measured</span>{/if}
                 {#each cell.details as d (d.metric)}<span>{d.label} {d.text}</span>{/each}
                 {#if cell.coldUnverified}<span title="This engine has no verified cold-cache method; each request carried a random nonce.">cold unverified</span>{/if}
               </div>
@@ -94,8 +111,9 @@
     {/each}
   </ul>
 
-  {#if footnotes.length > 0 || anyColdUnverified}
+  {#if footnotes.length > 0 || anyColdUnverified || bestPin}
     <ul class="text-muted-foreground mt-2 space-y-0.5 text-xs">
+      {#if bestPin}<li>{bestNote(bestPin)}</li>{/if}
       {#each footnotes as c (c.mark + c.text_md)}
         <li><sup>{c.mark}</sup> <Md inline text={c.text_md} /></li>
       {/each}
