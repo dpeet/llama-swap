@@ -40,7 +40,7 @@
   /** The counts the best total beat, shown in the cell because a hover doesn't exist on a phone. */
   function otherCount(t: StreamTotal, unit: string): string {
     const miss = t.missShare ? `, ${formatNumber(t.missShare * 100, 0)}% cache misses` : "";
-    return `${streamCount(t.streams)} ${formatNumber(t.value, metricDisplay("", unit).precision)}${t.tie ? " (tie)" : ""}${miss}`;
+    return `${formatNumber(t.value, metricDisplay("", unit).precision)} at ${streamCount(t.streams)}${t.tie ? " (tie)" : ""}${miss}`;
   }
 
   // A long caveat collapses to its first sentence, so one build's history doesn't bury the other footnotes.
