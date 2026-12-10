@@ -1,6 +1,6 @@
 <script lang="ts">
   import { formatMeasurement, formatNumber, formatRatio, metricInfo, type ResultsData } from "../../lib/results";
-  import { metricDisplay, streamCount } from "../../lib/speedCard";
+  import { metricDisplay, passList, streamCount } from "../../lib/speedCard";
   import {
     COMPARE_METRIC_LABELS,
     COMPARE_METRICS,
@@ -27,8 +27,6 @@
     onselect: (configId: string) => void;
     /** Under HostCompare's "show all configs": no controls or ratio line of its own, because the rows above carry them. */
     embedded?: boolean;
-    /** The points were read under a speed-card pin, so each value is a median, at its own stream count if the slot picks one. */
-    pinned?: boolean;
     /** The x-scale end, when a parent shares one with its own marks (HostCompare's rows). */
     domainMax?: number;
     /** A grid wrapper and the cell the plot sits in, so the plot spans the same x range as the parent's bar track. */
@@ -45,7 +43,6 @@
     onchange,
     onselect,
     embedded = false,
-    pinned = false,
     domainMax: sharedDomainMax,
     plotGrid = "",
     plotCell = "",
@@ -118,7 +115,7 @@
   // covers them; a label that would overlap an earlier one moves up a line at a time (its lane).
   // A range keeps both ends; anything else prints the plotted value.
   const labelText = (p: ComparePoint) =>
-    p.measurement.range
+    p.measurement.range && !p.pooled
       ? formatMeasurement(p.measurement, { precision: display.precision })
       : `${p.measurement.approx ? "~" : ""}${formatNumber(p.value * display.scale, display.precision)}`;
   const labelWidth = (text: string) => text.length * 6.5 + 4; // 11px tabular digits run ~6.3px each
@@ -179,7 +176,8 @@
 
   function pointTitle(p: ComparePoint): string {
     const host = data.hosts[p.config.host]?.label ?? p.config.host;
-    return `${plainText(p.config.label)} · ${host}\n${labelText(p)} ${display.unit}${p.streams === null ? "" : ` at ${streamCount(p.streams)}`} (${pinned ? "median" : "mean"} of ${formatMeasurement(p.measurement)}${display.scale === 1 ? "" : ` ${info.unit}`})`;
+    const rests = p.pooled ? `median of ${passList(p.pooled, display.scale)}` : `mean of ${formatMeasurement(p.measurement)}${display.scale === 1 ? "" : ` ${info.unit}`}`;
+    return `${plainText(p.config.label)} · ${host}\n${labelText(p)} ${display.unit}${p.streams === null ? "" : ` at ${streamCount(p.streams)}`} (${rests})`;
   }
 
   function onDotKey(event: KeyboardEvent, id: string): void {

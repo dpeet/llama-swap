@@ -24,7 +24,7 @@
     type HostRow,
     type HostValue,
   } from "../../lib/resultsCompare";
-  import { cardPins, compareTarget, metricDisplay, speedCard, streamCount } from "../../lib/speedCard";
+  import { POOL_RULE, cardPins, compareTarget, metricDisplay, passList, passSummary, speedCard, streamCount } from "../../lib/speedCard";
   import SpeedCard from "./SpeedCard.svelte";
   import { IsMobile } from "$lib/hooks/is-mobile.svelte.js";
   import { Button } from "$lib/components/ui/button/index.js";
@@ -140,7 +140,7 @@
 
   function accessibleName(row: HostRow): string {
     const parts = [row.label + (row.host ? ` (${row.host.label})` : "")];
-    if (row.value) parts.push(showWithUnit(row.value));
+    if (row.value) parts.push(showWithUnit(row.value), ...(row.value.pooled ? [passSummary(row.value.pooled, info.unit, metric)] : []));
     else if (row.status === "no-value") parts.push("no value");
     else if (row.status === "not-selected") parts.push("no selected measurement");
     if (row.config) parts.push(plainText(row.config.label));
@@ -222,6 +222,9 @@
       <span data-value-num>{#if row.value}{show(row.value)}{:else if row.config}—{/if}</span>
       <span class="text-muted-foreground w-11 shrink-0 pl-1 text-right text-xs font-normal"><span class="hidden @min-[30rem]:inline">{row.value ? display.unit : ""}</span></span>
     </div>
+    {#if row.value?.pooled}
+      <div class="text-muted-foreground text-xs whitespace-nowrap tabular-nums @min-[30rem]:pr-11" title={passList(row.value.pooled, display.scale)}>{passSummary(row.value.pooled, info.unit, metric)}</div>
+    {/if}
     {#if row.value && row.value.streams !== null}
       <!-- the box's own stream count, always beside the number, because each box is read at a different one -->
       <div class="text-muted-foreground text-xs whitespace-nowrap tabular-nums @min-[30rem]:pr-11">at {streamCount(row.value.streams)}</div>
@@ -368,7 +371,7 @@
   </ul>
 
   <div class="text-muted-foreground mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-    <span>{slotPin ? "Median" : "Mean"} of recorded {FIXED_HARNESS} runs{#if slotPin?.best_with_cells.length}, at each box's best stream count over {[slotPin.conditions.cell, ...slotPin.best_with_cells].join(" and ")}; each stream count replays its own number of sessions{:else if slotPin}, pinned to {slotPin.conditions.cell ?? "one cell"}{/if}{#if policy && !slotPin}, {policy.thinking_measured ? "thinking on" : "thinking off"}{#if policy.conditions?.reasoning_effort}, {policy.conditions.reasoning_effort} reasoning{/if}{/if}. Open a configuration for measurement details.</span>
+    <span>{slotPin ? `${POOL_RULE}, as on the card` : `Mean of the newest recorded ${FIXED_HARNESS} run`}{#if slotPin?.best_with_cells.length}, at each box's best stream count over {[slotPin.conditions.cell, ...slotPin.best_with_cells].join(" and ")}; each stream count replays its own number of sessions{:else if slotPin}, pinned to {slotPin.conditions.cell ?? "one cell"}{/if}{#if policy && !slotPin}, {policy.thinking_measured ? "thinking on" : "thinking off"}{#if policy.conditions?.reasoning_effort}, {policy.conditions.reasoning_effort} reasoning{/if}{/if}. Open a configuration for measurement details.</span>
     {#if !info.higherIsBetter}<span>Lower is better.</span>{/if}
     <Button
       variant="ghost"
@@ -385,7 +388,7 @@
 
   {#if showAll}
     <div id="results-all-configs" class="mt-3 border-t pt-3">
-      <CompareStrip {data} filters={stripFilters} {points} {lanes} {families} {onchange} {onselect} embedded pinned={slotPin !== null} {domainMax} plotGrid={ROW_GRID} plotCell={TRACK_CELL} />
+      <CompareStrip {data} filters={stripFilters} {points} {lanes} {families} {onchange} {onselect} embedded {domainMax} plotGrid={ROW_GRID} plotCell={TRACK_CELL} />
     </div>
   {/if}
 </section>

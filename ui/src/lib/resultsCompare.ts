@@ -1,7 +1,7 @@
 // Recorded benchmark references, one explicitly selected config per hardware class and family.
 // Serving status, lane defaults and physical node inventory never choose a benchmark reference.
 import { aggregateNumber, comparisonMeasurement, ratio, type CardPin, type Config, type Host, type Measurement, type ResultsData } from "./results";
-import { pinForMetric, readPin } from "./speedCard";
+import { pinForMetric, readPin, type PooledValue } from "./speedCard";
 import { comparePoints, type ComparePoint, type ResultsFilters } from "./resultsFilters";
 
 // Each compare family after the primary gets the next color. chart-1 and chart-2 are skipped because chart-1 is
@@ -23,6 +23,8 @@ export interface HostValue {
   value: number;
   /** The stream count behind `value` when a pinned slot picked one per box, else null. */
   streams: number | null;
+  /** The passes behind a pinned slot's value, pooled as the card pools them; null for the unpinned pick's one row. */
+  pooled: PooledValue | null;
 }
 export interface HostRow {
   key: string;
@@ -35,7 +37,7 @@ export interface HostRow {
 
 /**
  * One row per hardware class for one metric. A family with a speed card and a slot for `metric` reads the slot's
- * pinned cell and its median, the same number the card shows; any other family or metric keeps the policy pick and mean.
+ * pinned cell and pools its passes, the same number the card shows; any other family or metric keeps the policy pick and mean.
  * A caller that already chose a slot passes its `pin`, and passes the same one for a compared family, so every bar in
  * a row reads the same cell even when that family has no card.
  */
@@ -46,7 +48,7 @@ export function hostRows(data: ResultsData, family: string, metric: string, pin:
     const read = config && pin ? readPin(data, config, pin, metric) : null;
     const measurement = config && !pin ? comparisonMeasurement(data, config, metric) : (read?.measurement ?? null);
     const number = pin ? (read?.value ?? null) : measurement ? aggregateNumber(measurement, "mean") : null;
-    const value = config && measurement && number !== null ? { config, measurement, value: number, streams: read?.streams ?? null } : null;
+    const value = config && measurement && number !== null ? { config, measurement, value: number, streams: read?.streams ?? null, pooled: read } : null;
     return {
       key: row.id,
       label: row.label,

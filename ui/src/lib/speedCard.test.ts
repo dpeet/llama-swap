@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { aggregateNumber, formatMeasurement, normalizeResults, type ResultsData } from "./results";
 import { hostRows } from "./resultsCompare";
 import { COMPARE_METRIC_LABELS, comparePoints, emptyResultsFilters } from "./resultsFilters";
-import { compareTarget, metricDisplay, speedCard, unitPrecision } from "./speedCard";
+import { compareTarget, metricDisplay, passSummary, speedCard, unitPrecision } from "./speedCard";
 
 // A two-family catalog: flash-next has a card policy, qwen4 does not. DGX measures every slot, GH200 only
 // some (and has a tie), H100 has a build but no matching row, A100 has no flash-next config at all, Mac has
@@ -92,7 +92,7 @@ const measurements = [
   row("dgx-fn", "bk_ttft_s", "length-4000", [0.01], { date: "2099-01-01", harness: "fixed-2026-09-27" }),
   row("dgx-fn", "bk_ttft_s", "length-4000", [0.01], { date: "2099-01-01", thinking_measured: false }),
   row("dgx-fn", "bk_ttft_s", "length-4000", [0.01], { date: "2099-01-01", superseded_by: "dgx-fn/other" }),
-  // GH200: a tie on prefill (same date, ids differ: the larger id wins) and a newer date beating an older one on ttft
+  // GH200: two same-day passes on prefill (neither id may win) and two passes five weeks apart on ttft
   row("gh-fn", "bk_client_prompt_rate", "length-32000", [2000], { id: "gh-fn/prefill/a" }),
   row("gh-fn", "bk_client_prompt_rate", "length-32000", [2500], { id: "gh-fn/prefill/b" }),
   row("gh-fn", "bk_ttft_s", "length-4000", [0.9], { id: "gh-fn/ttft/new", date: "2026-12-05" }),
@@ -123,22 +123,26 @@ describe("speed card", () => {
   it("selects a pinned hit and ignores other cells, efforts, harnesses, thinking modes and superseded rows", () => {
     const ttft = cellOf("dgx", "ttft");
     expect(ttft.value).toBeCloseTo(0.5);
-    expect(ttft.measurement?.conditions.cell).toBe("length-4000");
-    expect(ttft.n).toBe(3);
+    expect(ttft.read?.passes.map((p) => p.measurement.conditions.cell)).toEqual(["length-4000"]);
+    expect([ttft.read?.n, ttft.read?.range]).toEqual([1, null]); // three runs of one pass are one pass
   });
 
-  it("breaks ties by newest date, then by the larger id", () => {
-    expect(cellOf("gh200", "prefill").value).toBe(2500);
-    expect(cellOf("gh200", "ttft").value).toBe(0.9);
+  it("pools every live pass instead of picking one, with the number of passes and their range", () => {
+    const prefill = cellOf("gh200", "prefill").read!;
+    expect([prefill.value, prefill.n, prefill.range, prefill.dates]).toEqual([2250, 2, [2000, 2500], null]);
+    expect(cellOf("gh200", "prefill").text).toBe("2,250");
   });
 
-  it("shows the median of the runs with n, not the mean", () => {
+  it("pools passes that are far apart in time, and says so", () => {
+    const ttft = cellOf("gh200", "ttft").read!;
+    expect([ttft.value, ttft.range, ttft.dates]).toEqual([0.5, [0.1, 0.9], ["2026-11-01", "2026-12-05"]]);
+  });
+
+  it("reads a pass as the median of its runs, not the mean", () => {
     const decode = cellOf("dgx", "decode");
-    expect(aggregateNumber(decode.measurement!, "mean")).toBeCloseTo(61.363, 2);
-    expect(decode.value).toBe(44.09);
-    expect(decode.n).toBe(3);
+    expect(aggregateNumber(decode.read!.measurement, "mean")).toBeCloseTo(61.363, 2);
+    expect([decode.value, decode.read!.n]).toEqual([44.09, 1]);
     expect(cellOf("dgx", "replay_time").value).toBeCloseTo(161.1725);
-    expect(cellOf("dgx", "replay_time").n).toBe(2);
   });
 
   it("rounds per unit: whole tok/s and tokens, hundredths of a second, milliseconds for TPOT", () => {
@@ -152,16 +156,16 @@ describe("speed card", () => {
   });
 
   it("reads speed against DGX whichever way the metric points", () => {
-    expect(cellOf("gh200", "prefill").speedVsLead).toBeCloseTo(2500 / 1000.4);
-    expect(cellOf("gh200", "ttft").speedVsLead).toBeCloseTo(0.5 / 0.9); // slower than DGX, so below 1
+    expect(cellOf("gh200", "prefill").speedVsLead).toBeCloseTo(2250 / 1000.4);
+    expect(cellOf("mac", "prefill").speedVsLead).toBeCloseTo(333.33 / 1000.4); // slower than DGX, so below 1
     expect(cellOf("dgx", "ttft").speedVsLead).toBe(1);
     expect(cellOf("gh200", "prefill").bar).toBe(1);
-    expect(cellOf("dgx", "prefill").bar).toBeCloseTo(1000.4 / 2500);
+    expect(cellOf("dgx", "prefill").bar).toBeCloseTo(1000.4 / 2250);
   });
 
   it("marks a box with a build but no matching row as not measured, with its newest row of any kind", () => {
     const h100 = card.rows.find((r) => r.key === "h100")!;
-    expect(h100.cells.every((c) => c.value === null && c.text === "—")).toBe(true);
+    expect(h100.cells.every((c) => c.value === null && c.text === "—" && c.blank === null)).toBe(true);
     expect(h100.newestDate).toBe("2026-10-24");
     expect(h100.caveats.map((c) => c.mark)).toEqual(["†"]);
     expect(cellOf("h100", "prefill").speedVsLead).toBeNull();
@@ -190,6 +194,17 @@ describe("speed card", () => {
 });
 
 describe("compare rows on a card family", () => {
+  it("gives every slot and box the card's number, passes and range in the comparison and the dot strip", () => {
+    for (const { slot: id, pin } of card.slots) {
+      const points = comparePoints(data, { ...emptyResultsFilters(), family: "flash-next", compareMetric: pin.metric as "bk_ttft_s" }, undefined, pin);
+      for (const r of hostRows(data, "flash-next", pin.metric, pin)) {
+        const shown = cellOf(r.key, id);
+        expect([r.value?.value ?? null, r.value?.pooled?.n, r.value?.pooled?.range]).toEqual([shown.value, shown.read?.n, shown.read?.range]);
+        if (r.value) expect(points.find((p) => p.config.id === r.config!.id)?.value).toBe(shown.value);
+      }
+    }
+  });
+
   it("hostRows reads the slot's pinned cell and its median, so it matches the card", () => {
     const rows = hostRows(data, "flash-next", "bk_decode_legacy_tps");
     expect(rows.find((r) => r.key === "dgx")?.value?.value).toBe(44.09);
@@ -242,9 +257,9 @@ const throughputCatalog = {
 const streams = (config: string, cell: string, concurrency: number, runs: number[], extra: object = {}, conditions: object = {}) =>
   row(config, THROUGHPUT, cell, runs, { conditions: { ...PIN, cell, concurrency, ...conditions }, ...extra });
 const throughputRows = [
-  // DGX: two stream counts in one cell beside the one-stream cell, and the many-stream run wins
-  streams("dgx-fn", "v1-low-c1", 1, [30.2], { date: "2026-12-09" }, { sessions: ["s0", "s1"] }),
-  streams("dgx-fn", "v1-low-c1", 1, [28.9], { date: "2026-12-08" }),
+  // DGX: two passes at one stream, then two more stream counts in one cell, and the many-stream run wins
+  streams("dgx-fn", "v1-low-c1", 1, [30], { date: "2026-12-09" }, { sessions: ["s0", "s1"] }),
+  streams("dgx-fn", "v1-low-c1", 1, [29], { date: "2026-12-08" }),
   streams("dgx-fn", "v1-low-cmax-n", 2, [41, 45, 43], { date: "2026-12-09" }),
   streams("dgx-fn", "v1-low-cmax-n", 4, [53.1], { date: "2026-12-08" }, { sessions: ["s0", "s1", "s2", "s3"] }),
   // distractors: another profile's run of the same cell, the retired cell, another effort, a superseded row
@@ -287,10 +302,11 @@ describe("throughput slots", () => {
     expect(normalizeResults(bad, "").rejected).toContainEqual({ id: "flash-next", reason: "comparison conditions: missing or invalid card.best_total.best_with_cells" });
   });
 
-  it("reads one stream from the one-stream cell only, newest row, with no stream count to qualify it", () => {
-    expect(["dgx", "gh200", "mac"].map((b) => tCell(b, "one_stream").value)).toEqual([30.2, 264, 60.2]);
+  it("reads one stream from the one-stream cell only, pooled over its passes, with no stream count to qualify it", () => {
+    expect(["dgx", "gh200", "mac"].map((b) => tCell(b, "one_stream").value)).toEqual([29.5, 264, 60.2]);
+    expect(tCell("dgx", "one_stream").read!.range).toEqual([29, 30]);
     expect(tCell("dgx", "one_stream").streams).toBeNull();
-    expect(tCell("gh200", "one_stream").speedVsLead).toBeCloseTo(264 / 30.2);
+    expect(tCell("gh200", "one_stream").speedVsLead).toBeCloseTo(264 / 29.5);
   });
 
   it("takes the best stream count and says which it was", () => {
@@ -305,12 +321,35 @@ describe("throughput slots", () => {
     expect(tCell("mac", "best_total").streamTotals.map((t) => [t.streams, t.value])).toEqual([[1, 60.2], [4, 50.7]]);
   });
 
-  it("takes each stream count's own median, never one median across counts", () => {
+  it("pools each stream count on its own, never one median across counts", () => {
     expect(tCell("dgx", "best_total").streamTotals.map((t) => [t.streams, t.value, t.n, t.sessions])).toEqual([
-      [1, 30.2, 1, 2],
-      [2, 43, 3, null],
+      [1, 29.5, 2, 2],
+      [2, 43, 1, null],
       [4, 53.1, 1, 4],
     ]);
+  });
+
+  it("marks a count close to the best as a tie, and shows the cache misses of every count", () => {
+    const tie = (value: number) =>
+      speedCard(
+        normalizeResults(
+          throughputCatalog,
+          [
+            streams("dgx-fn", "v1-low-c1", 1, [43.6]),
+            streams("dgx-fn", "v1-low-cmax-n", 3, [value]),
+            ...[["v1-low-c1", 1, 0.91, 0.09], ["v1-low-cmax-n", 3, 0.27, 0.7]].flatMap(([cell, concurrency, warm, miss]) => [
+              row("dgx-fn", "bk_later_turn_warm_share", cell as string, [warm as number], { unit: "ratio", conditions: { ...PIN, cell, concurrency } }),
+              row("dgx-fn", "bk_later_turn_miss_share", cell as string, [miss as number], { unit: "ratio", conditions: { ...PIN, cell, concurrency } }),
+            ]),
+          ]
+            .map((m) => JSON.stringify(m))
+            .join("\n"),
+        ),
+        "flash-next",
+      )!.rows[0].cells.find((c) => c.slot === "best_total")!;
+    expect(tie(43.1).streamTotals.map((t) => [t.streams, t.tie, t.missShare])).toEqual([[1, false, 0.09], [3, true, 0.7]]);
+    expect(tie(30).streamTotals.map((t) => t.tie)).toEqual([false, false]);
+    expect(tie(80).streams).toBe(3);
   });
 
   it("reads one stream from the pin's own cell when the max-stream cell also ran at 1, so the two slots agree", () => {
@@ -368,5 +407,31 @@ describe("per-token time and shares", () => {
     expect(tCell("dgx", "warm_ttft").details).toEqual([{ metric: "bk_later_turn_warm_share", label: "cache hits", text: "95%" }]);
     expect(metricDisplay("bk_warm_turn_tpot_s", "s")).toEqual({ unit: "ms/tok", scale: 1000, precision: 1 });
     expect(metricDisplay("bk_ttft_s", "s")).toEqual({ unit: "s", scale: 1, precision: 2 });
+  });
+
+  it("writes the passes as n and their range, rounded like the number beside them", () => {
+    expect(passSummary({ n: 1, range: null }, "s")).toBe("n=1");
+    expect(passSummary({ n: 2, range: [122.3, 137.2] }, "tok/s")).toBe("n=2, 122–137");
+    expect(passSummary({ n: 3, range: [0.1201, 0.1209] }, "s")).toBe("n=3, each 0.12");
+    expect(passSummary({ n: 2, range: [0.0221, 0.0243] }, "s", "bk_warm_turn_tpot_s")).toBe("n=2, 22.1–24.3");
+  });
+
+  // The GH200 27B runs with prefix caching off: no turn is warm, and a build that reports no cached tokens stores
+  // both shares as 0.
+  it("says why a build that never hits its cache has no decode, and never shows its unreported shares as 0%", () => {
+    const build = (warm: number, miss: number) => {
+      const rows = [
+        row("dgx-fn", "bk_later_turn_ttft_s", "v1-low-c1", [3.2]),
+        row("dgx-fn", "bk_later_turn_warm_share", "v1-low-c1", [warm], { unit: "ratio" }),
+        row("dgx-fn", "bk_later_turn_miss_share", "v1-low-c1", [miss], { unit: "ratio" }),
+      ];
+      const built = speedCard(normalizeResults(throughputCatalog, rows.map((m) => JSON.stringify(m)).join("\n")), "flash-next")!;
+      return (id: string) => built.rows[0].cells.find((c) => c.slot === id)!;
+    };
+    expect(build(0, 0)("decode")).toMatchObject({ value: null, blank: "no warm turns" });
+    expect(build(0, 0)("one_stream").blank).toBe("no value recorded");
+    expect(build(0, 0)("prefill").blank).toBeNull(); // that cell never ran
+    expect(build(0, 0)("warm_ttft").details).toEqual([]);
+    expect(build(0, 1)("warm_ttft").details.map((d) => d.text)).toEqual(["0%"]);
   });
 });

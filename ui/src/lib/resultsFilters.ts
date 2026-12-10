@@ -16,7 +16,7 @@ import {
   type Measurement,
   type ResultsData,
 } from "./results";
-import { readPin } from "./speedCard";
+import { readPin, type PooledValue } from "./speedCard";
 
 export const THINKING = ["any", "on", "off"] as const;
 export type Thinking = (typeof THINKING)[number];
@@ -304,6 +304,8 @@ export interface ComparePoint {
   value: number;
   /** The stream count behind `value` when the pinned slot picked one per box, else null. */
   streams: number | null;
+  /** The passes behind a pinned value, pooled as the card pools them; null for an unpinned point's one row. */
+  pooled: PooledValue | null;
   site: string; // the host's site ("dgx", "rg", "pace"), or the host id when the host is unknown
   referenceLabel?: string;
 }
@@ -326,7 +328,7 @@ export function comparePoints(data: ResultsData, filters: ResultsFilters, config
     if (!m || value === null) continue;
     const site = data.hosts[config.host]?.site ?? config.host;
     const referenceLabel = Object.values(data.comparisons).find((row) => row.configs[config.family] === config.id)?.label;
-    points.push({ config, measurement: m, value, streams: read?.streams ?? null, site, referenceLabel });
+    points.push({ config, measurement: m, value, streams: read?.streams ?? null, pooled: read, site, referenceLabel });
   }
   return points.sort((a, b) => a.value - b.value);
 }
