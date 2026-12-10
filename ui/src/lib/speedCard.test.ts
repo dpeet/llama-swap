@@ -416,6 +416,21 @@ describe("per-token time and shares", () => {
     expect(passSummary({ n: 2, range: [0.0221, 0.0243] }, "s", "bk_warm_turn_tpot_s")).toBe("n=2, 22.1–24.3");
   });
 
+  it("shows capped turns beside replay time only where a cell has any", () => {
+    const build = (capped: number) => {
+      const withCap = structuredClone(catalog) as typeof catalog;
+      withCap.comparison_conditions["flash-next"].card.replay_time.details = ["bk_session_turn_wrong_rate", "bk_session_turn_capped_rate"];
+      const rows = [
+        row("dgx-fn", "bk_session_wall_p50_s", "v1-low-c1", [160]),
+        row("dgx-fn", "bk_session_turn_wrong_rate", "v1-low-c1", [capped], { unit: "ratio" }),
+        row("dgx-fn", "bk_session_turn_capped_rate", "v1-low-c1", [capped], { unit: "ratio" }),
+      ];
+      return speedCard(normalizeResults(withCap, rows.map((m) => JSON.stringify(m)).join("\n")), "flash-next")!.rows[0].cells.find((c) => c.slot === "replay_time")!.details.map((d) => `${d.label} ${d.text}`);
+    };
+    expect(build(0.0833)).toEqual(["wrong turns 8%", "capped turns 8%"]);
+    expect(build(0)).toEqual(["wrong turns 0%"]);
+  });
+
   // The GH200 27B runs with prefix caching off: no turn is warm, and a build that reports no cached tokens stores
   // both shares as 0.
   it("says why a build that never hits its cache has no decode, and never shows its unreported shares as 0%", () => {

@@ -42,6 +42,7 @@ export const COMPARE_METRICS = [
   "bk_session_turn_done_rate",
   "bk_session_turn_wrong_rate",
   "bk_session_turn_detour_rate",
+  "bk_session_turn_capped_rate",
 ] as const;
 export type CompareMetric = (typeof COMPARE_METRICS)[number];
 /** Plain labels for the picker; a family with a speed card shows its own slot labels instead (see speedCard.ts). */
@@ -63,6 +64,7 @@ export const COMPARE_METRIC_LABELS: Record<CompareMetric, string> = {
   bk_session_turn_done_rate: "Session turns done as scripted",
   bk_session_turn_wrong_rate: "Session turns graded wrong",
   bk_session_turn_detour_rate: "Session turns that took a detour",
+  bk_session_turn_capped_rate: "Session turns that hit the output cap",
 };
 
 /** More bars per row stop being readable on a phone, so the comparison stops at this many extra families. */

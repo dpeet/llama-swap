@@ -48,6 +48,7 @@ const SHORT_LABELS: Record<string, string> = {
   bk_session_turn_done_rate: "Turns done",
   bk_session_turn_wrong_rate: "Turns wrong",
   bk_session_turn_detour_rate: "Turn detours",
+  bk_session_turn_capped_rate: "Turns capped",
   decode_short: "Short",
   decode_balanced: "Balanced",
   decode_4stream: "4-stream",

@@ -2,7 +2,7 @@
   // The speed card: boxes down, the catalog's card slots across, one number pooled over passes per cell (lib/speedCard.ts).
   import { formatNumber, formatRatio, type CardPin } from "../../lib/results";
   import { plainText } from "../../lib/resultsCompare";
-  import { POOL_RULE, metricDisplay, passList, passSummary, streamCount, type CardCell, type SpeedCard, type StreamTotal } from "../../lib/speedCard";
+  import { CAPPED_SHARE, POOL_RULE, metricDisplay, passList, passSummary, streamCount, type CardCell, type SpeedCard, type StreamTotal } from "../../lib/speedCard";
   import Md from "./Md.svelte";
 
   interface Props {
@@ -18,6 +18,7 @@
     for (const row of card.rows) for (const c of row.caveats) if (!seen.has(c.id)) seen.set(c.id, c);
     return [...seen.values()];
   });
+  let anyCapped = $derived(card.rows.some((r) => r.cells.some((c) => c.details.some((d) => d.metric === CAPPED_SHARE))));
   let anyColdUnverified = $derived(card.rows.some((r) => r.cells.some((c) => c.coldUnverified)));
 
   // Slots that pick each box's best stream count need a word on what differs between the counts.
@@ -129,7 +130,7 @@
     {/each}
   </ul>
 
-  {#if footnotes.length > 0 || anyColdUnverified || bestPin}
+  {#if footnotes.length > 0 || anyColdUnverified || anyCapped || bestPin}
     <ul class="text-muted-foreground mt-2 space-y-0.5 text-xs">
       {#if bestPin}<li>{bestNote(bestPin)}</li>{/if}
       {#each footnotes as c (c.mark + c.text_md)}
@@ -145,6 +146,7 @@
           {/if}
         </li>
       {/each}
+      {#if anyCapped}<li>Capped turns: replies that used the whole output limit, still thinking or in the middle of a tool call. They are timed, so they lengthen replay time, and nearly all are also graded wrong.</li>{/if}
       {#if anyColdUnverified}<li>Cold unverified: at least one pass behind the number ran without a check that the cache was cold.</li>{/if}
     </ul>
   {/if}

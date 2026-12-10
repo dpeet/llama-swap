@@ -52,6 +52,7 @@ export const METRICS: Record<string, MetricInfo> = {
   bk_session_turn_done_rate: { label: "Benchkit share of session turns that did the scripted step (rules grade done)", unit: "ratio", higherIsBetter: true },
   bk_session_turn_wrong_rate: { label: "Benchkit share of session turns graded wrong (no action, wrong file, capped, non-applying edit, wrong label, missing pytest.raises)", unit: "ratio", higherIsBetter: false },
   bk_session_turn_detour_rate: { label: "Benchkit share of session turns that took a reasonable detour (e.g. re-read the file to edit) instead of the step", unit: "ratio", higherIsBetter: false },
+  bk_session_turn_capped_rate: { label: "Benchkit share of session turns that hit the output cap", unit: "ratio", higherIsBetter: false },
   bk_cached_share_p50: { label: "Benchkit cached prompt share p50", unit: "ratio", higherIsBetter: true },
   decode_short: { label: "Short decode", unit: "tok/s", higherIsBetter: true },
   decode_balanced: { label: "Balanced decode", unit: "tok/s", higherIsBetter: true },

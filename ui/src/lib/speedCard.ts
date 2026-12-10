@@ -32,6 +32,7 @@ const SHARE_METRICS = new Set([
   "bk_session_turn_done_rate",
   "bk_session_turn_wrong_rate",
   "bk_session_turn_detour_rate",
+  "bk_session_turn_capped_rate",
 ]);
 /** Names short enough for the line under a card number; any other detail uses its metric label. */
 const DETAIL_LABELS: Record<string, string> = {
@@ -42,10 +43,13 @@ const DETAIL_LABELS: Record<string, string> = {
   bk_session_output_tokens: "output",
   bk_session_turn_wrong_rate: "wrong turns",
   bk_session_turn_detour_rate: "detours",
+  bk_session_turn_capped_rate: "capped turns",
 };
 
 const WARM_SHARE = "bk_later_turn_warm_share";
 const MISS_SHARE = "bk_later_turn_miss_share";
+/** Share of turns that used the whole output limit; shown only where a cell has any. */
+export const CAPPED_SHARE = "bk_session_turn_capped_rate";
 /** Read from warm turns only, so a build that never hits its cache has no value however often it ran. */
 const WARM_TURN_METRICS = new Set(["bk_warm_turn_decode_tps", "bk_warm_turn_tpot_s", "bk_warm_turn_ttft_s"]);
 
@@ -311,7 +315,7 @@ export interface SpeedCard {
 
 function detailFor(data: ResultsData, config: Config, pin: CardPin, metric: string): CardDetail | null {
   const read = readPin(data, config, pin, metric);
-  if (!read) return null;
+  if (!read || (metric === CAPPED_SHARE && read.value === 0)) return null;
   const label = DETAIL_LABELS[metric] ?? metricInfo(metric).label.replace(/^Benchkit /, "");
   const unit = read.measurement.unit || metricInfo(metric).unit;
   if (unit === "ratio") return { metric, label, text: `${formatNumber(read.value * 100, 0)}%` };

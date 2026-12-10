@@ -143,6 +143,7 @@ describe("benchkit metrics, selectors and default columns", () => {
       bk_session_turn_done_rate: true,
       bk_session_turn_wrong_rate: false,
       bk_session_turn_detour_rate: false,
+      bk_session_turn_capped_rate: false,
     };
     for (const [metric, higher] of Object.entries(higherIsBetter)) {
       expect(Object.hasOwn(METRICS, metric), metric).toBe(true);
