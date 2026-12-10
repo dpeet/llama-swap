@@ -57,8 +57,8 @@ const catalog = {
       card: {
         prefill: slot("Prefill", "bk_client_prompt_rate", "length-32000", "higher"),
         ttft: slot("TTFT", "bk_ttft_s", "length-4000", "lower"),
-        decode: slot("Decode", "bk_decode_legacy_tps", "v1-low-c1", "higher", ["bk_tpot_s"]),
-        replay_time: slot("Replay", "bk_session_wall_p50_s", "v1-low-c1", "lower", ["bk_session_output_tokens"]),
+        decode: slot("Decode", "bk_decode_legacy_tps", "s1-low-c1", "higher", ["bk_tpot_s"]),
+        replay_time: slot("Replay", "bk_session_wall_p50_s", "s1-low-c1", "lower", ["bk_session_output_tokens"]),
       },
     },
     qwen4: { thinking_measured: false },
@@ -82,10 +82,10 @@ const measurements = [
   // DGX: every slot; decode has an odd n (median is the middle run, not the mean), replay an even n
   row("dgx-fn", "bk_client_prompt_rate", "length-32000", [1000.4]),
   row("dgx-fn", "bk_ttft_s", "length-4000", [0.5, 0.52, 0.5]),
-  row("dgx-fn", "bk_decode_legacy_tps", "v1-low-c1", [40, 44.09, 100]),
-  row("dgx-fn", "bk_tpot_s", "v1-low-c1", [0.0227]),
-  row("dgx-fn", "bk_session_wall_p50_s", "v1-low-c1", [160, 162.345]),
-  row("dgx-fn", "bk_session_output_tokens", "v1-low-c1", [9866]),
+  row("dgx-fn", "bk_decode_legacy_tps", "s1-low-c1", [40, 44.09, 100]),
+  row("dgx-fn", "bk_tpot_s", "s1-low-c1", [0.0227]),
+  row("dgx-fn", "bk_session_wall_p50_s", "s1-low-c1", [160, 162.345]),
+  row("dgx-fn", "bk_session_output_tokens", "s1-low-c1", [9866]),
   // distractors that must never be picked: other cell, other effort, non-benchkit harness, superseded, thinking off
   row("dgx-fn", "bk_ttft_s", "length-1000", [0.01], { date: "2099-01-01" }),
   row("dgx-fn", "bk_ttft_s", "length-4000", [0.01], { date: "2099-01-01", conditions: { profile: "ab-quick", cell: "length-4000", reasoning_effort: "xhigh" } }),
@@ -97,7 +97,7 @@ const measurements = [
   row("gh-fn", "bk_client_prompt_rate", "length-32000", [2500], { id: "gh-fn/prefill/b" }),
   row("gh-fn", "bk_ttft_s", "length-4000", [0.9], { id: "gh-fn/ttft/new", date: "2026-12-05" }),
   row("gh-fn", "bk_ttft_s", "length-4000", [0.1], { id: "gh-fn/ttft/zzz-old", date: "2026-11-01" }),
-  row("gh-fn", "bk_decode_legacy_tps", "v1-low-c1", [88.5, 91.5]),
+  row("gh-fn", "bk_decode_legacy_tps", "s1-low-c1", [88.5, 91.5]),
   // H100: only a legacy-cell row, so no card slot matches; its newest row of any kind is still reported
   row("h1-fn", "bk_ttft_s", "length-1000", [0.3], { date: "2026-10-24" }),
   // Mac: cold rows the harness could not verify
@@ -232,7 +232,7 @@ describe("formatMeasurement median", () => {
   });
 });
 
-// Throughput slots as the catalog pins them: one stream reads v1-low-c1 alone; best total reads it together with the
+// Throughput slots as the catalog pins them: one stream reads s1-low-c1 alone; best total reads it together with the
 // max-stream cell, where every box ran its own stream count.
 const THROUGHPUT = "bk_output_throughput_tps";
 const throughputCatalog = {
@@ -246,10 +246,10 @@ const throughputCatalog = {
       ...catalog.comparison_conditions["flash-next"],
       card: {
         prefill: slot("Prefill", "bk_client_prompt_rate", "length-32000", "higher"),
-        decode: slot("Decode (warm turn)", "bk_warm_turn_decode_tps", "v1-low-c1", "higher", ["bk_warm_turn_tpot_s"]),
-        warm_ttft: slot("Later-turn TTFT", "bk_later_turn_ttft_s", "v1-low-c1", "lower", ["bk_later_turn_warm_share"]),
-        one_stream: slot("One stream", THROUGHPUT, "v1-low-c1", "higher"),
-        best_total: { ...slot("Best total", THROUGHPUT, "v1-low-c1", "higher"), best_with_cells: ["v1-low-cmax-n"] },
+        decode: slot("Decode (warm turn)", "bk_warm_turn_decode_tps", "s1-low-c1", "higher", ["bk_warm_turn_tpot_s"]),
+        warm_ttft: slot("Later-turn TTFT", "bk_later_turn_ttft_s", "s1-low-c1", "lower", ["bk_later_turn_warm_share"]),
+        one_stream: slot("One stream", THROUGHPUT, "s1-low-c1", "higher"),
+        best_total: { ...slot("Best total", THROUGHPUT, "s1-low-c1", "higher"), best_with_cells: ["s1-low-cmax-n"] },
       },
     },
   },
@@ -258,37 +258,37 @@ const streams = (config: string, cell: string, concurrency: number, runs: number
   row(config, THROUGHPUT, cell, runs, { conditions: { ...PIN, cell, concurrency, ...conditions }, ...extra });
 const throughputRows = [
   // DGX: two passes at one stream, then two more stream counts in one cell, and the many-stream run wins
-  streams("dgx-fn", "v1-low-c1", 1, [30], { date: "2026-12-09" }, { sessions: ["s0", "s1"] }),
-  streams("dgx-fn", "v1-low-c1", 1, [29], { date: "2026-12-08" }),
-  streams("dgx-fn", "v1-low-cmax-n", 2, [41, 45, 43], { date: "2026-12-09" }),
-  streams("dgx-fn", "v1-low-cmax-n", 4, [53.1], { date: "2026-12-08" }, { sessions: ["s0", "s1", "s2", "s3"] }),
+  streams("dgx-fn", "s1-low-c1", 1, [30], { date: "2026-12-09" }, { sessions: ["s0", "s1"] }),
+  streams("dgx-fn", "s1-low-c1", 1, [29], { date: "2026-12-08" }),
+  streams("dgx-fn", "s1-low-cmax-n", 2, [41, 45, 43], { date: "2026-12-09" }),
+  streams("dgx-fn", "s1-low-cmax-n", 4, [53.1], { date: "2026-12-08" }, { sessions: ["s0", "s1", "s2", "s3"] }),
   // distractors: another profile's run of the same cell, the retired cell, another effort, a superseded row
-  streams("dgx-fn", "v1-low-cmax-n", 4, [99], { date: "2099-01-01" }, { profile: "agentic" }),
+  streams("dgx-fn", "s1-low-cmax-n", 4, [99], { date: "2099-01-01" }, { profile: "agentic" }),
   streams("dgx-fn", "v1-low-cmax", 4, [99], { date: "2099-01-01" }),
-  streams("dgx-fn", "v1-low-cmax-n", 4, [99], { date: "2099-01-01" }, { reasoning_effort: "xhigh" }),
-  streams("dgx-fn", "v1-low-cmax-n", 4, [99], { date: "2099-01-01", superseded_by: "x" }),
+  streams("dgx-fn", "s1-low-cmax-n", 4, [99], { date: "2099-01-01" }, { reasoning_effort: "xhigh" }),
+  streams("dgx-fn", "s1-low-cmax-n", 4, [99], { date: "2099-01-01", superseded_by: "x" }),
   // GH200: three streams
-  streams("gh-fn", "v1-low-c1", 1, [264]),
-  streams("gh-fn", "v1-low-cmax-n", 3, [475]),
+  streams("gh-fn", "s1-low-c1", 1, [264]),
+  streams("gh-fn", "s1-low-cmax-n", 3, [475]),
   // Mac: one stream beats four
-  streams("mac-fn", "v1-low-c1", 1, [60.2]),
-  streams("mac-fn", "v1-low-cmax-n", 4, [50.7], { date: "2099-01-01" }),
+  streams("mac-fn", "s1-low-c1", 1, [60.2]),
+  streams("mac-fn", "s1-low-cmax-n", 4, [50.7], { date: "2099-01-01" }),
   // H100: a one-stream box, so the max-stream cell ran at 1 too, on one session instead of two
-  streams("h1-fn", "v1-low-c1", 1, [98.6], {}, { sessions: ["s0", "s1"] }),
-  streams("h1-fn", "v1-low-cmax-n", 1, [100.4], { date: "2099-01-01" }, { sessions: ["s0"] }),
+  streams("h1-fn", "s1-low-c1", 1, [98.6], {}, { sessions: ["s0", "s1"] }),
+  streams("h1-fn", "s1-low-cmax-n", 1, [100.4], { date: "2099-01-01" }, { sessions: ["s0"] }),
   // the decode slot: pinned cell, an unpinned metric and cell that are newer, and a per-token time
-  row("dgx-fn", "bk_warm_turn_decode_tps", "v1-low-c1", [44]),
-  row("gh-fn", "bk_warm_turn_decode_tps", "v1-low-c1", [374]),
-  row("gh-fn", "bk_warm_turn_decode_tps", "v1-low-cmax-n", [226], { date: "2099-01-01" }),
-  row("gh-fn", "bk_decode_legacy_tps", "v1-low-cmax-n", [226], { date: "2099-01-01" }),
-  row("dgx-fn", "bk_warm_turn_tpot_s", "v1-low-c1", [0.02271]),
-  row("gh-fn", "bk_warm_turn_tpot_s", "v1-low-c1", [0.00267]),
-  row("gh-fn", "bk_warm_turn_tpot_s", "v1-low-cmax-n", [0.0044], { date: "2099-01-01" }),
-  row("dgx-fn", "bk_later_turn_ttft_s", "v1-low-c1", [0.3]),
-  row("dgx-fn", "bk_later_turn_warm_share", "v1-low-c1", [0.9545], { unit: "ratio" }),
+  row("dgx-fn", "bk_warm_turn_decode_tps", "s1-low-c1", [44]),
+  row("gh-fn", "bk_warm_turn_decode_tps", "s1-low-c1", [374]),
+  row("gh-fn", "bk_warm_turn_decode_tps", "s1-low-cmax-n", [226], { date: "2099-01-01" }),
+  row("gh-fn", "bk_decode_legacy_tps", "s1-low-cmax-n", [226], { date: "2099-01-01" }),
+  row("dgx-fn", "bk_warm_turn_tpot_s", "s1-low-c1", [0.02271]),
+  row("gh-fn", "bk_warm_turn_tpot_s", "s1-low-c1", [0.00267]),
+  row("gh-fn", "bk_warm_turn_tpot_s", "s1-low-cmax-n", [0.0044], { date: "2099-01-01" }),
+  row("dgx-fn", "bk_later_turn_ttft_s", "s1-low-c1", [0.3]),
+  row("dgx-fn", "bk_later_turn_warm_share", "s1-low-c1", [0.9545], { unit: "ratio" }),
   // a family with no card: same metric in two cells, the pinned one older
-  row("b27-dgx", "bk_warm_turn_decode_tps", "v1-low-c1", [9.5]),
-  row("b27-dgx", "bk_warm_turn_decode_tps", "v1-low-cmax-n", [3], { date: "2099-01-01" }),
+  row("b27-dgx", "bk_warm_turn_decode_tps", "s1-low-c1", [9.5]),
+  row("b27-dgx", "bk_warm_turn_decode_tps", "s1-low-cmax-n", [3], { date: "2099-01-01" }),
 ];
 const tData = normalizeResults(throughputCatalog, throughputRows.map((m) => JSON.stringify(m)).join("\n"));
 const tCard = speedCard(tData, "flash-next")!;
@@ -335,9 +335,9 @@ describe("throughput slots", () => {
         normalizeResults(
           throughputCatalog,
           [
-            streams("dgx-fn", "v1-low-c1", 1, [43.6]),
-            streams("dgx-fn", "v1-low-cmax-n", 3, [value]),
-            ...[["v1-low-c1", 1, 0.91, 0.09], ["v1-low-cmax-n", 3, 0.27, 0.7]].flatMap(([cell, concurrency, warm, miss]) => [
+            streams("dgx-fn", "s1-low-c1", 1, [43.6]),
+            streams("dgx-fn", "s1-low-cmax-n", 3, [value]),
+            ...[["s1-low-c1", 1, 0.91, 0.09], ["s1-low-cmax-n", 3, 0.27, 0.7]].flatMap(([cell, concurrency, warm, miss]) => [
               row("dgx-fn", "bk_later_turn_warm_share", cell as string, [warm as number], { unit: "ratio", conditions: { ...PIN, cell, concurrency } }),
               row("dgx-fn", "bk_later_turn_miss_share", cell as string, [miss as number], { unit: "ratio", conditions: { ...PIN, cell, concurrency } }),
             ]),
@@ -366,7 +366,7 @@ describe("comparison target", () => {
   const defaults = emptyResultsFilters();
 
   it("opens a card family on its decode slot, though the page's default metric has no slot", () => {
-    expect(target(defaults.compareMetric, defaults.compareSlot)).toEqual(["decode", "bk_warm_turn_decode_tps", "v1-low-c1"]);
+    expect(target(defaults.compareMetric, defaults.compareSlot)).toEqual(["decode", "bk_warm_turn_decode_tps", "s1-low-c1"]);
     const t = compareTarget(tData, "flash-next", defaults.compareMetric, "");
     const rows = hostRows(tData, "flash-next", t.metric, t.pin);
     expect(rows.find((r) => r.key === "gh200")?.value?.value).toBe(374); // not 226, the newest row of any cell
@@ -382,7 +382,7 @@ describe("comparison target", () => {
   });
 
   it("reads a linked detail metric under the slot that shows it", () => {
-    expect(target("bk_warm_turn_tpot_s")).toEqual(["decode", "bk_warm_turn_tpot_s", "v1-low-c1"]);
+    expect(target("bk_warm_turn_tpot_s")).toEqual(["decode", "bk_warm_turn_tpot_s", "s1-low-c1"]);
     const t = compareTarget(tData, "flash-next", "bk_warm_turn_tpot_s", "");
     expect(hostRows(tData, "flash-next", t.metric, t.pin).find((r) => r.key === "gh200")?.value?.value).toBe(0.00267);
   });
@@ -421,9 +421,9 @@ describe("per-token time and shares", () => {
       const withCap = structuredClone(catalog) as typeof catalog;
       withCap.comparison_conditions["flash-next"].card.replay_time.details = ["bk_session_turn_wrong_rate", "bk_session_turn_capped_rate"];
       const rows = [
-        row("dgx-fn", "bk_session_wall_p50_s", "v1-low-c1", [160]),
-        row("dgx-fn", "bk_session_turn_wrong_rate", "v1-low-c1", [capped], { unit: "ratio" }),
-        row("dgx-fn", "bk_session_turn_capped_rate", "v1-low-c1", [capped], { unit: "ratio" }),
+        row("dgx-fn", "bk_session_wall_p50_s", "s1-low-c1", [160]),
+        row("dgx-fn", "bk_session_turn_wrong_rate", "s1-low-c1", [capped], { unit: "ratio" }),
+        row("dgx-fn", "bk_session_turn_capped_rate", "s1-low-c1", [capped], { unit: "ratio" }),
       ];
       return speedCard(normalizeResults(withCap, rows.map((m) => JSON.stringify(m)).join("\n")), "flash-next")!.rows[0].cells.find((c) => c.slot === "replay_time")!.details.map((d) => `${d.label} ${d.text}`);
     };
@@ -436,9 +436,9 @@ describe("per-token time and shares", () => {
   it("says why a build that never hits its cache has no decode, and never shows its unreported shares as 0%", () => {
     const build = (warm: number, miss: number) => {
       const rows = [
-        row("dgx-fn", "bk_later_turn_ttft_s", "v1-low-c1", [3.2]),
-        row("dgx-fn", "bk_later_turn_warm_share", "v1-low-c1", [warm], { unit: "ratio" }),
-        row("dgx-fn", "bk_later_turn_miss_share", "v1-low-c1", [miss], { unit: "ratio" }),
+        row("dgx-fn", "bk_later_turn_ttft_s", "s1-low-c1", [3.2]),
+        row("dgx-fn", "bk_later_turn_warm_share", "s1-low-c1", [warm], { unit: "ratio" }),
+        row("dgx-fn", "bk_later_turn_miss_share", "s1-low-c1", [miss], { unit: "ratio" }),
       ];
       const built = speedCard(normalizeResults(throughputCatalog, rows.map((m) => JSON.stringify(m)).join("\n")), "flash-next")!;
       return (id: string) => built.rows[0].cells.find((c) => c.slot === id)!;
